@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt 库</title>
+<style>
+  :root{--bg:#f6f6f4;--card:#fff;--text:#1c1c1a;--muted:#6b6b66;--border:#e3e3dd;--accent:#b3541e;--accent-text:#fff}
+  @media(prefers-color-scheme:dark){:root{--bg:#171715;--card:#22221f;--text:#f0efe9;--muted:#a3a29a;--border:#383833;--accent:#e08a4c;--accent-text:#1c1408}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:22px;margin:8px 0 16px}
+  input[type=search]{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .cat{padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer;font-size:14px}
+  .cat.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+  .head{display:flex;align-items:center;gap:10px}
+  .title{font-size:17px;font-weight:600;flex:1}
+  .tag{font-size:12px;color:var(--muted);border:1px solid var(--border);padding:2px 8px;border-radius:999px}
+  .copy{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer}
+  .copy:active{opacity:.8}
+  pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.65;color:var(--muted);margin:12px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  pre.open{display:block;color:var(--text)}
+  .toggle{background:none;border:0;color:var(--accent);cursor:pointer;font-size:14px;padding:8px 0 0}
+  .empty{color:var(--muted);text-align:center;padding:40px 0}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Prompt 库</h1>
+  <input type="search" id="q" placeholder="搜索标题、分类或内容">
+  <div class="cats" id="cats"></div>
+  <div id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let prompts=[],cat="全部";
+const $=id=>document.getElementById(id);
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1600)}
+async function copyText(text,title){
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+  toast("已复制「"+title+"」");
+}
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const cats=["全部",...new Set(prompts.map(p=>p.category))];
+  $("cats").innerHTML=cats.map(c=>`<button class="cat${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("");
+  document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
+  const items=prompts.filter(p=>(cat==="全部"||p.category===cat)&&(!q||(p.title+p.category+p.content).toLowerCase().includes(q)));
+  $("list").innerHTML=items.length?items.map((p,i)=>`
+    <div class="card">
+      <div class="head"><div class="title">${p.title}</div><span class="tag">${p.category}</span>
+      <button class="copy" data-i="${prompts.indexOf(p)}">复制</button></div>
+      <pre id="pre${i}">${p.content.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>
+      <button class="toggle" data-t="pre${i}">展开全文</button>
+    </div>`).join(""):'<div class="empty">没有找到，换个关键词试试</div>';
+  document.querySelectorAll(".copy").forEach(b=>b.onclick=()=>copyText(prompts[b.dataset.i].content,prompts[b.dataset.i].title));
+  document.querySelectorAll(".toggle").forEach(b=>b.onclick=()=>{const pre=$(b.dataset.t);pre.classList.toggle("open");b.textContent=pre.classList.contains("open")?"收起":"展开全文"});
+}
+$("q").addEventListener("input",render);
+fetch("prompts.json?v="+Date.now()).then(r=>r.json()).then(d=>{prompts=d;render()});
+</script>
+</body>
+</html>
