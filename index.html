@@ -45,7 +45,7 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
-let prompts=[],cat="全部",tag="",stars=new Set(JSON.parse(localStorage.getItem("stars")||"[]"));
+let prompts=[],cat="全部",tag="",varVals={},stars=new Set(JSON.parse(localStorage.getItem("stars")||"[]"));
 const $=id=>document.getElementById(id),esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1600)}
 async function copyText(text,title){try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}toast("已复制「"+title+"」")}
@@ -64,15 +64,16 @@ function render(){
       <div class="head"><button class="star${stars.has(p.id)?" on":""}" data-star="${p.id}" aria-label="星标">${stars.has(p.id)?"★":"☆"}</button><div class="title">${p.title}</div><button class="info" data-n="note${i}" title="什么时候用">i</button><span class="tag">${p.category}</span>
       <button class="copy" data-i="${prompts.indexOf(p)}">复制</button></div>
       <div class="note" id="note${i}">${esc(p.note||"")}<br>何时用：${esc(p.when||"")}｜不用：${esc(p.not_when||"")}<br>失败模式：${esc(p.failure||"")}｜v${p.version||"1.0"} · ${p.updated||""} · ${p.id||""}</div>
-      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${v.name}" placeholder="${v.name}${v.hint?"（"+v.hint+"）":""}，填了复制时自动带上">`).join("")}</div>`:""}
+      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${v.name}" data-pid="${p.id}" value="${esc(varVals[p.id+"|"+v.name]||"").replace(/"/g,"&quot;")}" placeholder="${v.name}${v.hint?"（"+v.hint+"）":""}，填了复制时自动带上">`).join("")}</div>`:""}
       <pre id="pre${i}">${esc(p.content)}</pre>
       <button class="toggle" data-t="pre${i}">展开全文</button>
       <div class="tags">${(p.tags||[]).map(t=>`<button class="tg" data-tg2="${t}">#${t}</button>`).join("")}</div>
     </div>`).join(""):'<div class="empty">没有找到，换个关键词试试</div>';
-  document.querySelectorAll(".copy").forEach(b=>b.onclick=()=>{const p=prompts[b.dataset.i];copyText(filled(p,b.closest(".card")),p.title)});
+  document.querySelectorAll(".copy").forEach(b=>b.onclick=()=>{const p=prompts[b.dataset.i];(()=>{const miss=(p.variables||[]).filter(v=>!(varVals[p.id+"|"+v.name]||"").trim()).map(v=>v.name);copyText(filled(p,b.closest(".card")),p.title+(miss.length?"（还没填："+miss.join("、")+"）":""))})()});
   document.querySelectorAll(".toggle").forEach(b=>b.onclick=()=>{const pre=$(b.dataset.t);pre.classList.toggle("open");b.textContent=pre.classList.contains("open")?"收起":"展开全文"});
   document.querySelectorAll(".info").forEach(b=>b.onclick=()=>$(b.dataset.n).classList.toggle("open"));
   document.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{stars.has(b.dataset.star)?stars.delete(b.dataset.star):stars.add(b.dataset.star);localStorage.setItem("stars",JSON.stringify([...stars]));render()});
+  document.querySelectorAll("[data-var]").forEach(inp=>inp.oninput=()=>varVals[inp.dataset.pid+"|"+inp.dataset.var]=inp.value);
   document.querySelectorAll("[data-tg2]").forEach(b=>b.onclick=()=>{tag=b.dataset.tg2;render()});
 }
 $("q").addEventListener("input",render);
