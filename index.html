@@ -23,6 +23,9 @@
   .head{display:flex;align-items:center;gap:10px}
   .title{font-size:17px;font-weight:600;flex:1}
   .tag{font-size:12px;color:var(--muted);border:1px solid var(--border);padding:2px 8px;border-radius:999px}
+  .note{display:none;font-size:13px;line-height:1.6;color:var(--muted);margin-top:8px;background:var(--bg);border-radius:10px;padding:8px 12px}
+  .note.open{display:block}
+  .info{background:none;border:1px solid var(--border);color:var(--muted);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:13px;flex:none}
   .copy{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer}
   .copy:active{opacity:.8}
   pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.65;color:var(--muted);margin:12px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -55,16 +58,18 @@ function render(){
   const cats=["全部",...new Set(prompts.map(p=>p.category))];
   $("cats").innerHTML=cats.map(c=>`<button class="cat${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("");
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
-  const items=prompts.filter(p=>(cat==="全部"||p.category===cat)&&(!q||(p.title+p.category+p.content).toLowerCase().includes(q)));
+  const items=prompts.filter(p=>(cat==="全部"||p.category===cat)&&(!q||(p.title+p.category+(p.note||"")+p.content).toLowerCase().includes(q)));
   $("list").innerHTML=items.length?items.map((p,i)=>`
     <div class="card">
-      <div class="head"><div class="title">${p.title}</div><span class="tag">${p.category}</span>
+      <div class="head"><div class="title">${p.title}</div>${p.note?`<button class="info" data-n="note${i}" title="什么时候用">i</button>`:""}<span class="tag">${p.category}</span>
       <button class="copy" data-i="${prompts.indexOf(p)}">复制</button></div>
+      ${p.note?`<div class="note" id="note${i}">${p.note}</div>`:""}
       <pre id="pre${i}">${p.content.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>
       <button class="toggle" data-t="pre${i}">展开全文</button>
     </div>`).join(""):'<div class="empty">没有找到，换个关键词试试</div>';
   document.querySelectorAll(".copy").forEach(b=>b.onclick=()=>copyText(prompts[b.dataset.i].content,prompts[b.dataset.i].title));
   document.querySelectorAll(".toggle").forEach(b=>b.onclick=()=>{const pre=$(b.dataset.t);pre.classList.toggle("open");b.textContent=pre.classList.contains("open")?"收起":"展开全文"});
+  document.querySelectorAll(".info").forEach(b=>b.onclick=()=>$(b.dataset.n).classList.toggle("open"));
 }
 $("q").addEventListener("input",render);
 fetch("prompts.json?v="+Date.now()).then(r=>r.json()).then(d=>{prompts=d;render()});
