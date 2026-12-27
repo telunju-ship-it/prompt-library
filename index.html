@@ -31,7 +31,7 @@
   pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.65;color:var(--muted);margin:12px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   pre.open{display:block;color:var(--text)}
   .toggle{background:none;border:0;color:var(--accent);cursor:pointer;font-size:14px;padding:8px 0 0}
-  .empty{color:var(--muted);text-align:center;padding:40px 0}
+  .star{background:none;border:0;font-size:20px;cursor:pointer;color:var(--muted);flex:none;padding:0}.star.on{color:var(--accent)}.vars{margin-top:10px;display:grid;gap:8px}.vars input{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tg{font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:2px 8px;border-radius:999px;background:none;cursor:pointer}.empty{color:var(--muted);text-align:center;padding:40px 0}
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
   .toast.show{opacity:1}
 </style>
@@ -40,36 +40,40 @@
 <div class="wrap">
   <h1>Prompt 库</h1>
   <input type="search" id="q" placeholder="搜索标题、分类或内容">
-  <div class="cats" id="cats"></div>
+  <div class="cats" id="cats"></div><div class="cats" id="tags"></div>
   <div id="list"></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
-let prompts=[],cat="全部";
-const $=id=>document.getElementById(id);
+let prompts=[],cat="全部",tag="",stars=new Set(JSON.parse(localStorage.getItem("stars")||"[]"));
+const $=id=>document.getElementById(id),esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1600)}
-async function copyText(text,title){
-  try{await navigator.clipboard.writeText(text)}
-  catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
-  toast("已复制「"+title+"」");
-}
+async function copyText(text,title){try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}toast("已复制「"+title+"」")}
+function filled(p,card){let t=p.content,extra=[];(p.variables||[]).forEach(v=>{const inp=card.querySelector(`[data-var="${v.name}"]`),val=inp?inp.value.trim():"";if(!val)return;if(t.includes("{{"+v.name+"}}"))t=t.split("{{"+v.name+"}}").join(val);else extra.push(v.name+"："+val)});return extra.length?t+"\n\n"+extra.join("\n"):t}
 function render(){
   const q=$("q").value.trim().toLowerCase();
-  const cats=["全部",...new Set(prompts.map(p=>p.category))];
+  const cats=["全部","★ 星标",...new Set(prompts.map(p=>p.category))];
   $("cats").innerHTML=cats.map(c=>`<button class="cat${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("");
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
-  const items=prompts.filter(p=>(cat==="全部"||p.category===cat)&&(!q||(p.title+p.category+(p.note||"")+p.content).toLowerCase().includes(q)));
+  const allTags=[...new Set(prompts.flatMap(p=>p.tags||[]))];
+  $("tags").innerHTML=allTags.map(t=>`<button class="cat${t===tag?" on":""}" data-tg="${t}">#${t}</button>`).join("");
+  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tag=tag===b.dataset.tg?"":b.dataset.tg;render()});
+  const items=prompts.filter(p=>(cat==="全部"||(cat==="★ 星标"?stars.has(p.id):p.category===cat))&&(!tag||(p.tags||[]).includes(tag))&&(!q||(p.title+p.category+(p.tags||[]).join("")+(p.note||"")+p.content).toLowerCase().includes(q)));
   $("list").innerHTML=items.length?items.map((p,i)=>`
-    <div class="card">
-      <div class="head"><div class="title">${p.title}</div>${p.note?`<button class="info" data-n="note${i}" title="什么时候用">i</button>`:""}<span class="tag">${p.category}</span>
+    <div class="card" data-id="${p.id}">
+      <div class="head"><button class="star${stars.has(p.id)?" on":""}" data-star="${p.id}" aria-label="星标">${stars.has(p.id)?"★":"☆"}</button><div class="title">${p.title}</div><button class="info" data-n="note${i}" title="什么时候用">i</button><span class="tag">${p.category}</span>
       <button class="copy" data-i="${prompts.indexOf(p)}">复制</button></div>
-      ${p.note?`<div class="note" id="note${i}">${p.note}</div>`:""}
-      <pre id="pre${i}">${p.content.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</pre>
+      <div class="note" id="note${i}">${esc(p.note||"")}<br>何时用：${esc(p.when||"")}｜不用：${esc(p.not_when||"")}<br>失败模式：${esc(p.failure||"")}｜v${p.version||"1.0"} · ${p.updated||""} · ${p.id||""}</div>
+      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${v.name}" placeholder="${v.name}${v.hint?"（"+v.hint+"）":""}，填了复制时自动带上">`).join("")}</div>`:""}
+      <pre id="pre${i}">${esc(p.content)}</pre>
       <button class="toggle" data-t="pre${i}">展开全文</button>
+      <div class="tags">${(p.tags||[]).map(t=>`<button class="tg" data-tg2="${t}">#${t}</button>`).join("")}</div>
     </div>`).join(""):'<div class="empty">没有找到，换个关键词试试</div>';
-  document.querySelectorAll(".copy").forEach(b=>b.onclick=()=>copyText(prompts[b.dataset.i].content,prompts[b.dataset.i].title));
+  document.querySelectorAll(".copy").forEach(b=>b.onclick=()=>{const p=prompts[b.dataset.i];copyText(filled(p,b.closest(".card")),p.title)});
   document.querySelectorAll(".toggle").forEach(b=>b.onclick=()=>{const pre=$(b.dataset.t);pre.classList.toggle("open");b.textContent=pre.classList.contains("open")?"收起":"展开全文"});
   document.querySelectorAll(".info").forEach(b=>b.onclick=()=>$(b.dataset.n).classList.toggle("open"));
+  document.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{stars.has(b.dataset.star)?stars.delete(b.dataset.star):stars.add(b.dataset.star);localStorage.setItem("stars",JSON.stringify([...stars]));render()});
+  document.querySelectorAll("[data-tg2]").forEach(b=>b.onclick=()=>{tag=b.dataset.tg2;render()});
 }
 $("q").addEventListener("input",render);
 fetch("prompts.json?v="+Date.now()).then(r=>r.json()).then(d=>{prompts=d;render()});
