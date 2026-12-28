@@ -49,7 +49,7 @@ let prompts=[],cat="全部",tag="",varVals={},stars;try{stars=new Set(JSON.parse
 const $=id=>document.getElementById(id),esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1600)}
 async function copyText(text,title){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}toast(ok?"已复制「"+title+"」":"复制失败，请手动选中复制")}
-function filled(p,card){let t=p.content,extra=[];(p.variables||[]).forEach(v=>{const inp=card.querySelector(`[data-var="${v.name}"]`),val=inp?inp.value.trim():"";if(!val)return;if(t.includes("{{"+v.name+"}}"))t=t.split("{{"+v.name+"}}").join(val);else extra.push(v.name+"："+val)});return extra.length?t+"\n\n"+extra.join("\n"):t}
+function filled(p,card){let t=p.content,extra=[];(p.variables||[]).forEach(v=>{const inp=[...card.querySelectorAll("[data-var]")].find(el=>el.dataset.var===v.name),val=inp?inp.value.trim():"";if(!val)return;if(t.includes("{{"+v.name+"}}"))t=t.split("{{"+v.name+"}}").join(val);else extra.push(v.name+"："+val)});return extra.length?t+"\n\n"+extra.join("\n"):t}
 function render(){
   const q=$("q").value.trim().toLowerCase();
   const cats=["全部","★ 星标",...new Set(prompts.map(p=>p.category))];
