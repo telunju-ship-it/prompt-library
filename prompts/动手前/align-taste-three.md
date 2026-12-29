@@ -3,7 +3,7 @@ id: align-taste-three
 title: 先问我喜好，再出三版选
 category: 动手前
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [喜好, 三版, 界面]
 version: 1.0

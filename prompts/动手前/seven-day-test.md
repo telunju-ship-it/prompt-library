@@ -3,7 +3,7 @@ id: seven-day-test
 title: 纠结时先小试7天
 category: 动手前
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [实验, 决策]
 version: 1.0

@@ -3,7 +3,7 @@ id: find-real-question
 title: 帮我找到真问题
 category: 动手前
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [提问, 澄清]
 version: 1.0

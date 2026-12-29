@@ -3,7 +3,7 @@ id: retro-rules
 title: 复盘别再踩坑
 category: 做完后
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [复盘, 规则]
 version: 1.0

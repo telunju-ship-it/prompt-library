@@ -3,7 +3,7 @@ id: pre-mortem
 title: 先想想怎么会搞砸
 category: 动手前
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [避坑, 复盘]
 version: 1.0

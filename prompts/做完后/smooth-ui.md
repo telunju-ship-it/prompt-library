@@ -3,7 +3,7 @@ id: smooth-ui
 title: 界面要丝滑
 category: 做完后
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [界面, 动效]
 version: 1.0

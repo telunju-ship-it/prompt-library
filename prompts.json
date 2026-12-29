@@ -26,7 +26,7 @@
     "title": "点子说不清，你来问清",
     "category": "动手前",
     "board": "mine",
-    "source_author": "Mu先生",
+    "source_author": "",
     "source_url": "",
     "tags": [
       "需求",
@@ -53,7 +53,7 @@
     "title": "先看看我问错没",
     "category": "动手前",
     "board": "mine",
-    "source_author": "特先生 / 卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "底层需求",
@@ -79,7 +79,7 @@
     "title": "先问我喜好，再出三版选",
     "category": "动手前",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "喜好",
@@ -106,7 +106,7 @@
     "title": "先挑方案的毛病",
     "category": "动手前",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "挑毛病",
@@ -132,7 +132,7 @@
     "title": "去别的行业找办法",
     "category": "动手前",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "跨界",
@@ -158,7 +158,7 @@
     "title": "纠结时先小试7天",
     "category": "动手前",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "实验",
@@ -184,7 +184,7 @@
     "title": "先想想怎么会搞砸",
     "category": "动手前",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "避坑",
@@ -210,7 +210,7 @@
     "title": "帮我找到真问题",
     "category": "动手前",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "提问",
@@ -236,7 +236,7 @@
     "title": "每天学个新知识",
     "category": "动手前",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "学习",
@@ -279,7 +279,7 @@
     "title": "出问题先找根本原因",
     "category": "做的时候",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "修bug",
@@ -305,7 +305,7 @@
     "title": "改之前想连锁反应",
     "category": "做的时候",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "连锁反应",
@@ -331,7 +331,7 @@
     "title": "不懂的用大白话讲",
     "category": "做的时候",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "学习",
@@ -357,7 +357,7 @@
     "title": "拆别人的好东西学套路",
     "category": "做的时候",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "拆解",
@@ -384,7 +384,7 @@
     "title": "复盘别再踩坑",
     "category": "做完后",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "复盘",
@@ -410,7 +410,7 @@
     "title": "做完审一遍，别让我费劲",
     "category": "做完后",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "验收",
@@ -436,7 +436,7 @@
     "title": "界面要丝滑",
     "category": "做完后",
     "board": "mine",
-    "source_author": "卡兹克",
+    "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
     "tags": [
       "界面",

@@ -3,7 +3,7 @@ id: cross-industry
 title: 去别的行业找办法
 category: 动手前
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [跨界, 解法]
 version: 1.0

@@ -3,7 +3,7 @@ id: daily-knowledge
 title: 每天学个新知识
 category: 动手前
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [学习, 灵感]
 version: 1.0

@@ -3,7 +3,7 @@ id: plain-words
 title: 不懂的用大白话讲
 category: 做的时候
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [学习, 术语]
 version: 1.0

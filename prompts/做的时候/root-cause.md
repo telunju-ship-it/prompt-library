@@ -3,7 +3,7 @@ id: root-cause
 title: 出问题先找根本原因
 category: 做的时候
 board: mine
-source_author: 卡兹克
+source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
 tags: [修bug, 验收]
 version: 1.0
