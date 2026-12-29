@@ -109,15 +109,15 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
-let prompts=[],board="mine",cat="全部",tag="";
+let prompts=[],board="mine",cat="全部",tag="",varVals={};
 const $=id=>document.getElementById(id);
-const esc=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let stars=new Set(load("stars",[])),overrides=load("pl_overrides",{}),custom=load("pl_custom",[]),
+let stars;try{stars=new Set(JSON.parse(localStorage.getItem("stars")||"[]"))}catch(e){stars=new Set()}let overrides=load("pl_overrides",{}),custom=load("pl_custom",[]),
     customCats=load("pl_cats",[]),renameMap=load("pl_rename",{}),deletedCats=new Set(load("pl_delcats",[]));
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
-async function copyText(text,title){try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}toast("已复制「"+title+"」")}
+async function copyText(text,title){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}toast(ok?"已复制「"+title+"」":"复制失败，请手动选中复制")}
 function eff(p){const o=overrides[p.id]||{};return{...p,...o,category:o.category||renameMap[p.category]||p.category,board:o.board||p.board||"mine"}}
 function all(){return[...prompts,...custom].map(eff).filter(p=>!p.deleted)}
 function catsOf(){const s=new Set(all().map(p=>p.category));customCats.forEach(c=>s.add(renameMap[c]||c));return[...s].filter(c=>!deletedCats.has(c))}
@@ -147,7 +147,7 @@ function render(){
         <button class="copy" data-copy="${esc(p.id)}">复制</button>
       </div>
       <div class="source">来源：${esc(p.source_author||"未记录")}${p.source_url?` · <a href="${esc(p.source_url)}" target="_blank" rel="noopener">原链接</a>`:""}</div>
-      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${esc(v.name)}" placeholder="${esc(v.name)}${v.hint?"（"+esc(v.hint)+"）":""}，填了复制时自动带上" aria-label="${esc(v.name)}">`).join("")}</div>`:""}
+      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${esc(v.name)}" data-pid="${esc(p.id)}" value="${esc(varVals[p.id+":"+v.name]||"")}" placeholder="${esc(v.name)}${v.hint?"（"+esc(v.hint)+"）":""}，填了复制时自动带上" aria-label="${esc(v.name)}">`).join("")}</div>`:""}
       <pre id="pre${i}">${esc(p.content)}</pre>
       <div class="foldrow">
         <button class="toggle" data-t="pre${i}">展开原文</button>
@@ -160,6 +160,7 @@ function render(){
       <div class="panel" id="edit-${esc(p.id)}"></div>
     </article>`).join("")
     :`<div class="empty">${board==="daily"?"每日收集还是空的，助手每天收集的会放这里":"没有找到，换个关键词试试"}</div>`;
+  document.querySelectorAll("[data-var]").forEach(inp=>inp.oninput=()=>varVals[inp.dataset.pid+":"+inp.dataset.var]=inp.value);
   const byId=id=>all().find(p=>p.id===id);
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.copy);copyText(filled(p,b.closest(".item")),p.title)});
   document.querySelectorAll("[data-copyplain]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.copyplain);copyText(p.plain,p.title+"（人话版）")});
@@ -240,7 +241,7 @@ $("addSave").onclick=()=>{
   toast("已保存");render();
 };
 $("q").addEventListener("input",render);
-fetch("prompts.json?v="+Date.now()).then(r=>r.json()).then(d=>{prompts=d;render()});
+fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render()}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败（'+esc(e.message)+'），刷新重试</div>'});
 </script>
 </body>
 </html>
