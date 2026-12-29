@@ -7,10 +7,12 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#7c3aed">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1e21">
 <style>
-  :root{--bg:#faf9f7;--surface:#fff;--text:#211d2b;--second:#5c556e;--muted:#8a8499;--faint:#b6b0c4;--line:#e9e5f2;--accent:#7c3aed;--accent-soft:#f1eafd;--on-accent:#fff}
-  @media(prefers-color-scheme:dark){:root{--bg:#16131d;--surface:#1f1b2b;--text:#f1eef8;--second:#c4bcd6;--muted:#9890ad;--faint:#6d6584;--line:#322b45;--accent:#a78bfa;--accent-soft:#2c2344;--on-accent:#1e1033}}
+  /* 配色参考 shadcn/ui 中性语义色 + Mantine dark 灰阶：背景/文字走中性灰，紫色低饱和只做点缀 */
+  :root{--bg:#f7f7f5;--surface:#fdfdfc;--text:#2e2e33;--second:#57575f;--muted:#7a7a82;--faint:#a6a6ad;--line:#e3e3df;--accent:#6f5fa8;--accent-hover:#635391;--accent-soft:#efedf3;--on-accent:#f7f6fa;--danger:#a85d57;--danger-soft:#f5ecea}
+  @media(prefers-color-scheme:dark){:root{--bg:#1e1e21;--surface:#26262a;--text:#e4e4e0;--second:#c0c0bc;--muted:#9b9ba1;--faint:#74747c;--line:#343439;--accent:#aa9ccf;--accent-hover:#bcaed8;--accent-soft:#2d2b36;--on-accent:#262233;--danger:#c08a84;--danger-soft:#332a2a}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;line-height:1.65}
   .wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
@@ -22,8 +24,9 @@
   .board .n{font-size:13px;font-weight:400;color:var(--faint);margin-left:6px}
   .toprow{display:flex;gap:12px;align-items:center}
   input[type=search]{flex:1;padding:11px 14px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
-  input[type=search]:focus{outline:2px solid var(--accent);outline-offset:1px}
+  input[type=search]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   .addbtn{background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
+  .addbtn:hover,.btn:hover,.copy:hover{background:var(--accent-hover)}
   .cats{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 6px;align-items:center}
   .cat{background:none;border:0;padding:2px 0;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
   .cat.on{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
@@ -38,7 +41,9 @@
   .rowbtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
   .btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:10px 20px;font-size:15px;font-weight:600;cursor:pointer}
   .btn.ghost{background:none;color:var(--second);border:1px solid var(--line)}
-  .btn.danger{background:none;color:#c0392b;border:1px solid var(--line)}
+  .btn.ghost:hover{background:var(--accent-soft)}
+  .btn.danger{background:none;color:var(--danger);border:1px solid var(--line)}
+  .btn.danger:hover{background:var(--danger-soft)}
   .hint{font-size:13px;color:var(--muted);margin-top:10px}
   .catrow{display:flex;align-items:center;gap:14px;padding:8px 0}
   .catrow .nm{flex:1;font-size:15px}
@@ -50,8 +55,8 @@
   .title{font-family:"Songti SC","STSong","SimSun",serif;font-size:20px;font-weight:700;line-height:1.4;flex:1;margin:0}
   .copy{background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:9px 20px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
   .copy:active{opacity:.85}
-  .del{background:none;color:#c0392b;border:1px solid #c0392b;border-radius:6px;padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
-  .del:hover{background:#c0392b;color:#fff}
+  .del{background:none;color:var(--danger);border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
+  .del:hover{background:var(--danger-soft);border-color:var(--danger)}
   .iconbtn{background:none;border:0;color:var(--faint);cursor:pointer;padding:6px 2px;flex:none}
   .iconbtn svg{display:block;fill:currentColor}
   .iconbtn:hover,.iconbtn.on{color:var(--accent)}
