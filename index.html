@@ -73,6 +73,11 @@
   .tags{font-size:13px;color:var(--faint);margin-top:12px}
   .tags button{background:none;border:0;color:var(--faint);font-size:13px;cursor:pointer;padding:0 10px 0 0}
   .tags button:hover{color:var(--accent)}
+  .batchbar{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:14px}
+  .batchbar.open{display:flex}
+  .batchbar select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);font-size:14px}
+  .sel{width:20px;height:20px;accent-color:var(--accent);flex:none;margin-top:4px;cursor:pointer}
+  .movesel{padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--muted);font-size:14px;flex:none}
   .empty{color:var(--muted);text-align:center;padding:56px 0;font-size:15px}
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 22px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
@@ -107,11 +112,12 @@
     <div class="toprow"><input type="text" id="newCat" placeholder="分类名" style="flex:1;padding:10px 12px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)"><button class="btn" id="catAdd">新建</button></div>
     <div class="hint">改名后该分类下的提示词一并跟着改；删除分类时里面的提示词移到「未分类」，不删提示词。保存在本机浏览器。</div>
   </div>
+  <div class="batchbar" id="batchbar"></div>
   <div id="list"></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
-let prompts=[],board="mine",cat="全部",tag="",varVals={};
+let prompts=[],board="mine",cat="全部",tag="",varVals={},selected=new Set();
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -139,13 +145,29 @@ function render(){
   $("fCat").innerHTML=catsOf().map(c=>`<option>${esc(c)}</option>`).join("");
   const items=items0.filter(p=>p.board===board&&(cat==="全部"||p.category===cat)&&(!tag||(p.tags||[]).includes(tag))
     &&(!q||(p.title+p.category+(p.tags||[]).join("")+(p.note||"")+p.content+(p.plain||"")+(p.source_author||"")).toLowerCase().includes(q)));
+  const selItems=items.filter(p=>selected.has(p.id));
+  $("batchbar").className="batchbar"+(selItems.length?" open":"");
+  $("batchbar").innerHTML=selItems.length?`<span>已选 ${selItems.length} 条</span>
+    <label>移到 <select id="batchCat">${catsOf().map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>
+    <button class="btn" id="batchMove">批量移动</button>
+    <button class="btn danger" id="batchDel">批量删除</button>
+    <button class="btn ghost" id="selAll">全选当前</button>
+    <button class="btn ghost" id="selClear">取消选择</button>`:"";
+  if(selItems.length){
+    $("batchMove").onclick=()=>{const c=$("batchCat").value;selItems.forEach(p=>setOverride(p.id,{category:c}));selected.clear();toast("已移动 "+selItems.length+" 条到「"+c+"」");render()};
+    $("batchDel").onclick=()=>{if(confirm("删除选中的 "+selItems.length+" 条？删掉后本机不再显示。")){selItems.forEach(p=>setOverride(p.id,{deleted:true}));selected.clear();toast("已批量删除");render()}};
+    $("selAll").onclick=()=>{items.forEach(p=>selected.add(p.id));render()};
+    $("selClear").onclick=()=>{selected.clear();render()};
+  }
   $("list").innerHTML=items.length?items.map((p,i)=>`
     <article class="item" data-id="${esc(p.id)}">
       <div class="head">
+        <input type="checkbox" class="sel" data-sel="${esc(p.id)}"${selected.has(p.id)?" checked":""} aria-label="选择「${esc(p.title)}」">
         <h2 class="title">${esc(p.title)}</h2>
         <button class="iconbtn${stars.has(p.id)?" on":""}" data-star="${esc(p.id)}" aria-label="星标">${starSvg(stars.has(p.id))}</button>
         <button class="iconbtn" data-edit="${esc(p.id)}" aria-label="编辑">${editSvg}</button>
         ${p.board==="daily"?`<button class="toggle" data-collect="${esc(p.id)}">收藏</button>`:""}
+        <select class="movesel" data-move="${esc(p.id)}" aria-label="移动分类">${catsOf().map(c=>`<option${c===p.category?" selected":""}>${esc(c)}</option>`).join("")}</select>
         <button class="copy" data-copy="${esc(p.id)}">复制</button>
         <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(p.title)}」">删除</button>
       </div>
@@ -173,6 +195,8 @@ function render(){
   document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tag=tag===b.dataset.tg?"":b.dataset.tg;render()});
   document.querySelectorAll("[data-collect]").forEach(b=>b.onclick=()=>{setOverride(b.dataset.collect,{board:"mine"});toast("已收藏到「我的收藏」");render()});
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(byId(b.dataset.edit)));
+  document.querySelectorAll("[data-sel]").forEach(b=>b.onchange=()=>{b.checked?selected.add(b.dataset.sel):selected.delete(b.dataset.sel);render()});
+  document.querySelectorAll("[data-move]").forEach(b=>b.onchange=()=>{setOverride(b.dataset.move,{category:b.value});toast("已移到「"+b.value+"」");render()});
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.del);
     if(confirm("删除「"+p.title+"」？删掉后本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}});
 }
