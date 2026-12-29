@@ -50,6 +50,8 @@
   .title{font-family:"Songti SC","STSong","SimSun",serif;font-size:20px;font-weight:700;line-height:1.4;flex:1;margin:0}
   .copy{background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:9px 20px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
   .copy:active{opacity:.85}
+  .del{background:none;color:#c0392b;border:1px solid #c0392b;border-radius:6px;padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
+  .del:hover{background:#c0392b;color:#fff}
   .iconbtn{background:none;border:0;color:var(--faint);cursor:pointer;padding:6px 2px;flex:none}
   .iconbtn svg{display:block;fill:currentColor}
   .iconbtn:hover,.iconbtn.on{color:var(--accent)}
@@ -145,6 +147,7 @@ function render(){
         <button class="iconbtn" data-edit="${esc(p.id)}" aria-label="编辑">${editSvg}</button>
         ${p.board==="daily"?`<button class="toggle" data-collect="${esc(p.id)}">收藏</button>`:""}
         <button class="copy" data-copy="${esc(p.id)}">复制</button>
+        <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(p.title)}」">删除</button>
       </div>
       <div class="source">来源：${esc(p.source_author||"未记录")}${p.source_url?` · <a href="${esc(p.source_url)}" target="_blank" rel="noopener">原链接</a>`:""}</div>
       ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${esc(v.name)}" data-pid="${esc(p.id)}" value="${esc(varVals[p.id+":"+v.name]||"")}" placeholder="${esc(v.name)}${v.hint?"（"+esc(v.hint)+"）":""}，填了复制时自动带上" aria-label="${esc(v.name)}">`).join("")}</div>`:""}
@@ -170,6 +173,8 @@ function render(){
   document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tag=tag===b.dataset.tg?"":b.dataset.tg;render()});
   document.querySelectorAll("[data-collect]").forEach(b=>b.onclick=()=>{setOverride(b.dataset.collect,{board:"mine"});toast("已收藏到「我的收藏」");render()});
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(byId(b.dataset.edit)));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.del);
+    if(confirm("删除「"+p.title+"」？删掉后本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}});
 }
 function setOverride(id,patch){
   const ci=custom.findIndex(p=>p.id===id);
