@@ -9,72 +9,236 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7c3aed">
 <style>
-  :root{--bg:#f6f6f4;--card:#fff;--text:#1c1c1a;--muted:#6b6b66;--border:#e3e3dd;--accent:#7c3aed;--accent-text:#fff}
-  @media(prefers-color-scheme:dark){:root{--bg:#171715;--card:#22221f;--text:#f0efe9;--muted:#a3a29a;--border:#383833;--accent:#a78bfa;--accent-text:#1e1033}}
+  :root{--bg:#faf9f7;--surface:#fff;--text:#211d2b;--second:#5c556e;--muted:#8a8499;--faint:#b6b0c4;--line:#e9e5f2;--accent:#7c3aed;--accent-soft:#f1eafd;--on-accent:#fff}
+  @media(prefers-color-scheme:dark){:root{--bg:#16131d;--surface:#1f1b2b;--text:#f1eef8;--second:#c4bcd6;--muted:#9890ad;--faint:#6d6584;--line:#322b45;--accent:#a78bfa;--accent-soft:#2c2344;--on-accent:#1e1033}}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
-  h1{font-size:22px;margin:8px 0 16px}
-  input[type=search]{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text)}
-  .cats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-  .cat{padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);cursor:pointer;font-size:14px}
-  .cat.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
-  .head{display:flex;align-items:center;gap:10px}
-  .title{font-size:17px;font-weight:600;flex:1}
-  .tag{font-size:12px;color:var(--muted);border:1px solid var(--border);padding:2px 8px;border-radius:999px}
-  .note{display:none;font-size:13px;line-height:1.6;color:var(--muted);margin-top:8px;background:var(--bg);border-radius:10px;padding:8px 12px}
-  .note.open{display:block}
-  .info{background:none;border:1px solid var(--border);color:var(--muted);border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:13px;flex:none}
-  .copy{background:var(--accent);color:var(--accent-text);border:0;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:600;cursor:pointer}
-  .copy:active{opacity:.8}
-  pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.65;color:var(--muted);margin:12px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;line-height:1.65}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+  h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:28px;font-weight:700;letter-spacing:.02em;margin:0 0 20px}
+  h1 .dot{color:var(--accent)}
+  .boards{display:flex;gap:28px;margin-bottom:18px}
+  .board{background:none;border:0;padding:0 0 8px;font-size:17px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+  .board.on{color:var(--text);border-bottom-color:var(--accent)}
+  .board .n{font-size:13px;font-weight:400;color:var(--faint);margin-left:6px}
+  .toprow{display:flex;gap:12px;align-items:center}
+  input[type=search]{flex:1;padding:11px 14px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
+  input[type=search]:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .addbtn{background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:11px 18px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
+  .cats{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 6px;align-items:center}
+  .cat{background:none;border:0;padding:2px 0;font-size:15px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .cat.on{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
+  .manage{background:none;border:0;padding:2px 0;font-size:13px;color:var(--faint);cursor:pointer;margin-left:auto}
+  .manage:hover{color:var(--accent)}
+  .panel{display:none;background:var(--surface);border-radius:8px;padding:18px;margin:14px 0}
+  .panel.open{display:block}
+  .panel h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:17px;margin:0 0 12px}
+  .panel label{display:block;font-size:13px;color:var(--second);margin:12px 0 4px}
+  .panel input[type=text],.panel input[type=url],.panel select,.panel textarea{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font-family:inherit}
+  .panel textarea{min-height:96px;resize:vertical}
+  .rowbtns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:10px 20px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn.ghost{background:none;color:var(--second);border:1px solid var(--line)}
+  .btn.danger{background:none;color:#c0392b;border:1px solid var(--line)}
+  .hint{font-size:13px;color:var(--muted);margin-top:10px}
+  .catrow{display:flex;align-items:center;gap:14px;padding:8px 0}
+  .catrow .nm{flex:1;font-size:15px}
+  .catrow button{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:2px 0}
+  .catrow button:hover{color:var(--accent)}
+  .item{padding:26px 0 22px}
+  .item+.item{border-top:1px solid var(--line)}
+  .head{display:flex;align-items:flex-start;gap:14px}
+  .title{font-family:"Songti SC","STSong","SimSun",serif;font-size:20px;font-weight:700;line-height:1.4;flex:1;margin:0}
+  .copy{background:var(--accent);color:var(--on-accent);border:0;border-radius:6px;padding:9px 20px;font-size:15px;font-weight:600;cursor:pointer;flex:none}
+  .copy:active{opacity:.85}
+  .iconbtn{background:none;border:0;color:var(--faint);cursor:pointer;padding:6px 2px;flex:none}
+  .iconbtn svg{display:block;fill:currentColor}
+  .iconbtn:hover,.iconbtn.on{color:var(--accent)}
+  .source{font-size:13px;color:var(--muted);margin-top:6px}
+  .source a{color:var(--accent);text-decoration:none}
+  .source a:hover{text-decoration:underline}
+  .vars{margin-top:14px;display:grid;gap:8px}
+  .vars input{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
+  pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:15px;line-height:1.75;color:var(--second);margin:14px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   pre.open{display:block;color:var(--text)}
-  .toggle{background:none;border:0;color:var(--accent);cursor:pointer;font-size:14px;padding:8px 0 0}
-  .star{background:none;border:0;font-size:20px;cursor:pointer;color:var(--muted);flex:none;padding:0}.star.on{color:var(--accent)}.vars{margin-top:10px;display:grid;gap:8px}.vars input{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.tg{font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:2px 8px;border-radius:999px;background:none;cursor:pointer}.empty{color:var(--muted);text-align:center;padding:40px 0}
-  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .foldrow{display:flex;align-items:center;gap:16px;margin-top:10px;flex-wrap:wrap}
+  .toggle{background:none;border:0;color:var(--accent);cursor:pointer;font-size:14px;padding:2px 0}
+  .plainbox{display:none;background:var(--accent-soft);border-radius:8px;padding:16px 18px;margin-top:12px}
+  .plainbox.open{display:block}
+  .plainbox pre{margin:0;color:var(--text);display:block}
+  .plainbox .toggle{margin-top:10px;font-weight:600}
+  .note{display:none;font-size:13px;line-height:1.7;color:var(--muted);margin-top:12px}
+  .note.open{display:block}
+  .tags{font-size:13px;color:var(--faint);margin-top:12px}
+  .tags button{background:none;border:0;color:var(--faint);font-size:13px;cursor:pointer;padding:0 10px 0 0}
+  .tags button:hover{color:var(--accent)}
+  .empty{color:var(--muted);text-align:center;padding:56px 0;font-size:15px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 22px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Prompt 库</h1>
-  <input type="search" id="q" placeholder="搜索标题、分类或内容">
-  <div class="cats" id="cats"></div><div class="cats" id="tags"></div>
+  <h1>Prompt 库<span class="dot">.</span></h1>
+  <div class="boards" id="boards"></div>
+  <div class="toprow">
+    <input type="search" id="q" placeholder="搜索标题或内容" aria-label="搜索">
+    <button class="addbtn" id="addToggle">新增</button>
+  </div>
+  <div class="panel" id="addPanel">
+    <h2>新增提示词</h2>
+    <label for="fTitle">标题</label><input type="text" id="fTitle" placeholder="一眼看懂这条是干什么的">
+    <label for="fBoard">板块</label>
+    <select id="fBoard"><option value="mine">我的收藏</option><option value="daily">每日收集</option></select>
+    <label for="fCat">分类</label><select id="fCat"></select>
+    <label for="fContent">原文</label><textarea id="fContent"></textarea>
+    <label for="fPlain">人话版</label><textarea id="fPlain" placeholder="不改变效果，换成看得懂的表达"></textarea>
+    <label for="fAuthor">来源作者</label><input type="text" id="fAuthor">
+    <label for="fUrl">来源链接</label><input type="url" id="fUrl">
+    <div class="rowbtns"><button class="btn" id="addSave">保存</button><button class="btn ghost" id="addCancel">取消</button></div>
+    <div class="hint">每日收集入库前会按作用和已有条目比对去重：作用相同的只留表达最清楚的一条，其余来源合并标注。新增和修改保存在本机浏览器。</div>
+  </div>
+  <div class="cats" id="cats"></div>
+  <div class="panel" id="catPanel">
+    <h2>管理分类</h2>
+    <div id="catList"></div>
+    <label for="newCat">新分类</label>
+    <div class="toprow"><input type="text" id="newCat" placeholder="分类名" style="flex:1;padding:10px 12px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)"><button class="btn" id="catAdd">新建</button></div>
+    <div class="hint">改名后该分类下的提示词一并跟着改；删除分类时里面的提示词移到「未分类」，不删提示词。保存在本机浏览器。</div>
+  </div>
   <div id="list"></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
-let prompts=[],cat="全部",tag="",stars=new Set(JSON.parse(localStorage.getItem("stars")||"[]"));
-const $=id=>document.getElementById(id),esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
-function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1600)}
+let prompts=[],board="mine",cat="全部",tag="";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let stars=new Set(load("stars",[])),overrides=load("pl_overrides",{}),custom=load("pl_custom",[]),
+    customCats=load("pl_cats",[]),renameMap=load("pl_rename",{}),deletedCats=new Set(load("pl_delcats",[]));
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
 async function copyText(text,title){try{await navigator.clipboard.writeText(text)}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}toast("已复制「"+title+"」")}
+function eff(p){const o=overrides[p.id]||{};return{...p,...o,category:o.category||renameMap[p.category]||p.category,board:o.board||p.board||"mine"}}
+function all(){return[...prompts,...custom].map(eff).filter(p=>!p.deleted)}
+function catsOf(){const s=new Set(all().map(p=>p.category));customCats.forEach(c=>s.add(renameMap[c]||c));return[...s].filter(c=>!deletedCats.has(c))}
 function filled(p,card){let t=p.content,extra=[];(p.variables||[]).forEach(v=>{const inp=card.querySelector(`[data-var="${v.name}"]`),val=inp?inp.value.trim():"";if(!val)return;if(t.includes("{{"+v.name+"}}"))t=t.split("{{"+v.name+"}}").join(val);else extra.push(v.name+"："+val)});return extra.length?t+"\n\n"+extra.join("\n"):t}
+const starSvg=on=>`<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7L5.8 21l1.6-7L2 9.2l7.1-.6z" ${on?"":'fill-opacity=".25"'}/></svg>`;
+const editSvg=`<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2zM20.7 7.1c.4-.4.4-1 0-1.4l-2.4-2.4c-.4-.4-1-.4-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8z"/></svg>`;
 function render(){
-  const q=$("q").value.trim().toLowerCase();
-  const cats=["全部","★ 星标",...new Set(prompts.map(p=>p.category))];
-  $("cats").innerHTML=cats.map(c=>`<button class="cat${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("");
+  const items0=all(),q=$("q").value.trim().toLowerCase();
+  $("boards").innerHTML=[["mine","我的收藏"],["daily","每日收集"]].map(([b,n])=>
+    `<button class="board${b===board?" on":""}" data-b="${b}">${n}<span class="n">${items0.filter(p=>p.board===b).length}</span></button>`).join("");
+  document.querySelectorAll(".board").forEach(b=>b.onclick=()=>{board=b.dataset.b;cat="全部";tag="";render()});
+  const cats=["全部",...catsOf()];
+  $("cats").innerHTML=cats.map(c=>`<button class="cat${c===cat?" on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")
+    +`<button class="manage" id="catToggle">管理分类</button>`;
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
-  const allTags=[...new Set(prompts.flatMap(p=>p.tags||[]))];
-  $("tags").innerHTML=allTags.map(t=>`<button class="cat${t===tag?" on":""}" data-tg="${t}">#${t}</button>`).join("");
-  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tag=tag===b.dataset.tg?"":b.dataset.tg;render()});
-  const items=prompts.filter(p=>(cat==="全部"||(cat==="★ 星标"?stars.has(p.id):p.category===cat))&&(!tag||(p.tags||[]).includes(tag))&&(!q||(p.title+p.category+(p.tags||[]).join("")+(p.note||"")+p.content).toLowerCase().includes(q)));
+  $("catToggle").onclick=()=>{$("catPanel").classList.toggle("open");renderCatList()};
+  $("fCat").innerHTML=catsOf().map(c=>`<option>${esc(c)}</option>`).join("");
+  const items=items0.filter(p=>p.board===board&&(cat==="全部"||p.category===cat)&&(!tag||(p.tags||[]).includes(tag))
+    &&(!q||(p.title+p.category+(p.tags||[]).join("")+(p.note||"")+p.content+(p.plain||"")+(p.source_author||"")).toLowerCase().includes(q)));
   $("list").innerHTML=items.length?items.map((p,i)=>`
-    <div class="card" data-id="${p.id}">
-      <div class="head"><button class="star${stars.has(p.id)?" on":""}" data-star="${p.id}" aria-label="星标">${stars.has(p.id)?"★":"☆"}</button><div class="title">${p.title}</div><button class="info" data-n="note${i}" title="什么时候用">i</button><span class="tag">${p.category}</span>
-      <button class="copy" data-i="${prompts.indexOf(p)}">复制</button></div>
-      <div class="note" id="note${i}">${esc(p.note||"")}<br>何时用：${esc(p.when||"")}｜不用：${esc(p.not_when||"")}<br>失败模式：${esc(p.failure||"")}｜v${p.version||"1.0"} · ${p.updated||""} · ${p.id||""}</div>
-      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${v.name}" placeholder="${v.name}${v.hint?"（"+v.hint+"）":""}，填了复制时自动带上">`).join("")}</div>`:""}
+    <article class="item" data-id="${esc(p.id)}">
+      <div class="head">
+        <h2 class="title">${esc(p.title)}</h2>
+        <button class="iconbtn${stars.has(p.id)?" on":""}" data-star="${esc(p.id)}" aria-label="星标">${starSvg(stars.has(p.id))}</button>
+        <button class="iconbtn" data-edit="${esc(p.id)}" aria-label="编辑">${editSvg}</button>
+        ${p.board==="daily"?`<button class="toggle" data-collect="${esc(p.id)}">收藏</button>`:""}
+        <button class="copy" data-copy="${esc(p.id)}">复制</button>
+      </div>
+      <div class="source">来源：${esc(p.source_author||"未记录")}${p.source_url?` · <a href="${esc(p.source_url)}" target="_blank" rel="noopener">原链接</a>`:""}</div>
+      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${esc(v.name)}" placeholder="${esc(v.name)}${v.hint?"（"+esc(v.hint)+"）":""}，填了复制时自动带上" aria-label="${esc(v.name)}">`).join("")}</div>`:""}
       <pre id="pre${i}">${esc(p.content)}</pre>
-      <button class="toggle" data-t="pre${i}">展开全文</button>
-      <div class="tags">${(p.tags||[]).map(t=>`<button class="tg" data-tg2="${t}">#${t}</button>`).join("")}</div>
-    </div>`).join(""):'<div class="empty">没有找到，换个关键词试试</div>';
-  document.querySelectorAll(".copy").forEach(b=>b.onclick=()=>{const p=prompts[b.dataset.i];copyText(filled(p,b.closest(".card")),p.title)});
-  document.querySelectorAll(".toggle").forEach(b=>b.onclick=()=>{const pre=$(b.dataset.t);pre.classList.toggle("open");b.textContent=pre.classList.contains("open")?"收起":"展开全文"});
-  document.querySelectorAll(".info").forEach(b=>b.onclick=()=>$(b.dataset.n).classList.toggle("open"));
-  document.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{stars.has(b.dataset.star)?stars.delete(b.dataset.star):stars.add(b.dataset.star);localStorage.setItem("stars",JSON.stringify([...stars]));render()});
-  document.querySelectorAll("[data-tg2]").forEach(b=>b.onclick=()=>{tag=b.dataset.tg2;render()});
+      <div class="foldrow">
+        <button class="toggle" data-t="pre${i}">展开原文</button>
+        ${p.plain?`<button class="toggle" data-t="plain${i}">人话版</button>`:""}
+        ${p.note?`<button class="toggle" data-t="note${i}">什么时候用</button>`:""}
+      </div>
+      ${p.plain?`<div class="plainbox" id="plain${i}"><pre>${esc(p.plain)}</pre><button class="toggle" data-copyplain="${esc(p.id)}">复制人话版</button></div>`:""}
+      ${p.note?`<div class="note" id="note${i}">${esc(p.note)}${p.when?`<br>何时用：${esc(p.when)}｜不用：${esc(p.not_when||"")}<br>失败模式：${esc(p.failure||"")}`:""}</div>`:""}
+      ${(p.tags||[]).length?`<div class="tags">${p.tags.map(t=>`<button data-tg="${esc(t)}">#${esc(t)}</button>`).join("")}</div>`:""}
+      <div class="panel" id="edit-${esc(p.id)}"></div>
+    </article>`).join("")
+    :`<div class="empty">${board==="daily"?"每日收集还是空的，助手每天收集的会放这里":"没有找到，换个关键词试试"}</div>`;
+  const byId=id=>all().find(p=>p.id===id);
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.copy);copyText(filled(p,b.closest(".item")),p.title)});
+  document.querySelectorAll("[data-copyplain]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.copyplain);copyText(p.plain,p.title+"（人话版）")});
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const el=$(b.dataset.t);el.classList.toggle("open");
+    if(b.dataset.t.startsWith("pre"))b.textContent=el.classList.contains("open")?"收起原文":"展开原文"});
+  document.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{stars.has(b.dataset.star)?stars.delete(b.dataset.star):stars.add(b.dataset.star);save("stars",[...stars]);render()});
+  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tag=tag===b.dataset.tg?"":b.dataset.tg;render()});
+  document.querySelectorAll("[data-collect]").forEach(b=>b.onclick=()=>{setOverride(b.dataset.collect,{board:"mine"});toast("已收藏到「我的收藏」");render()});
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(byId(b.dataset.edit)));
 }
+function setOverride(id,patch){
+  const ci=custom.findIndex(p=>p.id===id);
+  if(ci>=0){custom[ci]={...custom[ci],...patch};save("pl_custom",custom)}
+  else{overrides[id]={...(overrides[id]||{}),...patch};save("pl_overrides",overrides)}
+}
+function openEdit(p){
+  const el=$("edit-"+CSS.escape(p.id));if(!el)return;
+  if(el.classList.contains("open")){el.classList.remove("open");return}
+  el.innerHTML=`<label>标题</label><input type="text" id="eTitle" value="${esc(p.title)}">
+    <label>分类</label><select id="eCat">${catsOf().map(c=>`<option${c===p.category?" selected":""}>${esc(c)}</option>`).join("")}</select>
+    <label>板块</label><select id="eBoard"><option value="mine"${p.board==="mine"?" selected":""}>我的收藏</option><option value="daily"${p.board==="daily"?" selected":""}>每日收集</option></select>
+    <div class="rowbtns"><button class="btn" id="eSave">保存</button><button class="btn ghost" id="eCancel">取消</button>
+    <button class="btn danger" id="eDel">删除这条</button></div>
+    <div class="hint">修改保存在本机浏览器。</div>`;
+  el.classList.add("open");
+  el.querySelector("#eSave").onclick=()=>{setOverride(p.id,{title:el.querySelector("#eTitle").value.trim()||p.title,
+    category:el.querySelector("#eCat").value,board:el.querySelector("#eBoard").value});toast("已保存");render()};
+  el.querySelector("#eCancel").onclick=()=>el.classList.remove("open");
+  el.querySelector("#eDel").onclick=()=>{if(confirm("删除「"+p.title+"」？删掉后本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}};
+}
+function renderCatList(){
+  $("catList").innerHTML=catsOf().map(c=>`<div class="catrow"><span class="nm">${esc(c)}</span>
+    <button data-rn="${esc(c)}">改名</button><button data-dc="${esc(c)}">删除</button></div>`).join("")||'<div class="hint">还没有分类</div>';
+  document.querySelectorAll("[data-rn]").forEach(b=>b.onclick=()=>{
+    const old=b.dataset.rn,nw=prompt("把分类「"+old+"」改成：",old);if(!nw||nw.trim()===old)return;
+    const name=nw.trim();
+    all().filter(p=>p.category===old).forEach(p=>setOverride(p.id,{category:name}));
+    customCats=customCats.map(c=>(renameMap[c]||c)===old?name:c);save("pl_cats",customCats);
+    Object.keys(renameMap).forEach(k=>{if(renameMap[k]===old)renameMap[k]=name});
+    renameMap[old]=name;save("pl_rename",renameMap);deletedCats.delete(name);save("pl_delcats",[...deletedCats]);
+    if(cat===old)cat=name;toast("分类已改名");render();renderCatList()});
+  document.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{
+    const c=b.dataset.dc;if(!confirm("删除分类「"+c+"」？里面的提示词移到「未分类」，不删提示词。"))return;
+    all().filter(p=>p.category===c).forEach(p=>setOverride(p.id,{category:"未分类"}));
+    if(!customCats.includes("未分类"))customCats.push("未分类");
+    customCats=customCats.filter(x=>(renameMap[x]||x)!==c);save("pl_cats",customCats);
+    deletedCats.add(c);save("pl_delcats",[...deletedCats]);if(cat===c)cat="全部";
+    toast("分类已删除");render();renderCatList()});
+}
+$("catAdd").onclick=()=>{const v=$("newCat").value.trim();if(!v)return;
+  if(!catsOf().includes(v))customCats.push(v);deletedCats.delete(v);
+  save("pl_cats",customCats);save("pl_delcats",[...deletedCats]);$("newCat").value="";toast("分类已新建");render();renderCatList()};
+function grams(t){const s=String(t||"").toLowerCase().replace(/[\s\p{P}\p{S}]/gu,"");const g=new Set();
+  for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g}
+function similarity(a,b){const A=grams(a),B=grams(b);if(!A.size||!B.size)return 0;
+  let hit=0;A.forEach(g=>{if(B.has(g))hit++});return hit/Math.min(A.size,B.size)}
+$("addToggle").onclick=()=>$("addPanel").classList.toggle("open");
+$("addCancel").onclick=()=>$("addPanel").classList.remove("open");
+$("addSave").onclick=()=>{
+  const title=$("fTitle").value.trim(),content=$("fContent").value.trim();
+  if(!title||!content){toast("标题和原文都要填");return}
+  const item={id:"local-"+Date.now(),title,board:$("fBoard").value,category:$("fCat").value||"未分类",
+    content,plain:$("fPlain").value.trim(),source_author:$("fAuthor").value.trim(),source_url:$("fUrl").value.trim(),
+    tags:[],variables:[],note:""};
+  if(item.board==="daily"){
+    const dup=all().map(p=>({p,s:similarity(title+content,p.title+p.content+(p.plain||""))}))
+      .sort((a,b)=>b.s-a.s)[0];
+    if(dup&&dup.s>=0.35){
+      const src=[item.source_author,item.source_url].filter(Boolean).join(" ");
+      if(src&&!(dup.p.source_author||"").includes(src))
+        setOverride(dup.p.id,{source_author:(dup.p.source_author||"")+"；另见："+src});
+      toast("和已有「"+dup.p.title+"」作用相同，已去重，来源合并标注");render();return;
+    }
+  }
+  custom.unshift(item);save("pl_custom",custom);
+  board=item.board;cat="全部";$("addPanel").classList.remove("open");
+  ["fTitle","fContent","fPlain","fAuthor","fUrl"].forEach(id=>$(id).value="");
+  toast("已保存");render();
+};
 $("q").addEventListener("input",render);
 fetch("prompts.json?v="+Date.now()).then(r=>r.json()).then(d=>{prompts=d;render()});
 </script>
