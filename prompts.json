@@ -2,7 +2,7 @@
   {
     "id": "iron-rules",
     "title": "给AI立规矩",
-    "category": "动手前",
+    "category": "规则",
     "board": "mine",
     "source_author": "特先生",
     "source_url": "",
@@ -24,7 +24,7 @@
   {
     "id": "idea-unclear",
     "title": "点子说不清，你来问清",
-    "category": "动手前",
+    "category": "个人",
     "board": "mine",
     "source_author": "",
     "source_url": "",
@@ -51,7 +51,7 @@
   {
     "id": "check-my-question",
     "title": "先看看我问错没",
-    "category": "动手前",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -77,7 +77,7 @@
   {
     "id": "align-taste-three",
     "title": "先问我喜好，再出三版选",
-    "category": "动手前",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -104,7 +104,7 @@
   {
     "id": "red-team-plan",
     "title": "先挑方案的毛病",
-    "category": "动手前",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -130,7 +130,7 @@
   {
     "id": "cross-industry",
     "title": "去别的行业找办法",
-    "category": "动手前",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -156,7 +156,7 @@
   {
     "id": "seven-day-test",
     "title": "纠结时先小试7天",
-    "category": "动手前",
+    "category": "个人",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -182,7 +182,7 @@
   {
     "id": "pre-mortem",
     "title": "先想想怎么会搞砸",
-    "category": "动手前",
+    "category": "个人",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -208,7 +208,7 @@
   {
     "id": "find-real-question",
     "title": "帮我找到真问题",
-    "category": "动手前",
+    "category": "个人",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -234,7 +234,7 @@
   {
     "id": "daily-knowledge",
     "title": "每天学个新知识",
-    "category": "动手前",
+    "category": "个人",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -255,7 +255,7 @@
   {
     "id": "ui-no-ai-look",
     "title": "界面别做得像AI",
-    "category": "做的时候",
+    "category": "开发",
     "board": "mine",
     "source_author": "抖音 nk49_",
     "source_url": "",
@@ -277,7 +277,7 @@
   {
     "id": "root-cause",
     "title": "出问题先找根本原因",
-    "category": "做的时候",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -303,7 +303,7 @@
   {
     "id": "second-order",
     "title": "改之前想连锁反应",
-    "category": "做的时候",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -329,7 +329,7 @@
   {
     "id": "plain-words",
     "title": "不懂的用大白话讲",
-    "category": "做的时候",
+    "category": "个人",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -355,7 +355,7 @@
   {
     "id": "teardown",
     "title": "拆别人的好东西学套路",
-    "category": "做的时候",
+    "category": "个人",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -382,7 +382,7 @@
   {
     "id": "retro-rules",
     "title": "复盘别再踩坑",
-    "category": "做完后",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -408,7 +408,7 @@
   {
     "id": "dont-make-me-work",
     "title": "做完审一遍，别让我费劲",
-    "category": "做完后",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -434,7 +434,7 @@
   {
     "id": "smooth-ui",
     "title": "界面要丝滑",
-    "category": "做完后",
+    "category": "开发",
     "board": "mine",
     "source_author": "数字生命卡兹克",
     "source_url": "https://aihot.news/prompts",
@@ -460,7 +460,7 @@
   {
     "id": "personal-ai-assistant",
     "title": "你全包，我只验收",
-    "category": "动手前",
+    "category": "规则",
     "board": "mine",
     "source_author": "特先生",
     "source_url": "",
@@ -487,7 +487,7 @@
   {
     "id": "save-quota",
     "title": "能自己干的别烧额度",
-    "category": "动手前",
+    "category": "规则",
     "board": "mine",
     "source_author": "特先生",
     "source_url": "",

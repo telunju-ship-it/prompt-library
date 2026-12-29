@@ -1,7 +1,7 @@
 ---
 id: dont-make-me-work
 title: 做完审一遍，别让我费劲
-category: 做完后
+category: 开发
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

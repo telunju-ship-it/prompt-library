@@ -1,7 +1,7 @@
 ---
 id: save-quota
 title: 能自己干的别烧额度
-category: 动手前
+category: 规则
 board: mine
 source_author: 特先生
 source_url: 

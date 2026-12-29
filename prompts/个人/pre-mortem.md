@@ -1,7 +1,7 @@
 ---
 id: pre-mortem
 title: 先想想怎么会搞砸
-category: 动手前
+category: 个人
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

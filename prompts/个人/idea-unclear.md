@@ -1,7 +1,7 @@
 ---
 id: idea-unclear
 title: 点子说不清，你来问清
-category: 动手前
+category: 个人
 board: mine
 source_author:
 source_url: 

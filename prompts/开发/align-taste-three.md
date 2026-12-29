@@ -1,7 +1,7 @@
 ---
 id: align-taste-three
 title: 先问我喜好，再出三版选
-category: 动手前
+category: 开发
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

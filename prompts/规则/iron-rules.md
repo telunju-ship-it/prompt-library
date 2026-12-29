@@ -1,7 +1,7 @@
 ---
 id: iron-rules
 title: 给AI立规矩
-category: 动手前
+category: 规则
 board: mine
 source_author: 特先生
 source_url: 

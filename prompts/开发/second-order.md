@@ -1,7 +1,7 @@
 ---
 id: second-order
 title: 改之前想连锁反应
-category: 做的时候
+category: 开发
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

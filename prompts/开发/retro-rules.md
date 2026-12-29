@@ -1,7 +1,7 @@
 ---
 id: retro-rules
 title: 复盘别再踩坑
-category: 做完后
+category: 开发
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

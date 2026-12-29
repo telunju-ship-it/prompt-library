@@ -1,7 +1,7 @@
 ---
 id: daily-knowledge
 title: 每天学个新知识
-category: 动手前
+category: 个人
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

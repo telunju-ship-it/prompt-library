@@ -1,7 +1,7 @@
 ---
 id: root-cause
 title: 出问题先找根本原因
-category: 做的时候
+category: 开发
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

@@ -1,7 +1,7 @@
 ---
 id: ui-no-ai-look
 title: 界面别做得像AI
-category: 做的时候
+category: 开发
 board: mine
 source_author: 抖音 nk49_
 source_url: 

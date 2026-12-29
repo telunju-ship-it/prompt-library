@@ -1,7 +1,7 @@
 ---
 id: english-slug
 title: 人话标题（一眼看懂这条是干什么的，可改）
-category: 动手前|做的时候|做完后|自定义分类
+category: 规则|开发|个人|自定义分类
 board: mine|daily
 source_author: 来源作者
 source_url: 来源链接

@@ -1,7 +1,7 @@
 ---
 id: personal-ai-assistant
 title: 你全包，我只验收
-category: 动手前
+category: 规则
 board: mine
 source_author: 特先生
 source_url: 

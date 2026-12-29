@@ -1,7 +1,7 @@
 ---
 id: check-my-question
 title: 先看看我问错没
-category: 动手前
+category: 开发
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts
