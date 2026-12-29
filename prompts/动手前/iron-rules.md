@@ -3,7 +3,7 @@ id: iron-rules
 title: 给AI立规矩
 category: 动手前
 board: mine
-source_author:
+source_author: 特先生
 source_url: 
 tags: [规矩, 新AI, 长期记忆]
 version: 1.0
