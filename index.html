@@ -15,9 +15,9 @@
      内容宽≤1200，640以下单列；页眉导航按钮全站一致。
      间距层级标准（2026-12-30 特先生定）：不同层级按黄金比例 1.618 递进，
      理论值 8 → 12.9 → 20.9 → 33.9，在界面七条刻度内取最接近值：
-     L1 组内 8px（同组元素之间）→ L2 组间 12px（标题/来源/正文/标签各组之间）
-     → L3 区块 24px（卡片内边距、卡片间距）→ L4 页面 32px（页面区块间距）；
-     4px 只作微距（标签与输入框），16px 只作页面左右边距与面板内边距。
+     紧凑版（2026-12-30）：L1 组内 4px → L2 组间 8px（标题/来源/正文/标签）
+     → L3 区块 12px（卡片内边距、卡片间距）→ L4 页面 16px；24/32 只作大区块。
+     卡片不等高拉伸、不贴底留白，内容多高卡多高。
      对齐原则：同一行所有元素 align-items:center 水平中线对齐，不用负边距硬凑。 */
   :root{--bg:#f5f5f5;--surface:#ffffff;--text:#1a1a1a;--second:#404040;--muted:#595959;--line:#d9d9d9;--accent:#1a1a1a;--accent-hover:#404040;--accent-soft:#ededed;--on-accent:#ffffff;--danger:#9c423c;--danger-soft:#f5ecea}
   @media(prefers-color-scheme:dark){:root{--bg:#171717;--surface:#212121;--text:#f2f2f2;--second:#d4d4d4;--muted:#b3b3b3;--line:#3a3a3a;--accent:#f2f2f2;--accent-hover:#d4d4d4;--accent-soft:#2b2b2b;--on-accent:#171717;--danger:#e0a49d;--danger-soft:#332a2a}}
@@ -26,84 +26,82 @@
   button,input,select,textarea{font:inherit}
   button{min-height:44px}
   :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .wrap{max-width:1200px;margin:0 auto;padding:24px 16px 64px}
-  h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:.02em;margin:0 0 24px}
+  .wrap{max-width:1200px;margin:0 auto;padding:16px 12px 32px}
+  h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:.02em;margin:0 0 12px}
   h1 .dot{color:var(--accent)}
-  .boards{display:flex;gap:24px;margin-bottom:16px;flex-wrap:wrap}
-  .board{background:none;border:0;padding:0 0 8px;font-size:16px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+  .boards{display:flex;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+  .board{background:none;border:0;padding:0 0 4px;font-size:16px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
   .board.on{color:var(--text);border-bottom-color:var(--accent)}
-  .board .n{font-size:14px;font-weight:400;color:var(--muted);margin-left:8px}
-  .toprow{display:flex;gap:12px;align-items:center}
-  input[type=search]{flex:1;min-width:0;height:44px;padding:0 16px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+  .board .n{font-size:14px;font-weight:400;color:var(--muted);margin-left:4px}
+  .toprow{display:flex;gap:8px;align-items:center}
+  input[type=search]{flex:1;min-width:0;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
   input[type=search]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .addbtn{height:44px;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:0 24px;font-size:16px;font-weight:600;cursor:pointer;flex:none}
+  .addbtn{height:44px;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:0 16px;font-size:16px;font-weight:600;cursor:pointer;flex:none}
   .addbtn:hover,.btn:hover{background:var(--accent-hover)}
   .copy:hover{background:var(--line)}
-  .cats{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0 8px;align-items:center}
+  .cats{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px;align-items:center}
   .cat{background:none;border:0;padding:0;font-size:16px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
   .cat.on{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
   .manage{background:none;border:0;padding:0;font-size:14px;color:var(--muted);cursor:pointer;margin-left:auto}
   .manage:hover{color:var(--accent)}
-  .panel{display:none;background:var(--surface);border-radius:8px;padding:16px;margin:16px 0}
+  .panel{display:none;background:var(--surface);border-radius:8px;padding:12px;margin:8px 0}
   .panel.open{display:block}
-  .panel h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:20px;line-height:1.25;margin:0 0 12px}
-  .panel label{display:block;font-size:14px;color:var(--second);margin:12px 0 4px}
+  .panel h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:20px;line-height:1.25;margin:0 0 8px}
+  .panel label{display:block;font-size:14px;color:var(--second);margin:8px 0 4px}
   .panel input[type=text],.panel input[type=url],.panel select{width:100%;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
-  .panel textarea{width:100%;min-height:96px;padding:12px;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);resize:vertical}
-  .rowbtns{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
-  .btn{height:44px;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:0 24px;font-size:16px;font-weight:600;cursor:pointer}
+  .panel textarea{width:100%;min-height:64px;padding:8px;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);resize:vertical}
+  .rowbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn{height:44px;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:0 16px;font-size:16px;font-weight:600;cursor:pointer}
   .btn.ghost{background:none;color:var(--second);border:1px solid var(--line)}
   .btn.ghost:hover{background:var(--accent-soft)}
   .btn.danger{background:none;color:var(--danger);border:1px solid var(--line)}
   .btn.danger:hover{background:var(--danger-soft)}
-  .hint{font-size:14px;color:var(--muted);margin-top:12px}
-  .catrow{display:flex;align-items:center;gap:16px;padding:8px 0}
+  .hint{font-size:14px;color:var(--muted);margin-top:8px}
+  .catrow{display:flex;align-items:center;gap:12px;padding:4px 0}
   .catrow .nm{flex:1;font-size:16px}
   .catrow button{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:0}
   .catrow button:hover{color:var(--accent)}
   /* 卡片对齐：同行等高、分区固定阈值、底部操作区贴底 */
-  #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch;margin-top:12px}
-  @media(max-width:640px){#list{grid-template-columns:minmax(0,1fr);gap:12px}.item{padding:16px}
+  #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:8px}
+  @media(max-width:640px){#list{grid-template-columns:minmax(0,1fr);gap:8px}.item{padding:12px}
     .cardfoot{gap:4px 12px}.cardfoot .spacer{flex-basis:100%;height:0;order:3}
     .movesel{order:2;margin-left:auto}.iconbtn{order:4}.iconbtn[data-star]{margin-left:auto}}
-  .item{display:flex;flex-direction:column;height:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px}
-  .head{display:flex;align-items:center;gap:12px;min-height:44px}
-  .selwrap{width:32px;height:44px;display:grid;place-items:center;flex:none;cursor:pointer}
+  .item{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .head{display:flex;align-items:center;gap:8px;min-height:44px}
+  .selwrap{width:24px;height:44px;display:grid;place-items:center;flex:none;cursor:pointer}
   .sel{width:24px;height:24px;accent-color:var(--accent);cursor:pointer;margin:0}
-  .title{font-family:"Songti SC","STSong","SimSun",serif;font-size:20px;line-height:1.25;font-weight:700;flex:1;min-width:0;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .copy{width:48px;height:44px;padding:0;background:var(--accent-soft);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+  .title{font-family:"Songti SC","STSong","SimSun",serif;font-size:16px;line-height:1.25;font-weight:700;flex:1;min-width:0;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .copy{width:44px;height:44px;padding:0;background:var(--accent-soft);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
   .copy:active{opacity:.85}
-  .del{width:48px;height:44px;padding:0;background:none;color:var(--danger);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+  .del{width:44px;height:44px;padding:0;background:none;color:var(--danger);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
   .del:hover{background:var(--danger-soft);border-color:var(--danger)}
   .iconbtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--muted);cursor:pointer;padding:0;flex:none}
   .iconbtn svg{display:block;fill:currentColor}
   .iconbtn:hover,.iconbtn.on{color:var(--accent)}
-  .source{display:flex;align-items:center;gap:8px;min-height:24px;font-size:14px;line-height:1.5;color:var(--muted);margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .source{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1.5;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .source a{color:var(--text);text-decoration:underline}
   .source a:hover{text-decoration:underline}
-  .vars{margin-top:12px;display:grid;gap:8px}
+  .vars{margin-top:8px;display:grid;gap:4px}
   .vars input{width:100%;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
-  pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:16px;line-height:1.5;color:var(--second);margin:12px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.5;color:var(--second);margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   pre.open{display:block;color:var(--text)}
-  .cardfoot{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+  .cardfoot{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:4px}
   .cardfoot .spacer{flex:1}
   .toggle{background:none;border:0;color:var(--accent);cursor:pointer;font-size:14px;padding:0}
-  .plainbox{display:none;background:var(--accent-soft);border-radius:8px;padding:12px;margin-top:12px}
-  .plainbox.open{display:block}
-  .plainbox pre{margin:0;min-height:0;color:var(--text);display:block}
-  .plainbox .toggle{margin-top:8px;font-weight:600}
-  .note{display:none;font-size:14px;line-height:1.5;color:var(--muted);margin-top:12px}
-  .note.open{display:block}
-  .tags{display:flex;align-items:center;min-height:44px;font-size:14px;color:var(--muted);margin-top:8px;white-space:nowrap;overflow:hidden}
+  .noteicon{position:relative;width:24px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--muted);font-size:14px;cursor:help;padding:0;flex:none}
+  .noteicon:hover,.noteicon:focus-visible{color:var(--accent)}
+  .noteicon::after{content:attr(data-note);position:absolute;top:100%;right:0;z-index:5;width:280px;max-width:70vw;background:var(--text);color:var(--bg);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.5;text-align:left;white-space:pre-wrap;opacity:0;pointer-events:none}
+  .noteicon:hover::after,.noteicon:focus-visible::after{opacity:1}
+  .tags{display:flex;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden}
   .tags:empty{display:none}
-  .tags button{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:0 12px 0 0}
+  .tags button{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:0 8px 0 0}
   .tags button:hover{color:var(--accent)}
-  .batchbar{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0;font-size:14px}
+  .batchbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
   .batchbar.open{display:flex}
   .batchbar select{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:14px}
   .movesel{height:44px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font-size:14px;flex:none}
-  .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:64px 0;font-size:16px}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:12px 24px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+  .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:32px 0;font-size:16px}
+  .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
 </style>
 </head>
@@ -112,29 +110,28 @@
   <h1>Prompt 库<span class="dot">.</span></h1>
   <div class="boards" id="boards"></div>
   <div class="toprow">
-    <input type="search" id="q" placeholder="搜索标题或内容" aria-label="搜索">
+    <input type="search" id="q" placeholder="搜索" aria-label="搜索">
     <button class="addbtn" id="addToggle">新增</button>
   </div>
   <div class="panel" id="addPanel">
-    <h2>新增提示词</h2>
-    <label for="fTitle">标题</label><input type="text" id="fTitle" placeholder="一眼看懂这条是干什么的">
+    <h2>新增</h2>
+    <label for="fTitle">标题</label><input type="text" id="fTitle" placeholder="标题">
     <label for="fBoard">板块</label>
     <select id="fBoard"><option value="mine">我的收藏</option><option value="daily">每日收集</option></select>
     <label for="fCat">分类</label><select id="fCat"></select>
     <label for="fContent">原文</label><textarea id="fContent"></textarea>
-    <label for="fPlain">人话版</label><textarea id="fPlain" placeholder="不改变效果，换成看得懂的表达"></textarea>
-    <label for="fAuthor">来源作者</label><input type="text" id="fAuthor">
-    <label for="fUrl">来源链接</label><input type="url" id="fUrl">
+    <label for="fAuthor">作者</label><input type="text" id="fAuthor">
+    <label for="fUrl">链接</label><input type="url" id="fUrl">
     <div class="rowbtns"><button class="btn" id="addSave">保存</button><button class="btn ghost" id="addCancel">取消</button></div>
-    <div class="hint">每日收集入库前会按作用和已有条目比对去重：作用相同的只留表达最清楚的一条，其余来源合并标注。新增和修改保存在本机浏览器。</div>
+    <div class="hint">本机保存。每日收集自动去重。</div>
   </div>
   <div class="cats" id="cats"></div>
   <div class="panel" id="catPanel">
-    <h2>管理分类</h2>
+    <h2>分类</h2>
     <div id="catList"></div>
     <label for="newCat">新分类</label>
     <div class="toprow"><input type="text" id="newCat" placeholder="分类名" style="flex:1;min-width:0;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)"><button class="btn" id="catAdd">新建</button></div>
-    <div class="hint">改名后该分类下的提示词一并跟着改；删除分类时里面的提示词移到「未分类」，不删提示词。保存在本机浏览器。</div>
+    <div class="hint">删分类，条目移「未分类」。本机保存。</div>
   </div>
   <div class="batchbar" id="batchbar"></div>
   <div id="list"></div>
@@ -149,7 +146,7 @@ const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let stars;try{stars=new Set(JSON.parse(localStorage.getItem("stars")||"[]"))}catch(e){stars=new Set()}let overrides=load("pl_overrides",{}),custom=load("pl_custom",[]),
     customCats=load("pl_cats",[]),renameMap=load("pl_rename",{}),deletedCats=new Set(load("pl_delcats",[]));
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
-async function copyText(text,title){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}toast(ok?"已复制「"+title+"」":"复制失败，请手动选中复制")}
+async function copyText(text,title){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}toast(ok?"已复制":"复制失败")}
 function eff(p){const o=overrides[p.id]||{},old=["动手前","做的时候","做完后"],oc=o.category&&!old.includes(o.category)?o.category:null;return{...p,...o,category:oc||renameMap[p.category]||p.category,board:o.board||p.board||"mine"}}
 function all(){return[...prompts,...custom].map(eff).filter(p=>!p.deleted)}
 function catsOf(){const s=new Set(all().map(p=>p.category)),old=["动手前","做的时候","做完后"],ord=["规则","开发","个人"];customCats.forEach(c=>{if(!old.includes(c))s.add(renameMap[c]||c)});return[...s].filter(c=>!deletedCats.has(c)&&!old.includes(c)).sort((a,b)=>(ord.indexOf(a)<0?9:ord.indexOf(a))-(ord.indexOf(b)<0?9:ord.indexOf(b)))}
@@ -163,23 +160,23 @@ function render(){
   document.querySelectorAll(".board").forEach(b=>b.onclick=()=>{board=b.dataset.b;cat="全部";tag="";render()});
   const cats=["全部",...catsOf()];
   $("cats").innerHTML=cats.map(c=>`<button class="cat${c===cat?" on":""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")
-    +`<button class="manage" id="catToggle">管理分类</button>`;
+    +`<button class="manage" id="catToggle">分类</button>`;
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
   $("catToggle").onclick=()=>{$("catPanel").classList.toggle("open");renderCatList()};
   $("fCat").innerHTML=catsOf().map(c=>`<option>${esc(c)}</option>`).join("");
   const items=items0.filter(p=>p.board===board&&(cat==="全部"||p.category===cat)&&(!tag||(p.tags||[]).includes(tag))
-    &&(!q||(p.title+p.category+(p.tags||[]).join("")+(p.note||"")+p.content+(p.plain||"")+(p.source_author||"")).toLowerCase().includes(q)));
+    &&(!q||(p.title+p.category+(p.tags||[]).join("")+(p.note||"")+p.content+(p.source_author||"")).toLowerCase().includes(q)));
   const selItems=items.filter(p=>selected.has(p.id));
   $("batchbar").className="batchbar"+(selItems.length?" open":"");
-  $("batchbar").innerHTML=selItems.length?`<span>已选 ${selItems.length} 条</span>
+  $("batchbar").innerHTML=selItems.length?`<span>已选 ${selItems.length}</span>
     <label>移到 <select id="batchCat">${catsOf().map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>
-    <button class="btn" id="batchMove">批量移动</button>
-    <button class="btn danger" id="batchDel">批量删除</button>
-    <button class="btn ghost" id="selAll">全选当前</button>
-    <button class="btn ghost" id="selClear">取消选择</button>`:"";
+    <button class="btn" id="batchMove">移动</button>
+    <button class="btn danger" id="batchDel">删除</button>
+    <button class="btn ghost" id="selAll">全选</button>
+    <button class="btn ghost" id="selClear">取消</button>`:"";
   if(selItems.length){
-    $("batchMove").onclick=()=>{const c=$("batchCat").value;selItems.forEach(p=>setOverride(p.id,{category:c}));selected.clear();toast("已移动 "+selItems.length+" 条到「"+c+"」");render()};
-    $("batchDel").onclick=()=>{if(confirm("删除选中的 "+selItems.length+" 条？删掉后本机不再显示。")){selItems.forEach(p=>setOverride(p.id,{deleted:true}));selected.clear();toast("已批量删除");render()}};
+    $("batchMove").onclick=()=>{const c=$("batchCat").value;selItems.forEach(p=>setOverride(p.id,{category:c}));selected.clear();toast("已移动");render()};
+    $("batchDel").onclick=()=>{if(confirm("删除已选 "+selItems.length+" 条？本机不再显示。")){selItems.forEach(p=>setOverride(p.id,{deleted:true}));selected.clear();toast("已删除");render()}};
     $("selAll").onclick=()=>{items.forEach(p=>selected.add(p.id));render()};
     $("selClear").onclick=()=>{selected.clear();render()};
   }
@@ -188,19 +185,16 @@ function render(){
       <div class="head">
         <label class="selwrap"><input type="checkbox" class="sel" data-sel="${esc(p.id)}"${selected.has(p.id)?" checked":""} aria-label="选择「${esc(p.title)}」"></label>
         <h2 class="title">${esc(p.title)}</h2>
+        ${p.note||p.when?`<button class="noteicon" data-note="${esc([p.note,p.when?"何时："+p.when:"",p.not_when?"不用："+p.not_when:"",p.failure?"坑："+p.failure:""].filter(Boolean).join("\n"))}" aria-label="备注">ⓘ</button>`:""}
         <button class="copy" data-copy="${esc(p.id)}">复制</button>
         <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(p.title)}」">删除</button>
       </div>
-      <div class="source">来源：${esc(p.source_author||"未记录")}${p.source_url?` · <a href="${esc(p.source_url)}" target="_blank" rel="noopener">原链接</a>`:""}</div>
-      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${esc(v.name)}" data-pid="${esc(p.id)}" value="${esc(varVals[p.id+":"+v.name]||"")}" placeholder="${esc(v.name)}${v.hint?"（"+esc(v.hint)+"）":""}，填了复制时自动带上" aria-label="${esc(v.name)}">`).join("")}</div>`:""}
+      <div class="source">${esc(p.source_author||"—")}${p.source_url?` · <a href="${esc(p.source_url)}" target="_blank" rel="noopener">原文</a>`:""}</div>
+      ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${esc(v.name)}" data-pid="${esc(p.id)}" value="${esc(varVals[p.id+":"+v.name]||"")}" placeholder="${esc(v.name)}${v.hint?"（"+esc(v.hint)+"）":""}" aria-label="${esc(v.name)}">`).join("")}</div>`:""}
       <pre id="pre${i}">${esc(p.content)}</pre>
-      ${p.plain?`<div class="plainbox" id="plain${i}"><pre>${esc(p.plain)}</pre><button class="toggle" data-copyplain="${esc(p.id)}">复制人话版</button></div>`:""}
-      ${p.note?`<div class="note" id="note${i}">${esc(p.note)}${p.when?`<br>何时用：${esc(p.when)}｜不用：${esc(p.not_when||"")}<br>失败模式：${esc(p.failure||"")}`:""}</div>`:""}
       <div class="tags">${(p.tags||[]).map(t=>`<button data-tg="${esc(t)}">#${esc(t)}</button>`).join("")}</div>
       <div class="cardfoot">
-        <button class="toggle" data-t="pre${i}">展开原文</button>
-        ${p.plain?`<button class="toggle" data-t="plain${i}">人话版</button>`:""}
-        ${p.note?`<button class="toggle" data-t="note${i}">什么时候用</button>`:""}
+        ${(p.content||"").length>90||(p.content||"").split("\n").length>3?`<button class="toggle" data-t="pre${i}">展开</button>`:""}
         ${p.board==="daily"?`<button class="toggle" data-collect="${esc(p.id)}">收藏</button>`:""}
         <span class="spacer"></span>
         <select class="movesel" data-move="${esc(p.id)}" aria-label="移动分类">${catsOf().map(c=>`<option${c===p.category?" selected":""}>${esc(c)}</option>`).join("")}</select>
@@ -209,21 +203,20 @@ function render(){
       </div>
       <div class="panel" id="edit-${esc(p.id)}"></div>
     </article>`).join("")
-    :`<div class="empty">${board==="daily"?"每日收集还是空的，助手每天收集的会放这里":"没有找到，换个关键词试试"}</div>`;
+    :`<div class="empty">${board==="daily"?"空":"没找到"}</div>`;
   document.querySelectorAll("[data-var]").forEach(inp=>inp.oninput=()=>varVals[inp.dataset.pid+":"+inp.dataset.var]=inp.value);
   const byId=id=>all().find(p=>p.id===id);
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.copy);copyText(filled(p,b.closest(".item")),p.title)});
-  document.querySelectorAll("[data-copyplain]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.copyplain);copyText(p.plain,p.title+"（人话版）")});
   document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const el=$(b.dataset.t);el.classList.toggle("open");
-    if(b.dataset.t.startsWith("pre"))b.textContent=el.classList.contains("open")?"收起原文":"展开原文"});
+    if(b.dataset.t.startsWith("pre"))b.textContent=el.classList.contains("open")?"收起":"展开"});
   document.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{stars.has(b.dataset.star)?stars.delete(b.dataset.star):stars.add(b.dataset.star);save("stars",[...stars]);render()});
   document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tag=tag===b.dataset.tg?"":b.dataset.tg;render()});
-  document.querySelectorAll("[data-collect]").forEach(b=>b.onclick=()=>{setOverride(b.dataset.collect,{board:"mine"});toast("已收藏到「我的收藏」");render()});
+  document.querySelectorAll("[data-collect]").forEach(b=>b.onclick=()=>{setOverride(b.dataset.collect,{board:"mine"});toast("已收藏");render()});
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(byId(b.dataset.edit)));
   document.querySelectorAll("[data-sel]").forEach(b=>b.onchange=()=>{b.checked?selected.add(b.dataset.sel):selected.delete(b.dataset.sel);render()});
-  document.querySelectorAll("[data-move]").forEach(b=>b.onchange=()=>{setOverride(b.dataset.move,{category:b.value});toast("已移到「"+b.value+"」");render()});
+  document.querySelectorAll("[data-move]").forEach(b=>b.onchange=()=>{setOverride(b.dataset.move,{category:b.value});toast("已移动");render()});
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.del);
-    if(confirm("删除「"+p.title+"」？删掉后本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}});
+    if(confirm("删除「"+p.title+"」？本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}});
 }
 function setOverride(id,patch){
   const ci=custom.findIndex(p=>p.id===id);
@@ -237,36 +230,36 @@ function openEdit(p){
     <label>分类</label><select id="eCat">${catsOf().map(c=>`<option${c===p.category?" selected":""}>${esc(c)}</option>`).join("")}</select>
     <label>板块</label><select id="eBoard"><option value="mine"${p.board==="mine"?" selected":""}>我的收藏</option><option value="daily"${p.board==="daily"?" selected":""}>每日收集</option></select>
     <div class="rowbtns"><button class="btn" id="eSave">保存</button><button class="btn ghost" id="eCancel">取消</button>
-    <button class="btn danger" id="eDel">删除这条</button></div>
-    <div class="hint">修改保存在本机浏览器。</div>`;
+    <button class="btn danger" id="eDel">删除</button></div>
+    <div class="hint">本机保存。</div>`;
   el.classList.add("open");
   el.querySelector("#eSave").onclick=()=>{setOverride(p.id,{title:el.querySelector("#eTitle").value.trim()||p.title,
     category:el.querySelector("#eCat").value,board:el.querySelector("#eBoard").value});toast("已保存");render()};
   el.querySelector("#eCancel").onclick=()=>el.classList.remove("open");
-  el.querySelector("#eDel").onclick=()=>{if(confirm("删除「"+p.title+"」？删掉后本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}};
+  el.querySelector("#eDel").onclick=()=>{if(confirm("删除「"+p.title+"」？本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}};
 }
 function renderCatList(){
   $("catList").innerHTML=catsOf().map(c=>`<div class="catrow"><span class="nm">${esc(c)}</span>
-    <button data-rn="${esc(c)}">改名</button><button data-dc="${esc(c)}">删除</button></div>`).join("")||'<div class="hint">还没有分类</div>';
+    <button data-rn="${esc(c)}">改名</button><button data-dc="${esc(c)}">删除</button></div>`).join("")||'<div class="hint">无分类</div>';
   document.querySelectorAll("[data-rn]").forEach(b=>b.onclick=()=>{
-    const old=b.dataset.rn,nw=prompt("把分类「"+old+"」改成：",old);if(!nw||nw.trim()===old)return;
+    const old=b.dataset.rn,nw=prompt("改名：",old);if(!nw||nw.trim()===old)return;
     const name=nw.trim();
     all().filter(p=>p.category===old).forEach(p=>setOverride(p.id,{category:name}));
     customCats=customCats.map(c=>(renameMap[c]||c)===old?name:c);save("pl_cats",customCats);
     Object.keys(renameMap).forEach(k=>{if(renameMap[k]===old)renameMap[k]=name});
     renameMap[old]=name;save("pl_rename",renameMap);deletedCats.delete(name);save("pl_delcats",[...deletedCats]);
-    if(cat===old)cat=name;toast("分类已改名");render();renderCatList()});
+    if(cat===old)cat=name;toast("已改名");render();renderCatList()});
   document.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{
-    const c=b.dataset.dc;if(!confirm("删除分类「"+c+"」？里面的提示词移到「未分类」，不删提示词。"))return;
+    const c=b.dataset.dc;if(!confirm("删分类「"+c+"」？条目移「未分类」。"))return;
     all().filter(p=>p.category===c).forEach(p=>setOverride(p.id,{category:"未分类"}));
     if(!customCats.includes("未分类"))customCats.push("未分类");
     customCats=customCats.filter(x=>(renameMap[x]||x)!==c);save("pl_cats",customCats);
     deletedCats.add(c);save("pl_delcats",[...deletedCats]);if(cat===c)cat="全部";
-    toast("分类已删除");render();renderCatList()});
+    toast("已删除");render();renderCatList()});
 }
 $("catAdd").onclick=()=>{const v=$("newCat").value.trim();if(!v)return;
   if(!catsOf().includes(v))customCats.push(v);deletedCats.delete(v);
-  save("pl_cats",customCats);save("pl_delcats",[...deletedCats]);$("newCat").value="";toast("分类已新建");render();renderCatList()};
+  save("pl_cats",customCats);save("pl_delcats",[...deletedCats]);$("newCat").value="";toast("已新建");render();renderCatList()};
 function grams(t){const s=String(t||"").toLowerCase().replace(/[\s\p{P}\p{S}]/gu,"");const g=new Set();
   for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g}
 function similarity(a,b){const A=grams(a),B=grams(b);if(!A.size||!B.size)return 0;
@@ -275,27 +268,27 @@ $("addToggle").onclick=()=>$("addPanel").classList.toggle("open");
 $("addCancel").onclick=()=>$("addPanel").classList.remove("open");
 $("addSave").onclick=()=>{
   const title=$("fTitle").value.trim(),content=$("fContent").value.trim();
-  if(!title||!content){toast("标题和原文都要填");return}
+  if(!title||!content){toast("标题、原文必填");return}
   const item={id:"local-"+Date.now(),title,board:$("fBoard").value,category:$("fCat").value||"未分类",
-    content,plain:$("fPlain").value.trim(),source_author:$("fAuthor").value.trim(),source_url:$("fUrl").value.trim(),
+    content,plain:"",source_author:$("fAuthor").value.trim(),source_url:$("fUrl").value.trim(),
     tags:[],variables:[],note:""};
   if(item.board==="daily"){
-    const dup=all().map(p=>({p,s:similarity(title+content,p.title+p.content+(p.plain||""))}))
+    const dup=all().map(p=>({p,s:similarity(title+content,p.title+p.content)}))
       .sort((a,b)=>b.s-a.s)[0];
     if(dup&&dup.s>=0.35){
       const src=[item.source_author,item.source_url].filter(Boolean).join(" ");
       if(src&&!(dup.p.source_author||"").includes(src))
         setOverride(dup.p.id,{source_author:(dup.p.source_author||"")+"；另见："+src});
-      toast("和已有「"+dup.p.title+"」作用相同，已去重，来源合并标注");render();return;
+      toast("已去重");render();return;
     }
   }
   custom.unshift(item);save("pl_custom",custom);
   board=item.board;cat="全部";$("addPanel").classList.remove("open");
-  ["fTitle","fContent","fPlain","fAuthor","fUrl"].forEach(id=>$(id).value="");
+  ["fTitle","fContent","fAuthor","fUrl"].forEach(id=>$(id).value="");
   toast("已保存");render();
 };
 $("q").addEventListener("input",render);
-fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render()}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败（'+esc(e.message)+'），刷新重试</div>'});
+fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render()}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
 </script>
 </body>
 </html>
