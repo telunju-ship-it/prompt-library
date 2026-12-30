@@ -1,7 +1,7 @@
 ---
 id: red-team-plan
 title: 先挑方案的毛病
-category: 开发
+category: 个人
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

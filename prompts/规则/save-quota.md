@@ -1,6 +1,6 @@
 ---
 id: save-quota
-title: 能自己干的别烧额度
+title: 额度节约与任务执行
 category: 规则
 board: mine
 source_author: 特先生
@@ -12,9 +12,10 @@ when: 派活给AI前、AI想调用其他模型时
 not_when: 必须用强模型决策或修难点时
 failure: 无必要调用共享额度、重复采集分析
 variables:
+
 ---
 
-# 能自己干的别烧额度
+# 额度节约与任务执行
 
 > 什么时候用：给 AI 立长期规矩时。怎么用：发给 AI 让它记住照做。在哪用：任何 AI 对话开头。
 

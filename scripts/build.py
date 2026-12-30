@@ -26,7 +26,21 @@ for f in sorted(glob.glob(root+"/prompts/*/*.md")):
         version=g("version"),updated=g("updated"),when=g("when"),not_when=g("not_when"),
         failure=g("failure"),variables=[{"name":v,"hint":h} for v,h in vars_],
         note=note,content=content,plain=plain))
-old=[p["id"] for p in json.load(open(root+"/prompts.json"))] if os.path.exists(root+"/prompts.json") else []
+old_data=json.load(open(root+"/prompts.json")) if os.path.exists(root+"/prompts.json") else []
+old=[p["id"] for p in old_data]
 out.sort(key=lambda p: old.index(p["id"]) if p["id"] in old else 999)
+import sys
+if "--check" in sys.argv:
+    # 漂移检查：md 生成结果与现 prompts.json 不一致就报错拦截，不写文件。
+    # 防直接改 prompts.json 后被下次 build 悄悄改回去（2026-12-30 事故）。
+    if out!=old_data:
+        om={p["id"]:p for p in old_data}; nm={p["id"]:p for p in out}
+        for i in sorted(set(om)|set(nm)):
+            if om.get(i)!=nm.get(i):
+                ks=[k for k in set(om.get(i,{}))|set(nm.get(i,{})) if om.get(i,{}).get(k)!=nm.get(i,{}).get(k)] if i in om and i in nm else ["<条目增减>"]
+                print(f"漂移: {i} 字段 {ks}",file=sys.stderr)
+        print("build 漂移检查失败：prompts/ md 源与 prompts.json 不一致，先同步再 build。",file=sys.stderr)
+        sys.exit(1)
+    print(len(out),"prompts, no drift"); sys.exit(0)
 json.dump(out,open(root+"/prompts.json","w"),ensure_ascii=False,indent=2)
 print(len(out),"prompts")

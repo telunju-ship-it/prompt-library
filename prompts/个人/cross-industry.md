@@ -1,7 +1,7 @@
 ---
 id: cross-industry
 title: 去别的行业找办法
-category: 开发
+category: 个人
 board: mine
 source_author: 数字生命卡兹克
 source_url: https://aihot.news/prompts

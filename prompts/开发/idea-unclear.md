@@ -1,9 +1,9 @@
 ---
 id: idea-unclear
 title: 点子说不清，你来问清
-category: 个人
+category: 开发
 board: mine
-source_author:
+source_author: 
 source_url: 
 tags: [需求, 选项, 验收]
 version: 1.0
