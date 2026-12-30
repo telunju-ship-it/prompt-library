@@ -7,8 +7,8 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f5">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171717">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
 <style>
   /* 界面七条：一套刻度。间距 4/8/12/16/24/32/48/64；字号 14/16/20/28，正文行高1.5标题1.25；
      黑白灰色调，红只表删除状态；圆角8；按钮输入框≥44+可见焦点环；
@@ -19,11 +19,12 @@
      → L3 区块 12px（卡片内边距、卡片间距）→ L4 页面 16px；24/32 只作大区块。
      卡片不等高拉伸、不贴底留白，内容多高卡多高。
      对齐原则：同一行所有元素 align-items:center 水平中线对齐，不用负边距硬凑。 */
-  :root{--bg:#f5f5f5;--surface:#ffffff;--text:#1a1a1a;--second:#404040;--muted:#595959;--line:#d9d9d9;--accent:#1a1a1a;--accent-hover:#404040;--accent-soft:#ededed;--on-accent:#ffffff;--danger:#9c423c;--danger-soft:#f5ecea}
-  @media(prefers-color-scheme:dark){:root{--bg:#171717;--surface:#212121;--text:#f2f2f2;--second:#d4d4d4;--muted:#b3b3b3;--line:#3a3a3a;--accent:#f2f2f2;--accent-hover:#d4d4d4;--accent-soft:#2b2b2b;--on-accent:#171717;--danger:#e0a49d;--danger-soft:#332a2a}}
+  /* 配色按 Apple HIG token（Elevatormusic/apple-hig 开源整理）：暗色背景#000/二级#1C1C1E/三级#2C2C2E，主字#FFF，次字rgba(235,235,245,.6)，分隔rgba(84,84,88,.6)，蓝#0091FF，红#FF4245；小字对比度≥4.5的档位取最接近值 */
+  :root{--bg:#f2f2f7;--surface:#ffffff;--text:#000000;--second:#3c3c43;--muted:rgba(60,60,67,.75);--line:rgba(60,60,67,.29);--accent:#007aff;--accent-soft:#e5e5ea;--on-accent:#000000;--link:#3c3c43;--danger:#d70015;--danger-soft:#f5ecea}
+  @media(prefers-color-scheme:dark){:root{--bg:#000000;--surface:#1c1c1e;--text:#ffffff;--second:rgba(235,235,245,.6);--muted:rgba(235,235,245,.55);--line:rgba(84,84,88,.6);--accent:#0091ff;--accent-soft:#2c2c2e;--on-accent:#000000;--link:#0091ff;--danger:#ff4245;--danger-soft:#2c2c2e}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;font-size:16px;line-height:1.5}
-  button,input,select,textarea{font:inherit}
+  button,input,textarea{font:inherit}
   button{min-height:44px}
   :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .wrap{max-width:1200px;margin:0 auto;padding:16px 12px 32px}
@@ -36,10 +37,10 @@
   .toprow{display:flex;gap:8px;align-items:center}
   input[type=search]{flex:1;min-width:0;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
   input[type=search]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .addbtn{height:44px;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:0 16px;font-size:16px;font-weight:600;cursor:pointer;flex:none}
-  .addbtn:hover,.btn:hover{background:var(--accent-hover)}
-  .copy:hover{background:var(--line)}
-  .cats{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px;align-items:center}
+  .addbtn{height:44px;background:none;color:var(--second);border:1px solid var(--line);border-radius:8px;padding:0 16px;font-size:16px;font-weight:600;cursor:pointer;flex:none}
+  .addbtn:hover{background:var(--accent-soft);color:var(--text)}
+  .btn:hover,.copy:hover{opacity:.88}
+    .cats{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 4px;align-items:center}
   .cat{background:none;border:0;padding:0;font-size:16px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
   .cat.on{color:var(--accent);font-weight:600;border-bottom-color:var(--accent)}
   .manage{background:none;border:0;padding:0;font-size:14px;color:var(--muted);cursor:pointer;margin-left:auto}
@@ -48,7 +49,7 @@
   .panel.open{display:block}
   .panel h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:20px;line-height:1.25;margin:0 0 8px}
   .panel label{display:block;font-size:14px;color:var(--second);margin:8px 0 4px}
-  .panel input[type=text],.panel input[type=url],.panel select{width:100%;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
+  .panel input[type=text],.panel input[type=url]{width:100%;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)}
   .panel textarea{width:100%;min-height:64px;padding:8px;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);resize:vertical}
   .rowbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .btn{height:44px;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;padding:0 16px;font-size:16px;font-weight:600;cursor:pointer}
@@ -65,21 +66,22 @@
   #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:8px}
   @media(max-width:640px){#list{grid-template-columns:minmax(0,1fr);gap:8px}.item{padding:12px}
     .cardfoot{gap:4px 12px}.cardfoot .spacer{flex-basis:100%;height:0;order:3}
-    .movesel{order:2;margin-left:auto}.iconbtn{order:4}.iconbtn[data-star]{margin-left:auto}}
-  .item{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+    .movecats{order:2;margin-left:auto}.iconbtn{order:4}.iconbtn[data-star]{margin-left:auto}}
+  .item{display:flex;flex-direction:column;background:var(--surface);border:0;border-radius:8px;padding:12px}
+  .item .panel{background:none;border-radius:0;padding:8px 0 0;margin:4px 0 0}
   .head{display:flex;align-items:center;gap:8px;min-height:44px}
   .selwrap{width:24px;height:44px;display:grid;place-items:center;flex:none;cursor:pointer}
   .sel{width:24px;height:24px;accent-color:var(--accent);cursor:pointer;margin:0}
   .title{font-family:"Songti SC","STSong","SimSun",serif;font-size:16px;line-height:1.25;font-weight:700;flex:1;min-width:0;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .copy{width:44px;height:44px;padding:0;background:var(--accent-soft);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+  .copy{width:44px;height:44px;padding:0;background:var(--accent);color:var(--on-accent);border:0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
   .copy:active{opacity:.85}
-  .del{width:44px;height:44px;padding:0;background:none;color:var(--danger);border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
-  .del:hover{background:var(--danger-soft);border-color:var(--danger)}
+  .del{width:44px;height:44px;padding:0;background:none;color:var(--danger);border:0;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+  .del:hover{background:var(--danger-soft)}
   .iconbtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--muted);cursor:pointer;padding:0;flex:none}
   .iconbtn svg{display:block;fill:currentColor}
   .iconbtn:hover,.iconbtn.on{color:var(--accent)}
   .source{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1.5;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .source a{color:var(--muted);text-decoration:underline}
+  .source a{color:var(--link);text-decoration:underline}
   .source a:hover{text-decoration:underline}
   .vars{margin-top:8px;display:grid;gap:4px}
   .vars input{width:100%;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
@@ -96,14 +98,12 @@
   .notetip p{margin:0;min-width:0;overflow-wrap:anywhere}
   .notetip b{display:block;font-weight:700;opacity:.68}
   .noteicon:hover .notetip,.noteicon:focus-visible .notetip{opacity:1}
-  .tags{display:flex;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden}
-  .tags:empty{display:none}
-  .tags button{background:none;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:0 8px 0 0}
-  .tags button:hover{color:var(--accent)}
-  .batchbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:var(--accent-soft);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+  .batchbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:none;border-radius:0;padding:4px 0;margin:8px 0;font-size:14px}
   .batchbar.open{display:flex}
-  .batchbar select{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:14px}
-  .movesel{height:44px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font-size:14px;flex:none}
+  .movecats{display:flex;align-items:center;gap:12px;flex:none}
+  .movecat{background:none;border:0;padding:0;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .movecat.on{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}
+  .movecat:hover{color:var(--text)}
   .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:32px 0;font-size:16px}
   .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
@@ -120,14 +120,13 @@
   <div class="panel" id="addPanel">
     <h2>新增</h2>
     <label for="fTitle">标题</label><input type="text" id="fTitle" placeholder="标题">
-    <label for="fBoard">板块</label>
-    <select id="fBoard"><option value="mine">我的收藏</option><option value="daily">每日收集</option></select>
-    <label for="fCat">分类</label><select id="fCat"></select>
+    <label>板块</label>
+    <div class="movecats" id="fBoard"><button class="movecat on" data-v="mine">我的收藏</button><button class="movecat" data-v="daily">每日收集</button></div>
+    <label>分类</label><div class="movecats" id="fCat"></div>
     <label for="fContent">原文</label><textarea id="fContent"></textarea>
     <label for="fAuthor">作者</label><input type="text" id="fAuthor">
     <label for="fUrl">链接</label><input type="url" id="fUrl">
     <div class="rowbtns"><button class="btn" id="addSave">保存</button><button class="btn ghost" id="addCancel">取消</button></div>
-    <div class="hint">本机保存。每日收集自动去重。</div>
   </div>
   <div class="cats" id="cats"></div>
   <div class="panel" id="catPanel">
@@ -135,7 +134,6 @@
     <div id="catList"></div>
     <label for="newCat">新分类</label>
     <div class="toprow"><input type="text" id="newCat" placeholder="分类名" style="flex:1;min-width:0;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text)"><button class="btn" id="catAdd">新建</button></div>
-    <div class="hint">删分类，条目移「未分类」。本机保存。</div>
   </div>
   <div class="batchbar" id="batchbar"></div>
   <div id="list"></div>
@@ -171,6 +169,8 @@ function noteTip(p){
   }
   return segs.map(([k,v])=>`<p>${k?`<b>${esc(k)}</b>`:""}${esc(v.trim())}</p>`).join("");
 }
+function segWire(id){const box=$(id);if(!box)return;box.querySelectorAll(".movecat").forEach(b=>b.onclick=()=>{box.querySelectorAll(".movecat").forEach(x=>x.classList.remove("on"));b.classList.add("on")})}
+function segVal(id){const b=$(id)?.querySelector(".movecat.on");return b?b.dataset.v:""}
 function render(){
   const items0=all(),q=$("q").value.trim().toLowerCase();
   $("boards").innerHTML=[["mine","我的收藏"],["daily","每日收集"]].map(([b,n])=>
@@ -181,19 +181,21 @@ function render(){
     +`<button class="manage" id="catToggle">分类</button>`;
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
   $("catToggle").onclick=()=>{$("catPanel").classList.toggle("open");renderCatList()};
-  $("fCat").innerHTML=catsOf().map(c=>`<option>${esc(c)}</option>`).join("");
+  $("fCat").innerHTML=catsOf().map((c,i)=>`<button class="movecat${i===0?" on":""}" data-v="${esc(c)}">${esc(c)}</button>`).join("");
+  segWire("fBoard");segWire("fCat");
   const items=items0.filter(p=>p.board===board&&(cat==="全部"||p.category===cat)&&(!tag||(p.tags||[]).includes(tag))
     &&(!q||(p.title+p.category+(p.tags||[]).join("")+(p.note||"")+p.content+(p.source_author||"")).toLowerCase().includes(q)));
   const selItems=items.filter(p=>selected.has(p.id));
   $("batchbar").className="batchbar"+(selItems.length?" open":"");
   $("batchbar").innerHTML=selItems.length?`<span>已选 ${selItems.length}</span>
-    <label>移到 <select id="batchCat">${catsOf().map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>
+    <span>移到</span><span class="movecats" id="batchCat">${catsOf().map((c,i)=>`<button class="movecat${i===0?" on":""}" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</span>
     <button class="btn" id="batchMove">移动</button>
     <button class="btn danger" id="batchDel">删除</button>
     <button class="btn ghost" id="selAll">全选</button>
     <button class="btn ghost" id="selClear">取消</button>`:"";
   if(selItems.length){
-    $("batchMove").onclick=()=>{const c=$("batchCat").value;selItems.forEach(p=>setOverride(p.id,{category:c}));selected.clear();toast("已移动");render()};
+    segWire("batchCat");
+    $("batchMove").onclick=()=>{const c=segVal("batchCat");selItems.forEach(p=>setOverride(p.id,{category:c}));selected.clear();toast("已移动");render()};
     $("batchDel").onclick=()=>{if(confirm("删除已选 "+selItems.length+" 条？本机不再显示。")){selItems.forEach(p=>setOverride(p.id,{deleted:true}));selected.clear();toast("已删除");render()}};
     $("selAll").onclick=()=>{items.forEach(p=>selected.add(p.id));render()};
     $("selClear").onclick=()=>{selected.clear();render()};
@@ -203,19 +205,18 @@ function render(){
       <div class="head">
         <label class="selwrap"><input type="checkbox" class="sel" data-sel="${esc(p.id)}"${selected.has(p.id)?" checked":""} aria-label="选择「${esc(p.title)}」"></label>
         <h2 class="title">${esc(p.title)}</h2>
-        ${p.note||p.when?`<button class="noteicon" aria-label="备注">ⓘ<span class="notetip" role="tooltip">${noteTip(p)}</span></button>`:""}
+        ${p.note||p.when?`<button class="noteicon" aria-label="备注"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg><span class="notetip" role="tooltip">${noteTip(p)}</span></button>`:""}
         <button class="copy" data-copy="${esc(p.id)}">复制</button>
         <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(p.title)}」">删除</button>
       </div>
       <div class="source">${esc(p.source_author||"—")}${p.source_url?` · <a href="${esc(p.source_url)}" target="_blank" rel="noopener">原文</a>`:""}</div>
       ${(p.variables||[]).length?`<div class="vars">${p.variables.map(v=>`<input data-var="${esc(v.name)}" data-pid="${esc(p.id)}" value="${esc(varVals[p.id+":"+v.name]||"")}" placeholder="${esc(v.name)}${v.hint?"（"+esc(v.hint)+"）":""}" aria-label="${esc(v.name)}">`).join("")}</div>`:""}
       <pre id="pre${i}">${esc(p.content)}</pre>
-      <div class="tags">${(p.tags||[]).map(t=>`<button data-tg="${esc(t)}">#${esc(t)}</button>`).join("")}</div>
       <div class="cardfoot">
         ${(p.content||"").length>90||(p.content||"").split("\n").length>3?`<button class="toggle" data-t="pre${i}">展开</button>`:""}
         ${p.board==="daily"?`<button class="toggle" data-collect="${esc(p.id)}">收藏</button>`:""}
         <span class="spacer"></span>
-        <select class="movesel" data-move="${esc(p.id)}" aria-label="移动分类">${catsOf().map(c=>`<option${c===p.category?" selected":""}>${esc(c)}</option>`).join("")}</select>
+        <span class="movecats" role="group" aria-label="分类">${catsOf().map(c=>`<button class="movecat${c===p.category?" on":""}" data-move="${esc(p.id)}" data-cat="${esc(c)}" aria-pressed="${c===p.category}">${esc(c)}</button>`).join("")}</span>
         <button class="iconbtn${stars.has(p.id)?" on":""}" data-star="${esc(p.id)}" aria-label="星标">${starSvg(stars.has(p.id))}</button>
         <button class="iconbtn" data-edit="${esc(p.id)}" aria-label="编辑">${editSvg}</button>
       </div>
@@ -228,11 +229,10 @@ function render(){
   document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const el=$(b.dataset.t);el.classList.toggle("open");
     if(b.dataset.t.startsWith("pre"))b.textContent=el.classList.contains("open")?"收起":"展开"});
   document.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{stars.has(b.dataset.star)?stars.delete(b.dataset.star):stars.add(b.dataset.star);save("stars",[...stars]);render()});
-  document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tag=tag===b.dataset.tg?"":b.dataset.tg;render()});
   document.querySelectorAll("[data-collect]").forEach(b=>b.onclick=()=>{setOverride(b.dataset.collect,{board:"mine"});toast("已收藏");render()});
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(byId(b.dataset.edit)));
   document.querySelectorAll("[data-sel]").forEach(b=>b.onchange=()=>{b.checked?selected.add(b.dataset.sel):selected.delete(b.dataset.sel);render()});
-  document.querySelectorAll("[data-move]").forEach(b=>b.onchange=()=>{setOverride(b.dataset.move,{category:b.value});toast("已移动");render()});
+  document.querySelectorAll("[data-move]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.move);if(p.category===b.dataset.cat)return;setOverride(b.dataset.move,{category:b.dataset.cat});toast("已移动");render()});
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const p=byId(b.dataset.del);
     if(confirm("删除「"+p.title+"」？本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}});
 }
@@ -245,14 +245,15 @@ function openEdit(p){
   const el=$("edit-"+CSS.escape(p.id));if(!el)return;
   if(el.classList.contains("open")){el.classList.remove("open");return}
   el.innerHTML=`<label>标题</label><input type="text" id="eTitle" value="${esc(p.title)}">
-    <label>分类</label><select id="eCat">${catsOf().map(c=>`<option${c===p.category?" selected":""}>${esc(c)}</option>`).join("")}</select>
-    <label>板块</label><select id="eBoard"><option value="mine"${p.board==="mine"?" selected":""}>我的收藏</option><option value="daily"${p.board==="daily"?" selected":""}>每日收集</option></select>
+    <label>分类</label><div class="movecats" id="eCat">${catsOf().map(c=>`<button class="movecat${c===p.category?" on":""}" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    <label>板块</label><div class="movecats" id="eBoard"><button class="movecat${p.board==="mine"?" on":""}" data-v="mine">我的收藏</button><button class="movecat${p.board==="daily"?" on":""}" data-v="daily">每日收集</button></div>
     <div class="rowbtns"><button class="btn" id="eSave">保存</button><button class="btn ghost" id="eCancel">取消</button>
     <button class="btn danger" id="eDel">删除</button></div>
-    <div class="hint">本机保存。</div>`;
+`;
   el.classList.add("open");
+  segWire("eCat");segWire("eBoard");
   el.querySelector("#eSave").onclick=()=>{setOverride(p.id,{title:el.querySelector("#eTitle").value.trim()||p.title,
-    category:el.querySelector("#eCat").value,board:el.querySelector("#eBoard").value});toast("已保存");render()};
+    category:segVal("eCat")||p.category,board:segVal("eBoard")||p.board});toast("已保存");render()};
   el.querySelector("#eCancel").onclick=()=>el.classList.remove("open");
   el.querySelector("#eDel").onclick=()=>{if(confirm("删除「"+p.title+"」？本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}};
 }
@@ -287,7 +288,7 @@ $("addCancel").onclick=()=>$("addPanel").classList.remove("open");
 $("addSave").onclick=()=>{
   const title=$("fTitle").value.trim(),content=$("fContent").value.trim();
   if(!title||!content){toast("标题、原文必填");return}
-  const item={id:"local-"+Date.now(),title,board:$("fBoard").value,category:$("fCat").value||"未分类",
+  const item={id:"local-"+Date.now(),title,board:segVal("fBoard")||"mine",category:segVal("fCat")||"未分类",
     content,plain:"",source_author:$("fAuthor").value.trim(),source_url:$("fUrl").value.trim(),
     tags:[],variables:[],note:""};
   if(item.board==="daily"){
