@@ -28,18 +28,22 @@ def rule(sel):
     m = re.search(r"\n  " + re.escape(sel) + r"\{([^}]*)\}", css)
     return m.group(1) if m else ""
 chk("圆角：画布级控件/浮层用基准 8px", all("border-radius:var(--r-base)" in rule(s) for s in ["input[type=search]", ".addbtn", ".managetoggle", ".cat", ".manage", ".item", "#catPanel", "#addPanel", ".notetip", ".toast", ".batch-in", ".sk"]))
-chk("圆角：嵌套控件用 4px（外 8 − 内边距/间距 → 负 → 0 → 微调 4）", all("border-radius:var(--r-nest)" in rule(s) for s in [".sel", ".copy,.expand,.del", ".catrow", "#newCat", ".btn", ".panel input[type=text],.panel input[type=url]", ".panel textarea", ".movecat", ".linkbtn", ".sheet-title-input", ".sheet-tools .copy,.sheet-tools .del", ".sk-i"]))
+chk("圆角：嵌套控件用 4px（外 8 − 内边距/间距 → 负 → 0 → 微调 4）", all("border-radius:var(--r-nest)" in rule(s) for s in [".sel", ".copy,.del", ".catrow", "#newCat", ".btn", ".panel input[type=text],.panel input[type=url]", ".panel textarea", ".movecat", ".linkbtn", ".sheet-title-input", ".sheet-tools .copy", ".sheet-tools .del", ".sk-i"]))
 chk("圆角：行内按钮 = 4−4 = 0（方形角落落在行弧心）", "border-radius:0" in rule(".catrow button"))
 chk("抽屉分类用 chip 直选，无折叠下拉", 'class="sheet-cats"' in html and "data-s-cat-toggle" not in html)
 
-chk("卡片去描边去阴影：只靠表面明度差与间距分组", "border:0" in rule(".item") and "box-shadow" not in rule(".item") and "background:var(--surface)" in rule(".item"))
+chk("卡片去描边去阴影：只靠表面明度差与间距分组", "border:0" in rule(".item") and "box-shadow:inset" not in rule(".item") and "background:var(--surface)" in rule(".item"))
 chk("深炭灰画布 #0D0F12 + 微弱抬升表面 #14171C", "--bg:#0D0F12" in css and "--surface:#14171C" in css and "--bg:#F2F3F6" in css and "--surface:#FFFFFF" in css)
 chk("紫色强调令牌（浅 #6252D6 / 暗 #A78BFA）", "--accent:#6252D6" in css and "--accent:#A78BFA" in css and "--accent-strong:#C4B5FD" in css)
 chk("来源链接无下划线、低对比文本", "text-decoration:none" in rule(".source a") and "color:inherit" in rule(".source a"))
 chk("正文预览 14px / 1.6 / 两行截断 + 渐隐过渡", "line-height:1.6" in rule("pre") and "-webkit-line-clamp:2" in rule("pre") and "linear-gradient" in rule(".body::after"))
 
 chk("复选框默认隐藏，hover/选中/批量管理时浮现", "opacity:0" in rule(".selwrap") and ".item:hover .selwrap" in css and ".managing .selwrap" in css)
-chk("删除默认隐藏弱灰，hover/管理显露并变红", "opacity:0" in rule(".del") and "pointer-events:none" in rule(".del") and ".item:hover .del" in css and ".managing .del" in css and ".del:hover{color:var(--danger)" in css)
+chk("删除为低饱和柔红默认可见，hover 提亮+极弱红底", "color:var(--danger-soft)" in rule(".del") and "opacity" not in rule(".del") and "color:var(--danger);background:var(--danger-bg)" in rule(".del:hover") and "--danger-soft:#B85F67" in css and "--danger-soft:#C4767C" in css)
+chk("删除为极简线性垃圾桶图标", 'fill="none" stroke="currentColor" stroke-width="1.5"' in html and html.count('stroke-linecap="round"') >= 2)
+chk("卡片整体可点开抽屉，无「展开」按钮", 'class="expand"' not in html and "data-open" not in html and "cursor:pointer" in rule(".item") and "inset 0 0 0 1px var(--edge-strong)" in rule(".item:hover") and "--edge-strong:rgba(255,255,255,.14)" in css)
+chk("来源固定三段式：空作者显示弱灰「未标注」", 'src-empty' in html and "未标注" in html and 'src.hidden' not in html and 'hidden"} data-h' not in html)
+chk("抽屉顶栏只留复制+删除图标，分类下沉到内容区", html.find('<div class="sheet-bar">') < html.find('data-s-del') and html.find('<div class="source">') < html.find('<div class="sheet-cats"') < html.find('<input class="sheet-title-input"') and 'data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏" title=' in html)
 chk("批量管理入口与批量栏", 'id="manageToggle"' in html and "批量管理" in html and ".batchbar.open" in css)
 
 chk("Tab 计数无徽章底色，仅小号弱色数字", "background" not in rule(".board .n") and "font-size:12px" in rule(".board .n"))

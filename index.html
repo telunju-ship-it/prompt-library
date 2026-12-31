@@ -15,12 +15,12 @@
      1. 字体：拉丁/数字用自托管 Space Grotesk，中文走 PingFang / HarmonyOS / MiSans 字体栈，全站统一。
      2. 字号阶梯 12/14/16/20/28；行高 1.25 标题 / 1.5 界面 / 1.6 长文预览。
      3. 颜色：深炭灰画布 #0D0F12 + 微弱抬升表面 #14171C；紫色只用于选中指示、核心 CTA（复制）、焦点环与勾选。
-     4. 卡片去描边去重阴影，只靠明度差与间距分组；来源为「无」不渲染该行。
+     4. 卡片去描边去重阴影，只靠明度差与间距分组；来源空缺显示弱灰「未标注」；点卡片开抽屉，复制/删除阻断冒泡。
      5. 圆角公式：内 = 外 − 间距（描边 + 内边距），基准 8px；负数按 0，0 生硬时微调到 4px；全部走 --r-base / --r-nest / 0，无字面量。
      6. 动效只动 opacity/transform/颜色；浮层用 transition 可中断；prefers-reduced-motion 下全部瞬时完成。 */
   @font-face{font-family:"Space Grotesk";src:url("fonts/space-grotesk-latin.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-  :root{color-scheme:light;--r-base:8px;--r-nest:4px;--ease:cubic-bezier(.4,0,.2,1);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--font:"Space Grotesk","PingFang SC","HarmonyOS Sans SC","MiSans","Source Han Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;--pad-x:24px;--bg:#F2F3F6;--surface:#FFFFFF;--surface-hover:#FBFBFD;--surface-2:#ECEEF3;--surface-3:#E2E5EC;--surface-selected:#F4F1FF;--panel:#FFFFFF;--text:#111318;--second:#3C4352;--muted:#646C7B;--faint:#8B93A1;--accent:#6252D6;--accent-strong:#5241C4;--accent-bg:rgba(98,82,214,.10);--accent-bg-hover:rgba(98,82,214,.17);--accent-line:rgba(98,82,214,.5);--on-accent:#FFFFFF;--danger:#C22B2B;--danger-bg:rgba(194,43,43,.08);--danger-bg-hover:rgba(194,43,43,.14);--edge:rgba(17,19,24,.08);--check-border:#8A93A2;--panel-shadow:0 12px 32px rgba(17,19,24,.12),0 2px 6px rgba(17,19,24,.06);--sheet-shadow:-24px 0 64px rgba(17,19,24,.18);--tooltip-bg:#15181E;--tooltip-text:#E8EBF0;--tooltip-label:#9AA3B2;--toast-bg:#15181E;--toast-text:#F3F5F8;--toast-icon:#C4B5FD;--scrim:rgba(15,17,22,.42);--row-bg:#F2F3F6;--row-hover:#E6E8EE}
-  @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0D0F12;--surface:#14171C;--surface-hover:#181C22;--surface-2:#1C2027;--surface-3:#252A34;--surface-selected:#171826;--panel:#181C23;--text:#F2F4F7;--second:#B6BDC9;--muted:#868E9C;--faint:#6B7382;--accent:#A78BFA;--accent-strong:#C4B5FD;--accent-bg:rgba(167,139,250,.12);--accent-bg-hover:rgba(167,139,250,.20);--accent-line:rgba(167,139,250,.55);--on-accent:#141022;--danger:#F87171;--danger-bg:rgba(248,113,113,.10);--danger-bg-hover:rgba(248,113,113,.16);--edge:rgba(255,255,255,.07);--check-border:#5F697B;--panel-shadow:0 16px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35);--sheet-shadow:-24px 0 64px rgba(0,0,0,.5);--tooltip-bg:#1F242E;--tooltip-text:#E8EBF0;--tooltip-label:#8E97A6;--toast-bg:#1F242E;--toast-text:#F2F4F7;--toast-icon:#C4B5FD;--scrim:rgba(0,0,0,.58);--row-bg:rgba(255,255,255,.05);--row-hover:rgba(255,255,255,.09)}}
+  :root{color-scheme:light;--r-base:8px;--r-nest:4px;--ease:cubic-bezier(.4,0,.2,1);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--font:"Space Grotesk","PingFang SC","HarmonyOS Sans SC","MiSans","Source Han Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;--pad-x:24px;--bg:#F2F3F6;--surface:#FFFFFF;--surface-hover:#FBFBFD;--surface-2:#ECEEF3;--surface-3:#E2E5EC;--surface-selected:#F4F1FF;--panel:#FFFFFF;--text:#111318;--second:#3C4352;--muted:#646C7B;--faint:#8B93A1;--accent:#6252D6;--accent-strong:#5241C4;--accent-bg:rgba(98,82,214,.10);--accent-bg-hover:rgba(98,82,214,.17);--accent-line:rgba(98,82,214,.5);--on-accent:#FFFFFF;--danger:#C22B2B;--danger-soft:#B85F67;--danger-bg:rgba(194,43,43,.08);--danger-bg-hover:rgba(194,43,43,.14);--edge:rgba(17,19,24,.08);--edge-strong:rgba(17,19,24,.16);--check-border:#8A93A2;--panel-shadow:0 12px 32px rgba(17,19,24,.12),0 2px 6px rgba(17,19,24,.06);--sheet-shadow:-24px 0 64px rgba(17,19,24,.18);--tooltip-bg:#15181E;--tooltip-text:#E8EBF0;--tooltip-label:#9AA3B2;--toast-bg:#15181E;--toast-text:#F3F5F8;--toast-icon:#C4B5FD;--scrim:rgba(15,17,22,.42);--row-bg:#F2F3F6;--row-hover:#E6E8EE}
+  @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0D0F12;--surface:#14171C;--surface-hover:#181C22;--surface-2:#1C2027;--surface-3:#252A34;--surface-selected:#171826;--panel:#181C23;--text:#F2F4F7;--second:#B6BDC9;--muted:#868E9C;--faint:#6B7382;--accent:#A78BFA;--accent-strong:#C4B5FD;--accent-bg:rgba(167,139,250,.12);--accent-bg-hover:rgba(167,139,250,.20);--accent-line:rgba(167,139,250,.55);--on-accent:#141022;--danger:#F87171;--danger-soft:#C4767C;--danger-bg:rgba(248,113,113,.10);--danger-bg-hover:rgba(248,113,113,.16);--edge:rgba(255,255,255,.07);--edge-strong:rgba(255,255,255,.14);--check-border:#5F697B;--panel-shadow:0 16px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35);--sheet-shadow:-24px 0 64px rgba(0,0,0,.5);--tooltip-bg:#1F242E;--tooltip-text:#E8EBF0;--tooltip-label:#8E97A6;--toast-bg:#1F242E;--toast-text:#F2F4F7;--toast-icon:#C4B5FD;--scrim:rgba(0,0,0,.58);--row-bg:rgba(255,255,255,.05);--row-hover:rgba(255,255,255,.09)}}
   *{box-sizing:border-box}
   /* 预留滚动条槽：首屏加载、筛选变高变矮、浮层锁滚动时页面宽度不跳 */
   html{scrollbar-gutter:stable}
@@ -106,8 +106,8 @@
   /* 卡片网格：去描边、去阴影，靠 #14171C 表面与 #0D0F12 画布的明度差 + 12px 间距分组；同行自动等高 */
   #list{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:12px}
   @media(max-width:640px){#list{grid-template-columns:minmax(0,1fr);gap:8px}}
-  .item{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--surface);border:0;border-radius:var(--r-base);padding:16px;transition:background-color .15s var(--ease);--card-bg:var(--surface)}
-  .item:hover{background:var(--surface-hover);--card-bg:var(--surface-hover)}
+  .item{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--surface);border:0;border-radius:var(--r-base);padding:16px;cursor:pointer;transition:background-color .15s var(--ease),box-shadow .15s var(--ease);--card-bg:var(--surface)}
+  .item:hover{background:var(--surface-hover);--card-bg:var(--surface-hover);box-shadow:inset 0 0 0 1px var(--edge-strong)}
   .item.selected{background:var(--surface-selected);--card-bg:var(--surface-selected);box-shadow:inset 2px 0 0 var(--accent)}
   .item.leaving{pointer-events:none;z-index:1}
   .head{position:relative;display:flex;align-items:center;gap:4px;height:32px;min-height:32px;flex:none}
@@ -120,33 +120,29 @@
   .title{font-family:inherit;font-size:16px;line-height:1.5;font-weight:600;flex:1;min-width:0;margin:0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:color .15s var(--ease)}
   .title:hover{color:var(--accent-strong)}
   /* 卡片内操作：卡片 8 − 16 内边距 = 负 → 0 → 微调 4px；复制是核心 CTA（克制紫底），展开弱化，删除默认隐藏 */
-  .copy,.expand,.del{min-height:0;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-nest);font-size:14px;line-height:1.5;cursor:pointer;flex:none;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease),opacity .15s var(--ease),transform .12s var(--ease-out)}
+  .copy,.del{min-height:0;height:28px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-nest);font-size:14px;line-height:1.5;cursor:pointer;flex:none;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease),opacity .15s var(--ease),transform .12s var(--ease-out)}
   .copy{width:52px;padding:0;background:var(--accent-bg);color:var(--accent-strong);font-weight:500}
   .copy:hover{background:var(--accent-bg-hover)}
   .copy .ic{display:none;width:14px;height:14px}
   .copy.copied .tx{display:none}
   .copy.copied .ic{display:block}
-  .expand{padding:0 8px;background:none;color:var(--muted);font-weight:400}
-  .expand:hover{color:var(--text);background:var(--surface-2)}
-  .del{width:28px;padding:0;background:none;color:var(--faint);opacity:0;pointer-events:none}
-  .item:hover .del,.managing .del,.item:has(:focus-visible) .del,.del:focus-visible{opacity:1;pointer-events:auto}
+  /* 删除：低饱和柔红线性垃圾桶，默认可见；hover 提亮 + 极弱红底 */
+  .del{width:28px;padding:0;background:none;color:var(--danger-soft)}
   .del:hover{color:var(--danger);background:var(--danger-bg)}
-  .copy:active,.expand:active,.del:active{transform:scale(.97)}
+  .copy:active,.del:active{transform:scale(.97)}
   /* 备注 tooltip：悬停/聚焦标题时显示，左边缘与标题对齐；悬停延迟 100ms 防误触，聚焦即时 */
   .notetip{position:absolute;top:100%;left:24px;z-index:5;width:300px;max-width:calc(100vw - 64px);background:var(--tooltip-bg);color:var(--tooltip-text);border-radius:var(--r-base);padding:12px;font-size:14px;line-height:1.6;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;box-shadow:var(--panel-shadow);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s var(--ease),transform .15s var(--ease-out),visibility 0s linear .15s;pointer-events:none}
   .notetip p{margin:0;min-width:0;overflow-wrap:anywhere}
   .notetip b{display:block;font-size:12px;line-height:1.5;font-weight:500;color:var(--tooltip-label);letter-spacing:.02em}
   .title:hover ~ .notetip,.title:focus-visible ~ .notetip{opacity:1;visibility:visible;transform:none;transition:opacity .15s var(--ease-out),transform .15s var(--ease-out),visibility 0s}
   .title:hover ~ .notetip{transition-delay:.1s}
-  /* 正文区：与标题左缘对齐（复选框 20 + 间距 4 = 24px）；来源为空时不渲染；正文 14px/1.6 两行截断 + 底部渐隐过渡 */
+  /* 正文区：与标题左缘对齐（复选框 20 + 间距 4 = 24px）；来源空缺显示弱灰「未标注」；正文 14px/1.6 两行截断 + 底部渐隐过渡 */
   .body{position:relative;display:flex;flex-direction:column;gap:4px;margin:4px 0 0;padding-left:24px;flex:none}
   .body::after{content:"";position:absolute;right:0;bottom:0;width:56px;height:1.6em;background:linear-gradient(90deg,transparent 0,var(--card-bg) 92%);pointer-events:none}
   .source{height:21px;flex:none;font-size:14px;line-height:1.5;letter-spacing:.01em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .source[hidden]{display:none}
   .source a{color:inherit;text-decoration:none;transition:color .15s var(--ease)}
   .source a:hover{color:var(--accent-strong)}
-  pre{height:3.2em;flex:none;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.6;letter-spacing:.01em;color:var(--second);margin:0;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;transition:color .15s var(--ease)}
-  pre:hover{color:var(--text)}
+  pre{height:3.2em;flex:none;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.6;letter-spacing:.01em;color:var(--second);margin:0;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   /* 批量操作栏：顶部「批量管理」唤出，或 hover 勾选后自动进入；8px 表面 + 8px 内边距，内部按钮 = 8−8 → 0 → 4px */
   .batchbar{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;margin:0;padding:0;border-radius:0;background:none;border:0;transition:grid-template-rows .2s var(--ease-out),opacity .14s var(--ease),margin .2s var(--ease-out),visibility 0s linear .2s}
   .batchbar.open{grid-template-rows:1fr;opacity:1;visibility:visible;margin:12px 0 0;transition:grid-template-rows .22s var(--ease-out),opacity .16s var(--ease-out),margin .22s var(--ease-out),visibility 0s}
@@ -183,13 +179,15 @@
   .sheet-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:24px 24px 64px;display:flex;flex-direction:column;gap:16px}
   .sheet-savebar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:flex-end;padding:12px 24px;background:linear-gradient(to top,var(--surface) 40%,transparent);pointer-events:none}
   .sheet-save{pointer-events:auto;height:44px;padding:0 24px;box-shadow:var(--panel-shadow)}
-  .sheet-bar{display:flex;align-items:center;gap:12px;flex:none;flex-wrap:wrap}
+  .sheet-bar{display:flex;align-items:center;gap:8px;flex:none}
   .sheet-tools{display:flex;align-items:center;gap:8px;flex:none}
-  .sheet-tools .copy,.sheet-tools .del{width:auto;height:32px;min-height:0;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-nest);font-size:14px;line-height:1.5;font-weight:500}
+  .sheet-tools .copy{width:auto;height:32px;min-height:0;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-nest);font-size:14px;line-height:1.5;font-weight:500}
+  .sheet-tools .del{width:32px;height:32px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-nest);font-size:14px}
+  .sheet-tools .del svg{width:16px;height:16px}
   .sheet-tools .copy{background:var(--accent-bg);color:var(--accent-strong)}
   .sheet-tools .copy:hover{background:var(--accent-bg-hover)}
-  .sheet-tools .del{opacity:1;pointer-events:auto;background:var(--danger-bg);color:var(--danger)}
-  .sheet-tools .del:hover{background:var(--danger-bg-hover);color:var(--danger)}
+  .sheet-tools .del{background:none;color:var(--danger-soft)}
+  .sheet-tools .del:hover{background:var(--danger-bg);color:var(--danger)}
   /* 抽屉内分类改为直接点选的 chip（去掉折叠下拉）：4 个以上自动换行，选中态紫底紫字 */
   .sheet-cats{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
   .sheet-cats-lbl{font-size:12px;line-height:1.5;color:var(--muted);margin-right:4px;white-space:nowrap}
@@ -222,8 +220,10 @@
     .catrow{min-height:44px}.catrow button{height:36px}#newCat,#catPanel .btn{height:44px}
     .btn{height:44px}.batchbar .btn{height:44px}
     .panel input[type=text],.panel input[type=url]{height:44px}
-    .sheet-tools .copy,.sheet-tools .del,.sheet-cats .movecat{height:44px}
-    .copy,.expand,.del{height:32px}
+    .sheet-tools .copy{height:44px}
+    .sheet-tools .del{width:44px;height:44px}
+    .sheet-cats .movecat{height:44px}
+    .copy,.del{height:32px}
   }
   /* 无 hover 的设备：复选框只在批量管理/已选中时可点；删除仍在批量管理模式或详情抽屉内操作 */
   @media(hover:none){
@@ -242,7 +242,6 @@
     .wrap{padding:24px var(--pad-x) 48px}
     .item{padding:12px}
     .copy{padding:0 8px;width:48px}
-    .expand{padding:0 4px}
     .form-grid{grid-template-columns:minmax(0,1fr)}
     .sheet-scroll{padding:16px 16px 64px}
     .sheet-savebar{padding:12px 16px}
@@ -386,7 +385,7 @@ function renderBatch(items){
     if(batchKey){batchKey="";clearTimeout(batchTimer);batchTimer=setTimeout(()=>{if(!bar.classList.contains("open"))inner.innerHTML=""},240)}
   }
 }
-function srcHTML(p){const au=String(p.source_author||"").trim();if(!au||au==="无")return"";return p.source_url?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(au)}</a>`:esc(au)}
+function srcHTML(p){const au=String(p.source_author||"").trim();if(!au||au==="无")return'<span class="src-empty">未标注</span>';return p.source_url?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(au)}</a>`:esc(au)}
 function cardHTML(p){
   const tt=p.title||"无",ct=p.content||"无",sh=srcHTML(p),on=selected.has(p.id);
   return `
@@ -396,12 +395,11 @@ function cardHTML(p){
         <h2 class="title" tabindex="0"${p.note||p.when?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
         ${p.note||p.when?`<span class="notetip" id="note-${esc(p.id)}" role="tooltip">${noteTip(p)}</span>`:""}
         <button class="copy" data-copy="${esc(p.id)}" aria-label="复制「${esc(tt)}」"><span class="tx">复制</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13.7 4.3a1 1 0 0 0-1.4 0L6.6 10 4.1 7.5a1 1 0 0 0-1.4 1.4l3.2 3.2a1 1 0 0 0 1.4 0l6.4-6.4a1 1 0 0 0 0-1.4z"/></svg></button>
-        <button class="expand" data-open="${esc(p.id)}" aria-label="展开「${esc(tt)}」全文">展开</button>
-        <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M6 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1h2.5a.75.75 0 0 1 0 1.5h-.6l-.58 7.9A2 2 0 0 1 9.33 14.2H6.67a2 2 0 0 1-1.99-1.8L4.1 4.5h-.6a.75.75 0 0 1 0-1.5H6V2zm.9 3.5a.6.6 0 0 1 1.2 0v5.2a.6.6 0 0 1-1.2 0V5.5zm3.2 0a.6.6 0 0 1 1.2 0v5.2a.6.6 0 0 1-1.2 0V5.5z"/></svg></button>
+        <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
       </div>
       <div class="body">
-        <div class="source"${sh?"":" hidden"} data-h="${esc(sh)}">${sh}</div>
-        <pre role="button" tabindex="0" aria-label="复制「${esc(tt)}」">${esc(formatPrompt(ct))}</pre>
+        <div class="source" data-h="${esc(sh)}">${sh}</div>
+        <pre>${esc(formatPrompt(ct))}</pre>
       </div>
     </article>`}
 function makeCard(p){const t=document.createElement("template");t.innerHTML=cardHTML(p).trim();return t.content.firstElementChild}
@@ -409,14 +407,12 @@ function updateCard(el,p){
   const tt=p.title||"无",ct=formatPrompt(p.content||"无"),q=s=>el.querySelector(s);
   const title=q(".title");if(title.textContent!==tt)title.textContent=tt;
   const pre=q("pre");if(pre.textContent!==ct)pre.textContent=ct;
-  const src=q(".source"),sh=srcHTML(p);if(src.dataset.h!==sh){src.innerHTML=sh;src.dataset.h=sh}src.hidden=!sh;
+  const src=q(".source"),sh=srcHTML(p);if(src.dataset.h!==sh){src.innerHTML=sh;src.dataset.h=sh}
   const sel=q(".sel"),ck=selected.has(p.id);if(sel.checked!==ck)sel.checked=ck;
   el.classList.toggle("selected",ck);
   sel.setAttribute("aria-label",`选择「${tt}」`);
   q(".copy").setAttribute("aria-label",`复制「${tt}」`);
-  q(".expand").setAttribute("aria-label",`展开「${tt}」全文`);
   q(".del").setAttribute("aria-label",`删除「${tt}」，只在本机隐藏`);
-  pre.setAttribute("aria-label",`复制「${tt}」`);
 }
 function syncSelUI(){
   document.querySelectorAll("#list .item:not(.leaving)").forEach(el=>{
@@ -538,14 +534,14 @@ function openSheet(p){
         <div class="sheet-bar">
           <div class="sheet-tools">
             <button class="copy" data-s-copy aria-label="复制「${esc(tt)}」">复制</button>
-            <button class="del" data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏">删除</button>
-          </div>
-          <div class="sheet-cats" role="group" aria-label="分类">
-            <span class="sheet-cats-lbl">分类</span>
-            ${catsOf().map(c=>`<button class="movecat${c===p.category?" on":""}" data-s-cat data-cat="${esc(c)}" aria-pressed="${c===p.category}">${esc(c)}</button>`).join("")}
+            <button class="del" data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
           </div>
         </div>
-        <div class="source"${sh?"":" hidden"}>${sh}</div>
+        <div class="source">${sh}</div>
+        <div class="sheet-cats" role="group" aria-label="分类">
+          <span class="sheet-cats-lbl">分类</span>
+          ${catsOf().map(c=>`<button class="movecat${c===p.category?" on":""}" data-s-cat data-cat="${esc(c)}" aria-pressed="${c===p.category}">${esc(c)}</button>`).join("")}
+        </div>
         <input class="sheet-title-input" data-s-title aria-label="标题" autocomplete="off">
         <textarea class="sheet-body-input" data-s-body aria-label="提示词内文"></textarea>
       </div>
@@ -667,15 +663,15 @@ $("cats").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)
 $("manageToggle").onclick=()=>setManaging(!managing);
 $("list").addEventListener("click",e=>{
   if(e.target.closest(".selwrap"))return;
-  const dl=e.target.closest("[data-del]");if(dl){const p=byId(dl.dataset.del);if(p&&confirm("删除「"+p.title+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});selected.delete(p.id);toast("已删除");render()}return}
-  const op=e.target.closest("[data-open]");if(op){const p=byId(op.dataset.open);if(p)openSheet(p);return}
+  const dl=e.target.closest("[data-del]");if(dl){e.stopPropagation();const p=byId(dl.dataset.del);if(p&&confirm("删除「"+p.title+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});selected.delete(p.id);toast("已删除");render()}return}
+  const cp=e.target.closest("[data-copy]");if(cp){e.stopPropagation();const card=cp.closest(".item"),p=byId(cp.dataset.copy);if(p)copyText(p.content,p.title,card?.querySelector(".copy"));return}
   const card=e.target.closest(".item");if(!card)return;
-  const id=card.dataset.id,copyBtn=card.querySelector(".copy");
-  const cp=e.target.closest("[data-copy]");if(cp){const p=byId(id);if(p)copyText(p.content,p.title,copyBtn);return}
+  const id=card.dataset.id;
   if(e.target.closest("a"))return;
   if(managing){const on=!selected.has(id);if(on)selected.add(id);else selected.delete(id);syncSelUI();renderBatch(lastItems);return}
-  if(e.target.closest(".title")){const p=byId(id);if(p)openSheet(p);return}
-  const p=byId(id);if(p)copyText(p.content,p.title,copyBtn);
+  // 拖选正文时不当作点击，避免误开抽屉
+  const selText=String(window.getSelection?window.getSelection():"").trim();if(selText)return;
+  const p=byId(id);if(p)openSheet(p);
 });
 $("list").addEventListener("change",e=>{
   const cb=e.target.closest("[data-sel]");if(!cb)return;
@@ -690,9 +686,8 @@ $("list").addEventListener("keydown",e=>{
   if(e.target.closest(".title")){
     e.preventDefault();
     if(managing){const on=!selected.has(id);if(on)selected.add(id);else selected.delete(id);syncSelUI();renderBatch(lastItems);return}
-    const p=byId(id);if(p)openSheet(p);return;
+    const p=byId(id);if(p)openSheet(p)
   }
-  if(e.target.closest("pre")){e.preventDefault();const p=byId(id);if(p)copyText(p.content,p.title,card.querySelector(".copy"))}
 });
 $("batchbar").addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
