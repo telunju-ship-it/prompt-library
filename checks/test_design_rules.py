@@ -39,8 +39,8 @@ chk("来源链接无下划线、低对比文本", "text-decoration:none" in rule
 chk("正文预览 14px / 1.6 / 两行截断 + 渐隐过渡", "line-height:1.6" in rule("pre") and "-webkit-line-clamp:2" in rule("pre") and "linear-gradient" in rule(".body::after"))
 
 chk("复选框默认隐藏，hover/选中/批量管理时浮现", "opacity:0" in rule(".selwrap") and ".item:hover .selwrap" in css and ".managing .selwrap" in css)
-chk("删除为低饱和柔红默认可见，hover 提亮+极弱红底", "color:var(--danger-soft)" in rule(".del") and "opacity" not in rule(".del") and "color:var(--danger);background:var(--danger-bg)" in rule(".del:hover") and "--danger-soft:#B85F67" in css and "--danger-soft:#C4767C" in css)
-chk("删除为极简线性垃圾桶图标", 'fill="none" stroke="currentColor" stroke-width="1.5"' in html and html.count('stroke-linecap="round"') >= 2)
+chk("删除照 iOS 左滑：苹果红实底+白图标，hover 深一档", "background:var(--danger-solid);color:var(--on-danger)" in rule(".del") and "background:var(--danger-solid-hover)" in rule(".del:hover") and "--danger-solid:#FF3B30" in css and "--danger-solid:#FF453A" in css)
+chk("删除为白色细线垃圾桶图标", 'fill="none" stroke="currentColor" stroke-width="1.3"' in html and html.count('stroke-linecap="round"') >= 2)
 chk("卡片整体可点开抽屉，无「展开」按钮", 'class="expand"' not in html and "data-open" not in html and "cursor:pointer" in rule(".item") and "inset 0 0 0 1px var(--edge-strong)" in rule(".item:hover") and "--edge-strong:rgba(255,255,255,.14)" in css)
 chk("来源固定三段式：空作者显示弱灰「未标注」", 'src-empty' in html and "未标注" in html and 'src.hidden' not in html and 'hidden"} data-h' not in html)
 chk("抽屉顶栏只留复制+删除图标，分类下沉到内容区", html.find('<div class="sheet-bar">') < html.find('data-s-del') and html.find('<div class="source">') < html.find('<div class="sheet-cats"') < html.find('<input class="sheet-title-input"') and 'data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏" title=' in html)
