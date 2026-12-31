@@ -44,6 +44,7 @@ chk("动效：ease-out/ease-in-out 令牌 + 减弱动效全局瞬时", "--ease-o
 chk("动效：可反复开关的浮层用 transition（无 slidein keyframes，无 transition:all）", "@keyframes slidein" not in css and ".sheetwrap.open" in css and "transition:all" not in css.replace(" ", ""))
 chk("动效：预留滚动条槽防宽度跳", "scrollbar-gutter:stable" in css)
 chk("新建行：同高32/按钮自适应宽+柔和底+500字重/输入框描边加强", "height:32px" in rule("#newCat") and "height:32px" in rule("#catPanel .btn") and "width:auto" in rule("#catPanel .btn") and "background:var(--soft)" in rule("#catPanel .btn") and "font-weight:500" in rule("#catPanel .btn") and "color-mix(in srgb,var(--muted) 55%,var(--edge))" in rule("#newCat") and "top:-7px;bottom:-7px" in rule("#catPanel .btn::after"))
+chk("详情面板：悬浮保存栏不随滚动 + 底部留白64 + 按钮44", "position:absolute" in rule(".sheet-savebar") and "pointer-events:none" in rule(".sheet-savebar") and "padding:16px 16px 64px" in rule(".sheet-scroll") and "height:44px" in rule(".sheet-save") and "pointer-events:auto" in rule(".sheet-save"))
 colors = sorted(set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}", css)))
 print("颜色清单", " ".join(colors))
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")

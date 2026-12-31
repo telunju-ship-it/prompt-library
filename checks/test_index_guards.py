@@ -19,5 +19,11 @@ chk("fetch 查 r.ok", "r.ok" in html)
 # 4 复制兜底失败不得报已复制
 chk("execCommand 返回值被检查", "document.execCommand(\"copy\")" in html and "ok=" in html.replace(" ", ""))
 chk("复制失败有明示", "复制失败" in html)
+# 5 详情面板：草稿保存、悬浮保存按钮、失败不误报、点遮罩才关闭
+chk("详情面板：标题正文进草稿不逐字落盘", "sheetDraft={title:tt,content:raw}" in html and "titleEl.oninput" in html and "sheetDraft.title=titleEl.value" in html)
+chk("详情面板：正文原样写入文本域（不经 formatPrompt）", "bodyEl.value=raw" in html and 'raw=p.content||"无"' in html)
+chk("详情面板：悬浮保存按钮统一提交标题+正文", 'data-s-save>保存</button>' in html and "function saveSheet" in html and 'toast("保存成功")' in html)
+chk("详情面板：保存失败有提示且回读校验", "保存失败" in html and "function commitOverride" in html and "localStorage.getItem(key)" in html)
+chk("详情面板：只有点面板外侧遮罩才关闭", 'if(!e.target.closest(".sheet"))closeSheet()' in html)
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")
 sys.exit(1 if fails else 0)

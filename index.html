@@ -158,8 +158,13 @@
   .sheetwrap.open{visibility:visible;pointer-events:auto;transition:visibility 0s}
   .sheet-scrim{position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .16s var(--ease)}
   .sheetwrap.open .sheet-scrim{opacity:1;transition:opacity .2s var(--ease-out)}
-  .sheet{position:absolute;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--surface);border-left:1px solid var(--edge);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateX(24px);transition:opacity .14s var(--ease),transform .16s var(--ease)}
+  .sheet{position:absolute;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--surface);border-left:1px solid var(--edge);padding:0;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateX(24px);transition:opacity .14s var(--ease),transform .16s var(--ease)}
   .sheetwrap.open .sheet{opacity:1;transform:none;transition:opacity .2s var(--ease-out),transform .22s var(--ease-out)}
+  /* 面板内滚动区：底部留 64px（> 悬浮保存按钮顶边 56px），最后几行不会被按钮挡住 */
+  .sheet-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 16px 64px;display:flex;flex-direction:column;gap:12px}
+  /* 悬浮保存栏：固定在面板底部不随正文滚动，渐隐底让文字从按钮下方滑过；栏本身不拦点击，只有按钮可点 */
+  .sheet-savebar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:flex-end;padding:12px 16px;background:linear-gradient(to top,var(--surface) 40%,transparent);pointer-events:none}
+  .sheet-save{pointer-events:auto;height:44px;padding:0 24px;box-shadow:var(--panel-shadow)}
   .sheet-bar{display:flex;align-items:center;gap:4px;flex:none}
   .sheet-tools{display:flex;align-items:center;gap:4px;flex:1;position:relative}
   .sheet-tools .copy,.sheet-tools .del,.cat-drop{width:44px;height:24px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -171,7 +176,8 @@
   .cat-menu button{height:44px;min-height:44px;padding:0 8px;background:none;border:0;border-radius:3px;color:var(--muted);font-size:14px;text-align:left;cursor:pointer;transition:color .12s var(--ease),background-color .12s var(--ease)}
   .cat-menu button.on,.cat-menu button:hover{color:var(--text);background:var(--soft)}
   .sheet-title-input{font-family:var(--font);font-size:16px;line-height:1.5;font-weight:700;color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:4px 0;height:44px;width:100%}
-  .sheet-body-input{flex:1;width:100%;min-height:240px;resize:none;background:transparent;border:0;color:var(--text);font-family:inherit;font-size:14px;line-height:1.5;padding:0}
+  /* 正文文本域：高度由 autoGrow() 按内容撑开（不内部滚动，整块面板滚动），换行/缩进原样保留 */
+  .sheet-body-input{flex:none;width:100%;min-height:240px;resize:none;overflow:hidden;overflow-wrap:anywhere;background:transparent;border:0;color:var(--text);font-family:inherit;font-size:14px;line-height:1.5;padding:0}
   /* 首屏加载骨架：延迟 120ms 才淡入，本地秒开时根本不闪；网络慢时占位卡片与真实卡片同高（129px） */
   .sk{display:flex;flex-direction:column;height:129px;background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-base);padding:12px;pointer-events:none;animation:skIn .2s .12s var(--ease-out) both}
   .sk-r{display:flex;align-items:center;gap:4px;height:32px}
@@ -265,7 +271,7 @@ function formatPrompt(t){
 }
 function segWire(id){const box=$(id);if(!box)return;box.onclick=e=>{const b=e.target.closest(".movecat");if(!b)return;box.querySelectorAll(".movecat").forEach(x=>x.classList.remove("on"));b.classList.add("on");if(id==="fCat")fCatVal=b.dataset.v}}
 function segVal(id){const b=$(id)?.querySelector(".movecat.on");return b?b.dataset.v:""}
-let catsKey="",fCatKey="",fCatVal="",boardsBuilt=false,batchKey="",batchTimer=0,batchCatVal="",cardH=0,lastItems=[],catListDirty=true,lastFocus=null,sheetTimer=0;
+let catsKey="",fCatKey="",fCatVal="",boardsBuilt=false,batchKey="",batchTimer=0,batchCatVal="",cardH=0,lastItems=[],catListDirty=true,lastFocus=null,sheetTimer=0,sheetDraft=null,sheetId="",sheetBodyEl=null;
 function renderBoards(items0){
   const counts={mine:0,daily:0};items0.forEach(p=>{counts[p.board]=(counts[p.board]||0)+1});
   if(!boardsBuilt){
@@ -428,8 +434,14 @@ function toggleCatPanel(){
   if(catListDirty){renderCatList()}
   positionCatPanel();p.classList.add("open");$("catToggle")?.setAttribute("aria-expanded","true");
 }
+function autoGrow(){
+  if(!sheetBodyEl)return;
+  sheetBodyEl.style.height="auto";
+  sheetBodyEl.style.height=Math.max(240,sheetBodyEl.scrollHeight)+"px";
+}
 function closeSheet(){
   const w=$("sheetwrap");
+  sheetDraft=null;sheetId="";sheetBodyEl=null;
   if(!w.classList.contains("open"))return;
   w.classList.remove("open");w.setAttribute("aria-hidden","true");
   document.body.classList.remove("sheet-open");
@@ -441,47 +453,81 @@ function closeSheet(){
 function openSheet(p){
   const w=$("sheetwrap");
   clearTimeout(sheetTimer);
-  if(!lastFocus)lastFocus=document.activeElement;
-  const reuse=w.dataset.id===p.id&&w.innerHTML.trim()!=="";
-  if(!reuse){
-    const tt=p.title||"无",au=p.source_author||"无",fmt=formatPrompt(p.content||"无");
-    w.innerHTML=`
+  if(!w.classList.contains("open"))lastFocus=document.activeElement;
+  const tt=p.title||"无",raw=p.content||"无";
+  w.innerHTML=`
     <div class="sheet-scrim"></div>
     <aside class="sheet" role="dialog" aria-modal="true" aria-label="${esc(tt)}">
-      <div class="sheet-bar">
-        <div class="sheet-tools">
-          <button class="copy" data-s-copy aria-label="复制「${esc(tt)}」">复制</button>
-          <button class="del" data-s-del aria-label="删除「${esc(tt)}」">删除</button>
-          <button class="cat-drop" data-s-cat-toggle aria-expanded="false" aria-label="分类：${esc(p.category)}">${esc(p.category)}</button>
-          <div class="cat-menu" data-s-cat-menu>${catsOf().map(c=>`<button data-s-cat data-cat="${esc(c)}" class="${c===p.category?"on":""}" aria-pressed="${c===p.category}">${esc(c)}</button>`).join("")}</div>
+      <div class="sheet-scroll">
+        <div class="sheet-bar">
+          <div class="sheet-tools">
+            <button class="copy" data-s-copy aria-label="复制「${esc(tt)}」">复制</button>
+            <button class="del" data-s-del aria-label="删除「${esc(tt)}」">删除</button>
+            <button class="cat-drop" data-s-cat-toggle aria-expanded="false" aria-label="分类：${esc(p.category)}">${esc(p.category)}</button>
+            <div class="cat-menu" data-s-cat-menu>${catsOf().map(c=>`<button data-s-cat data-cat="${esc(c)}" class="${c===p.category?"on":""}" aria-pressed="${c===p.category}">${esc(c)}</button>`).join("")}</div>
+          </div>
         </div>
+        <div class="source">${srcHTML(p)}</div>
+        <input class="sheet-title-input" data-s-title aria-label="标题" autocomplete="off">
+        <textarea class="sheet-body-input" data-s-body aria-label="提示词内文"></textarea>
       </div>
-      <div class="source">${srcHTML(p)}</div>
-      <input class="sheet-title-input" data-s-title value="${esc(tt)}" aria-label="标题" autocomplete="off">
-      <textarea class="sheet-body-input" data-s-body aria-label="提示词内文">${esc(fmt)}</textarea>
+      <div class="sheet-savebar"><button class="btn sheet-save" data-s-save>保存</button></div>
     </aside>`;
-    w.dataset.id=p.id;
-    const titleEl=w.querySelector("[data-s-title]"),bodyEl=w.querySelector("[data-s-body]"),
-          menu=w.querySelector("[data-s-cat-menu]"),drop=w.querySelector("[data-s-cat-toggle]");
-    const syncCard=patch=>{const card=document.querySelector(`.item[data-id="${CSS.escape(p.id)}"]`);if(!card)return;
-      if("title" in patch)card.querySelector(".title").textContent=patch.title||"无";
-      if("content" in patch)card.querySelector("pre").textContent=formatPrompt(patch.content||"无")};
-    titleEl.oninput=()=>{const v=titleEl.value.trim()||"无";setOverride(p.id,{title:v});syncCard({title:v})};
-    bodyEl.oninput=()=>{const v=bodyEl.value;setOverride(p.id,{content:v});syncCard({content:v})};
-    w.querySelector("[data-s-copy]").onclick=()=>copyText(bodyEl.value.trim()||"无",titleEl.value.trim()||"无");
-    w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");closeSheet();render()}};
-    const closeMenu=()=>{menu.classList.remove("open");drop.setAttribute("aria-expanded","false")};
-    drop.onclick=e=>{e.stopPropagation();const open=!menu.classList.contains("open");menu.classList.toggle("open",open);drop.setAttribute("aria-expanded",String(open))};
-    w.querySelectorAll("[data-s-cat]").forEach(b=>b.onclick=()=>{const c=b.dataset.cat;
-      if(p.category===c){closeMenu();return}
-      setOverride(p.id,{category:c});toast("已分类");closeSheet();render()});
-  }
+  w.dataset.id=p.id;
+  sheetId=p.id;sheetDraft={title:tt,content:raw};
+  const titleEl=w.querySelector("[data-s-title]"),bodyEl=w.querySelector("[data-s-body]"),
+        menu=w.querySelector("[data-s-cat-menu]"),drop=w.querySelector("[data-s-cat-toggle]");
+  // 标题/正文用 value 属性写入（不经 innerHTML），保留开头换行与全部原始内容；编辑只改草稿，不落盘
+  titleEl.value=tt;bodyEl.value=raw;sheetBodyEl=bodyEl;
+  titleEl.oninput=()=>{if(sheetDraft)sheetDraft.title=titleEl.value};
+  bodyEl.oninput=()=>{if(sheetDraft)sheetDraft.content=bodyEl.value;autoGrow()};
+  w.querySelector("[data-s-save]").onclick=saveSheet;
+  w.querySelector("[data-s-copy]").onclick=()=>copyText(bodyEl.value.trim()||"无",titleEl.value.trim()||"无");
+  w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");closeSheet();render()}};
+  const closeMenu=()=>{menu.classList.remove("open");drop.setAttribute("aria-expanded","false")};
+  drop.onclick=e=>{e.stopPropagation();const open=!menu.classList.contains("open");menu.classList.toggle("open",open);drop.setAttribute("aria-expanded",String(open))};
+  w.querySelectorAll("[data-s-cat]").forEach(b=>b.onclick=()=>{const c=b.dataset.cat;
+    if(p.category===c){closeMenu();return}
+    setOverride(p.id,{category:c});toast("已分类");closeSheet();render()});
   w.setAttribute("aria-hidden","false");
   void w.offsetWidth;
   w.classList.add("open");
   document.body.classList.add("sheet-open");
+  autoGrow();
 }
-$("sheetwrap").onclick=e=>{if(!e.target.closest("button,a,input,textarea"))closeSheet()};
+function saveSheet(){
+  const w=$("sheetwrap");
+  if(!w.classList.contains("open")||!sheetDraft||!sheetId)return;
+  const titleEl=w.querySelector("[data-s-title]"),bodyEl=w.querySelector("[data-s-body]");
+  // 直接读输入框当前值：光标还在正文里也能拿到最新内容；标题与正文一起提交
+  if(titleEl)sheetDraft.title=titleEl.value;
+  if(bodyEl)sheetDraft.content=bodyEl.value;
+  const title=sheetDraft.title.trim()||"无",content=sheetDraft.content===""?"无":sheetDraft.content;
+  if(!commitOverride(sheetId,{title,content})){toast("保存失败，请重试");return}
+  toast("保存成功");
+  closeSheet();
+  render();
+}
+// 只有点到面板外侧（遮罩）才关闭并丢弃草稿；点面板内部标题/正文/按钮/空白处都不关闭
+$("sheetwrap").onclick=e=>{if(!e.target.closest(".sheet"))closeSheet()};
+// 原子保存标题+正文：写入后回读校验两项都在才算成功；任何异常回滚内存并返回 false（面板保持打开、保留草稿）
+function commitOverride(id,patch){
+  const ci=custom.findIndex(p=>p.id===id),key=ci>=0?"pl_custom":"pl_overrides";
+  const prevArr=ci>=0?custom.slice():null,prevObj=ci>=0?null:{...overrides};
+  try{
+    if(ci>=0)custom[ci]={...custom[ci],...patch};
+    else overrides[id]={...(overrides[id]||{}),...patch};
+    save(key,ci>=0?custom:overrides);
+    const back=JSON.parse(localStorage.getItem(key)||"null");
+    const row=ci>=0?back?.find?.(p=>p.id===id):back?.[id];
+    if(!row||row.title!==patch.title||row.content!==patch.content)throw new Error("verify");
+    return true;
+  }catch(e){
+    if(ci>=0)custom=prevArr;else overrides=prevObj;
+    try{save(key,ci>=0?custom:overrides)}catch(_){}
+    return false;
+  }
+}
 function setOverride(id,patch){
   const ci=custom.findIndex(p=>p.id===id);
   if(ci>=0){custom[ci]={...custom[ci],...patch};save("pl_custom",custom)}
@@ -571,7 +617,7 @@ $("catPanel").addEventListener("click",e=>e.stopPropagation());
 document.addEventListener("click",e=>{const p=$("catPanel");if(!p.classList.contains("open"))return;
   if(e.target.closest?.("#catToggle"))return;closeCatPanel()});
 let fitRaf=0;
-window.addEventListener("resize",()=>{if($("catPanel").classList.contains("open"))positionCatPanel();cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fitCards)});
+window.addEventListener("resize",()=>{if($("catPanel").classList.contains("open"))positionCatPanel();if($("sheetwrap").classList.contains("open"))autoGrow();cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fitCards)});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
     if($("addPanel").classList.contains("open")){$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false")}
