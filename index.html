@@ -61,7 +61,7 @@
   .backup-preview li{overflow-wrap:anywhere}
   .scope{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin:8px 0}
   .scope[hidden]{display:none}
-  .text-action{min-height:44px;border:0;background:none;color:var(--blue);font-size:14px;cursor:pointer;padding:0 4px}
+  .text-action{min-height:44px;border:0;background:none;color:var(--second);font-size:14px;cursor:pointer;padding:0 4px;text-decoration:underline;text-underline-offset:2px}
   .btn:hover{opacity:.88}
   .btn:active{transform:scale(.97)}
   /* 分类筛选栏：无整行背景/边框，选项直接落在页面背景上；起点 = 内容左缘（选中背景框左缘与搜索框、卡片左缘对齐）。
@@ -252,7 +252,7 @@
 <div class="sheetwrap" id="sheetwrap" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-let prompts=[],guides={},board="mine",cat="全部",tag="",searchAll=false,selected=new Set();
+let prompts=[],guides={},guidanceAvailable=true,board="mine",cat="全部",tag="",searchAll=false,selected=new Set();
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -289,7 +289,7 @@ function usageInfo(p){
   if(last)parts[last[1]]=note.slice(last.index+last[0].length).trim();
   const g=guides[p.id]||{};
   return{when:g.when||parts["什么时候用"]||p.when||(!last?note:"")||"用途待补充",
-    how:parts["怎么用"]||g.how||"用法待补充",meaning:g.meaning||"",where:parts["在哪用"]||""};
+    how:parts["怎么用"]||g.how||(guidanceAvailable?"用法待补充":"用法暂时无法加载，请刷新"),meaning:g.meaning||"",where:parts["在哪用"]||""};
 }
 function guideHTML(p){
   const u=usageInfo(p),row=(label,value)=>value?`<p><b>${esc(label)}</b>${esc(value)}</p>`:"";
@@ -400,6 +400,10 @@ function makeCard(p){const t=document.createElement("template");t.innerHTML=card
 function updateCard(el,p){
   const tt=p.title||"无",ct=previewHTML(p),q=s=>el.querySelector(s);
   const title=q(".title");if(title.textContent!==tt)title.textContent=tt;
+  let tip=q(".notetip");const hasNote=!!(p.note||p.when);
+  if(hasNote&&!tip){tip=document.createElement("span");tip.className="notetip";tip.id="note-"+p.id;tip.setAttribute("role","tooltip");title.after(tip)}
+  if(tip&&hasNote){const h=noteTip(p);if(tip.innerHTML!==h)tip.innerHTML=h;title.setAttribute("aria-describedby",tip.id)}
+  else if(tip){tip.remove();title.removeAttribute("aria-describedby")}
   const pre=q("pre");if(pre.innerHTML!==ct)pre.innerHTML=ct;
   const src=q(".source"),sh=cardSource(p);if(src.dataset.h!==sh){src.innerHTML=sh;src.dataset.h=sh}
   const sel=q(".sel"),ck=selected.has(p.id);if(sel.checked!==ck)sel.checked=ck;
@@ -633,8 +637,8 @@ function similarity(a,b){const A=grams(a),B=grams(b);if(!A.size||!B.size)return 
 $("addToggle").onclick=()=>{const o=$("addPanel").classList.toggle("open");$("addToggle").setAttribute("aria-expanded",String(o));if(o){$("backupPanel").classList.remove("open");$("backupToggle").setAttribute("aria-expanded","false")}};
 $("addCancel").onclick=()=>{$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false")};
 $("addSave").onclick=()=>{
-  const title=$("fTitle").value.trim(),content=$("fContent").value.trim();
-  if(!title||!content){toast("标题、原文必填");return}
+  const title=$("fTitle").value.trim(),content=$("fContent").value;
+  if(!title||!content.trim()){toast("标题、原文必填");return}
   const item={id:"local-"+Date.now(),title,board:segVal("fBoard")||"mine",category:segVal("fCat")||"未分类",
     content,plain:"",source_author:$("fAuthor").value.trim(),source_url:$("fUrl").value.trim(),
     tags:[],variables:[],note:""};
@@ -707,7 +711,7 @@ document.addEventListener("keydown",e=>{
 segWire("fBoard");segWire("fCat");
 renderSkeleton();
 const readJSON=url=>fetch(url+"?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
-Promise.all([readJSON("prompts.json"),readJSON("usage-guidance.json").catch(()=>({}))]).then(([d,g])=>{prompts=d;guides=g;render()}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
+Promise.all([readJSON("prompts.json"),readJSON("usage-guidance.json").catch(()=>{guidanceAvailable=false;return{}})]).then(([d,g])=>{prompts=d;guides=g;render();if(!guidanceAvailable)toast("部分用法加载失败，可刷新重试")}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
 </script>
 <script src="backup.js"></script>
 </body>
