@@ -53,6 +53,15 @@
   .addbtn{height:44px;background:var(--soft);color:var(--on-soft);border:1px solid transparent;border-radius:var(--r-base);padding:0 12px;font-size:14px;font-weight:400;cursor:pointer;flex:none;transition:opacity .15s var(--ease),transform .12s var(--ease-out)}
   .addbtn:hover{opacity:.88}
   .addbtn:active{transform:scale(.97)}
+  .backup-panel{font-size:14px}
+  .backup-panel .rowbtns{margin-top:4px}
+  .backup-preview{margin-top:12px;color:var(--second)}
+  .backup-preview p{margin:4px 0}
+  .backup-preview ul{max-height:240px;overflow:auto;margin:8px 0;padding-left:24px}
+  .backup-preview li{overflow-wrap:anywhere}
+  .scope{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin:8px 0}
+  .scope[hidden]{display:none}
+  .text-action{min-height:44px;border:0;background:none;color:var(--second);font-size:14px;cursor:pointer;padding:0 4px;text-decoration:underline;text-underline-offset:2px}
   .btn:hover{opacity:.88}
   .btn:active{transform:scale(.97)}
   /* 分类筛选栏：无整行背景/边框，选项直接落在页面背景上；起点 = 内容左缘（选中背景框左缘与搜索框、卡片左缘对齐）。
@@ -116,10 +125,10 @@
      列表为单一 grid（逐行填充，视觉顺序与旧双列一致），卡片可原地复用、位移用 FLIP 平滑补位 */
   #list{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin-top:8px}
   @media(max-width:640px){#list{grid-template-columns:minmax(0,1fr);gap:8px}.item{padding:12px}}
-  .item{display:flex;flex-direction:column;height:var(--card-h,auto);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-base);padding:12px}
+  .item{display:flex;flex-direction:column;height:var(--card-h,auto);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-base);padding:12px;cursor:pointer}
   .item.leaving{pointer-events:none;z-index:1}
   .head{position:relative;display:flex;align-items:center;gap:4px;height:32px;min-height:32px;flex:none}
-  .title{font-family:var(--font);font-size:16px;line-height:1.5;font-weight:700;flex:1;min-width:0;margin:0;text-wrap:pretty;white-space:nowrap;cursor:help;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .title{font-family:var(--font);font-size:16px;line-height:1.5;font-weight:700;flex:1;min-width:0;margin:0;text-wrap:pretty;white-space:nowrap;cursor:pointer;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .selwrap{width:24px;height:24px;display:grid;place-items:center;flex:none;cursor:pointer}
   .sel{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;margin:0}
   /* 卡片内按钮：卡片外 8 −（描边 1 + 内距 12）= −5 → 0 → 视觉微调 4px */
@@ -140,6 +149,9 @@
   .source a:hover{color:var(--text)}
   pre{height:3em;flex:none;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.5;color:var(--second);margin:0;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;transition:color .15s var(--ease)}
   pre:hover{color:var(--text)}
+  pre .preview-line{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  pre .preview-use{color:var(--second)}
+  pre .preview-original{color:var(--muted)}
   /* 批量操作栏：0fr→1fr 平滑展开/收起，勾选时列表不被瞬间推下去 */
   .batchbar{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;margin:0;padding:0;border-radius:0;background:none;border:0;transition:grid-template-rows .2s var(--ease-out),opacity .14s var(--ease),margin .2s var(--ease-out),padding .2s var(--ease-out),visibility 0s linear .2s}
   .batchbar.open{grid-template-rows:1fr;opacity:1;visibility:visible;margin:8px 0;padding:4px 0;transition:grid-template-rows .22s var(--ease-out),opacity .16s var(--ease-out),margin .22s var(--ease-out),padding .22s var(--ease-out),visibility 0s}
@@ -168,6 +180,12 @@
   .sheet-bar{display:flex;align-items:center;gap:4px;flex:none}
   .sheet-tools{display:flex;align-items:center;gap:4px;flex:1;position:relative}
   .sheet-tools .copy,.sheet-tools .del,.cat-drop{width:44px;height:24px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .sheet-tools .star{width:auto;min-width:44px;padding:0 4px}
+  .sheet-close{display:none;min-height:44px;border:0;background:none;color:var(--second);font-size:14px;cursor:pointer;padding:0 4px}
+  @media(max-width:480px){.sheet-close{display:inline-flex;align-items:center}.sheet-bar{position:sticky;top:0;z-index:4;background:var(--surface)}.sheet-bar::before{content:"";position:absolute;top:-16px;left:-16px;right:-16px;height:16px;background:var(--surface)}}
+  .sheet-guide{display:grid;gap:4px;font-size:14px;line-height:1.5;color:var(--second)}
+  .sheet-guide p{margin:0;overflow-wrap:anywhere}
+  .sheet-guide b{color:var(--muted);font-weight:400;margin-right:8px}
   /* 侧边抽屉为 0 圆角满高面板：内部按钮 0 − 间距 = 负 → 0 → 视觉微调 4px；分类下拉菜单是浮层，外 8px，菜单项 = 8 −（描边 1 + 内距 4）= 3px */
   .cat-drop{background:none;color:var(--second);border:1px solid var(--edge);border-radius:var(--r-nest);font-size:14px;line-height:1.5;cursor:pointer;transition:color .15s var(--ease),background-color .15s var(--ease),transform .12s var(--ease-out)}
   .cat-drop:active{transform:scale(.97)}
@@ -206,6 +224,11 @@
   <div class="toprow">
     <input type="search" id="q" name="q" placeholder="搜索" aria-label="搜索" autocomplete="off">
     <button class="addbtn" id="addToggle" aria-expanded="false" aria-controls="addPanel">新增</button>
+    <button class="addbtn" id="backupToggle" aria-expanded="false" aria-controls="backupPanel">备份</button>
+  </div>
+  <div class="panel backup-panel" id="backupPanel">
+    <div class="rowbtns"><button class="btn ghost" id="backupExport">导出备份</button><button class="btn ghost" id="backupImport">导入备份</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div>
+    <div class="backup-preview" id="backupPreview" hidden></div>
   </div>
   <div class="panel" id="addPanel"><div class="panel-in">
     <label for="fTitle">标题</label><input type="text" id="fTitle" name="title" placeholder="标题" autocomplete="off">
@@ -213,6 +236,8 @@
     <div class="movecats" id="fBoard" role="group" aria-labelledby="lblBoard"><button class="movecat on" data-v="mine">我的收藏</button><button class="movecat" data-v="daily">每日收集</button></div>
     <span class="flabel" id="lblCat">分类</span><div class="movecats" id="fCat" role="group" aria-labelledby="lblCat"></div>
     <label for="fContent">原文</label><textarea id="fContent" name="content" autocomplete="off"></textarea>
+    <label for="fWhen">什么时候用（可不填）</label><input type="text" id="fWhen" name="when" placeholder="例如：有想法却说不清时" autocomplete="off">
+    <label for="fHow">怎么用（可不填）</label><input type="text" id="fHow" name="how" placeholder="例如：复制给 AI，再说出你的想法" autocomplete="off">
     <label for="fAuthor">作者</label><input type="text" id="fAuthor" name="author" autocomplete="off">
     <label for="fUrl">链接</label><input type="url" id="fUrl" name="url" autocomplete="off">
     <div class="rowbtns"><button class="btn" id="addSave">保存</button><button class="btn ghost" id="addCancel">取消</button></div>
@@ -223,12 +248,13 @@
     <div class="toprow"><input type="text" id="newCat" name="newCat" placeholder="新分类名" aria-label="新分类名" autocomplete="off"><button class="btn" id="catAdd">新建</button></div>
   </div>
   <div class="batchbar" id="batchbar"><div class="batch-in" id="batchInner"></div></div>
+  <div class="scope" id="searchScope" hidden><span>正在搜索全部板块和分类</span><button class="text-action" id="searchScopeClose">返回当前范围</button></div>
   <div id="list"></div>
 </main>
 <div class="sheetwrap" id="sheetwrap" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-let prompts=[],board="mine",cat="全部",tag="",selected=new Set();
+let prompts=[],guides={},guidanceAvailable=true,board="mine",cat="全部",tag="",searchAll=false,selected=new Set();
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
@@ -242,6 +268,7 @@ async function copyText(text,title){let ok=false;try{await navigator.clipboard.w
 function eff(p){const o=overrides[p.id]||{},old=["动手前","做的时候","做完后"],oc=o.category&&!old.includes(o.category)?o.category:null;return{...p,...o,category:oc||renameMap[p.category]||p.category,board:o.board||p.board||"mine"}}
 function all(){return[...prompts,...custom].map(eff).filter(p=>!p.deleted)}
 const byId=id=>all().find(p=>p.id===id);
+function inBoard(p,b){return p.board===b||(b==="mine"&&p.board==="daily"&&stars.has(p.id))}
 function catsOf(){const s=new Set(all().map(p=>p.category)),old=["动手前","做的时候","做完后"],ord=["规则","开发","个人"];customCats.forEach(c=>{if(!old.includes(c))s.add(renameMap[c]||c)});return[...s].filter(c=>!deletedCats.has(c)&&!old.includes(c)).sort((a,b)=>(ord.indexOf(a)<0?9:ord.indexOf(a))-(ord.indexOf(b)<0?9:ord.indexOf(b)))}
 // 备注分段：note 连写「什么时候用：…怎么用：…在哪用：…」按标签切三段，标签弱化、正文主色；无标签整段显示
 function noteTip(p){
@@ -256,6 +283,30 @@ function noteTip(p){
     if(p.failure)segs.push(["坑",p.failure]);
   }
   return segs.map(([k,v])=>`<p>${k?`<b>${esc(k)}</b>`:""}${esc(v.trim())}</p>`).join("");
+}
+// 用法说明来自已有备注和逐条整理的说明；无依据时明确留空，不改原文。
+function usageInfo(p){
+  const note=String(p.note||"").trim(),parts={},re=/(什么时候用|怎么用|在哪用)[:：]/g;let m,last=null;
+  while((m=re.exec(note))){if(last)parts[last[1]]=note.slice(last.index+last[0].length,m.index).trim();last=m}
+  if(last)parts[last[1]]=note.slice(last.index+last[0].length).trim();
+  const g=guides[p.id]||{};
+  return{when:parts["什么时候用"]||g.when||p.when||(!last?note:"")||"用途待补充",
+    how:parts["怎么用"]||g.how||(guidanceAvailable?"用法待补充":"用法暂时无法加载，请刷新"),meaning:g.meaning||"",where:parts["在哪用"]||""};
+}
+function guideHTML(p){
+  const u=usageInfo(p),row=(label,value)=>value?`<p><b>${esc(label)}</b>${esc(value)}</p>`:"";
+  return row("适合",u.when)+row("怎么用",u.how)+row("说明",u.meaning)+row("在哪用",u.where);
+}
+function previewText(p){return formatPrompt(p.content||"无").split("\n").find(line=>line.trim())||"无"}
+function searchable(t){return String(t??"").toLowerCase().replace(/[\s\p{P}\p{S}]/gu,"")}
+function searchScore(p,q){
+  if(!q)return 1;
+  const u=usageInfo(p),title=searchable(p.title),info=searchable([p.category,(p.tags||[]).join(" "),p.note,p.when,u.when,u.how,u.meaning,p.source_author].join(" ")),
+    body=searchable(p.content),terms=(guides[p.id]?.terms||[]).map(searchable);
+  if(title.includes(q))return 100;
+  if(info.includes(q))return 80;
+  if(body.includes(q))return 60;
+  return q.length>=2&&terms.some(t=>t.length>=2&&(t.includes(q)||q.includes(t)))?40:0;
 }
 // 全局统一提示词排版：已分段规整空行，未分段按句末/分号断句、标题性冒号另起段；只换行，不改一字，复制仍用原文
 function formatPrompt(t){
@@ -273,7 +324,7 @@ function segWire(id){const box=$(id);if(!box)return;box.onclick=e=>{const b=e.ta
 function segVal(id){const b=$(id)?.querySelector(".movecat.on");return b?b.dataset.v:""}
 let catsKey="",fCatKey="",fCatVal="",boardsBuilt=false,batchKey="",batchTimer=0,batchCatVal="",cardH=0,lastItems=[],catListDirty=true,lastFocus=null,sheetTimer=0,sheetDraft=null,sheetId="",sheetBodyEl=null;
 function renderBoards(items0){
-  const counts={mine:0,daily:0};items0.forEach(p=>{counts[p.board]=(counts[p.board]||0)+1});
+  const counts={mine:items0.filter(p=>inBoard(p,"mine")).length,daily:items0.filter(p=>inBoard(p,"daily")).length};
   if(!boardsBuilt){
     $("boards").innerHTML=[["mine","我的收藏"],["daily","每日收集"]].map(([b,n])=>
       `<button class="board" role="tab" aria-selected="false" data-b="${b}">${n}<span class="n">0</span></button>`).join("");
@@ -326,27 +377,37 @@ function renderBatch(items){
     if(batchKey){batchKey="";clearTimeout(batchTimer);batchTimer=setTimeout(()=>{if(!bar.classList.contains("open"))inner.innerHTML=""},240)}
   }
 }
-function srcHTML(p){const au=p.source_author||"无";return p.source_url?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(au)}</a>`:esc(au)}
-function cardHTML(p){const tt=p.title||"无",ct=p.content||"无";return `
+function srcHTML(p){
+  const au=p.source_author||"无";let url="";
+  try{const u=new URL(p.source_url,location.href);if(p.source_url&&["http:","https:"].includes(u.protocol))url=u.href}catch(e){}
+  return url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(au)}</a>`:esc(au);
+}
+function cardSource(p){return(searchAll?`<span>${p.board==="daily"?"每日收集":"我的收藏"} · </span>`:"")+srcHTML(p)}
+function previewHTML(p){return `<span class="preview-line preview-use">适用：${esc(usageInfo(p).when)}</span><span class="preview-line preview-original">原文：${esc(previewText(p))}</span>`}
+function cardHTML(p){const tt=p.title||"无";return `
     <article class="item" data-id="${esc(p.id)}">
       <div class="head">
         <label class="selwrap"><input type="checkbox" class="sel" data-sel="${esc(p.id)}"${selected.has(p.id)?" checked":""} aria-label="选择「${esc(tt)}」"></label>
-        <h2 class="title" tabindex="0"${p.note||p.when?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
+        <h2 class="title" tabindex="0" role="button" data-open="${esc(p.id)}"${p.note||p.when?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
         ${p.note||p.when?`<span class="notetip" id="note-${esc(p.id)}" role="tooltip">${noteTip(p)}</span>`:""}
         <button class="copy" data-copy="${esc(p.id)}" aria-label="复制「${esc(tt)}」">复制</button>
         <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(tt)}」">删除</button>
       </div>
       <div class="body">
-        <div class="source" data-h="${esc(srcHTML(p))}">${srcHTML(p)}</div>
-        <pre data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="展开「${esc(tt)}」全文">${esc(formatPrompt(ct))}</pre>
+        <div class="source" data-h="${esc(cardSource(p))}">${cardSource(p)}</div>
+        <pre data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="展开「${esc(tt)}」全文">${previewHTML(p)}</pre>
       </div>
     </article>`}
 function makeCard(p){const t=document.createElement("template");t.innerHTML=cardHTML(p).trim();return t.content.firstElementChild}
 function updateCard(el,p){
-  const tt=p.title||"无",ct=formatPrompt(p.content||"无"),q=s=>el.querySelector(s);
+  const tt=p.title||"无",ct=previewHTML(p),q=s=>el.querySelector(s);
   const title=q(".title");if(title.textContent!==tt)title.textContent=tt;
-  const pre=q("pre");if(pre.textContent!==ct)pre.textContent=ct;
-  const src=q(".source"),sh=srcHTML(p);if(src.dataset.h!==sh){src.innerHTML=sh;src.dataset.h=sh}
+  let tip=q(".notetip");const hasNote=!!(p.note||p.when);
+  if(hasNote&&!tip){tip=document.createElement("span");tip.className="notetip";tip.id="note-"+p.id;tip.setAttribute("role","tooltip");title.after(tip)}
+  if(tip&&hasNote){const h=noteTip(p);if(tip.innerHTML!==h)tip.innerHTML=h;title.setAttribute("aria-describedby",tip.id)}
+  else if(tip){tip.remove();title.removeAttribute("aria-describedby")}
+  const pre=q("pre");if(pre.innerHTML!==ct)pre.innerHTML=ct;
+  const src=q(".source"),sh=cardSource(p);if(src.dataset.h!==sh){src.innerHTML=sh;src.dataset.h=sh}
   const sel=q(".sel"),ck=selected.has(p.id);if(sel.checked!==ck)sel.checked=ck;
   sel.setAttribute("aria-label",`选择「${tt}」`);
   q(".copy").setAttribute("aria-label",`复制「${tt}」`);
@@ -381,7 +442,10 @@ function renderList(items,opts){
     list.append(el);
   });
   if(!items.length){
-    const e=document.createElement("div");e.className="empty";e.textContent=board==="daily"?"空":"没找到";list.append(e);
+    const e=document.createElement("div");e.className="empty";
+    e.append(document.createTextNode($("q").value.trim()?"当前范围没有结果":"暂无提示词"));
+    if($("q").value.trim()&&!searchAll){const b=document.createElement("button");b.className="text-action";b.dataset.searchAll="";b.textContent="在所有板块和分类中搜索";e.append(document.createElement("br"),b)}
+    list.append(e);
   }
   fitCards();
   if(!motion)return;
@@ -412,9 +476,9 @@ function fitCards(){
   if(h&&h!==cardH){cardH=h;document.documentElement.style.setProperty("--card-h",h+"px")}
 }
 function currentItems(items0){
-  const q=$("q").value.trim().toLowerCase();
-  return items0.filter(p=>p.board===board&&(cat==="全部"||p.category===cat)&&(!tag||(p.tags||[]).includes(tag))
-    &&(!q||(p.title+p.category+(p.tags||[]).join("")+(p.note||"")+p.content+(p.source_author||"")).toLowerCase().includes(q)));
+  const q=searchable($("q").value);
+  return items0.map((p,i)=>({p,i,score:searchScore(p,q)})).filter(x=>(searchAll||(inBoard(x.p,board)&&(cat==="全部"||x.p.category===cat)&&(!tag||(x.p.tags||[]).includes(tag))))&&x.score)
+    .sort((a,b)=>q?b.score-a.score||a.i-b.i:a.i-b.i).map(x=>x.p);
 }
 function render(opts={}){
   const items0=all();
@@ -423,6 +487,7 @@ function render(opts={}){
   renderFCats();
   const items=currentItems(items0);
   lastItems=items;
+  $("searchScope").hidden=!searchAll;
   renderBatch(items);
   renderList(items,opts);
 }
@@ -450,6 +515,11 @@ function closeSheet(){
   if(lastFocus&&document.contains(lastFocus)){try{lastFocus.focus({preventScroll:true})}catch(e){}}
   lastFocus=null;
 }
+function toggleStar(id){
+  const next=new Set(stars);next.has(id)?next.delete(id):next.add(id);
+  try{save("stars",[...next]);stars=next;toast(stars.has(id)?"已加入我的收藏":"已取消收藏");render({motion:"instant"});return true}
+  catch(e){toast("收藏失败，请重试");return false}
+}
 function openSheet(p){
   const w=$("sheetwrap");
   clearTimeout(sheetTimer);
@@ -464,11 +534,14 @@ function openSheet(p){
             <button class="copy" data-s-copy aria-label="复制「${esc(tt)}」">复制</button>
             <button class="del" data-s-del aria-label="删除「${esc(tt)}」">删除</button>
             <button class="cat-drop" data-s-cat-toggle aria-expanded="false" aria-label="分类：${esc(p.category)}">${esc(p.category)}</button>
+            ${p.board==="daily"?`<button class="copy star" data-s-star aria-pressed="${stars.has(p.id)}">${stars.has(p.id)?"已收藏":"收藏"}</button>`:""}
             <div class="cat-menu" data-s-cat-menu>${catsOf().map(c=>`<button data-s-cat data-cat="${esc(c)}" class="${c===p.category?"on":""}" aria-pressed="${c===p.category}">${esc(c)}</button>`).join("")}</div>
           </div>
+          <button class="sheet-close" data-s-close>关闭</button>
         </div>
         <div class="source">${srcHTML(p)}</div>
         <input class="sheet-title-input" data-s-title aria-label="标题" autocomplete="off">
+        <div class="sheet-guide" aria-label="使用说明">${guideHTML(p)}</div>
         <textarea class="sheet-body-input" data-s-body aria-label="提示词内文"></textarea>
       </div>
       <div class="sheet-savebar"><button class="btn sheet-save" data-s-save>保存</button></div>
@@ -482,8 +555,10 @@ function openSheet(p){
   titleEl.oninput=()=>{if(sheetDraft)sheetDraft.title=titleEl.value};
   bodyEl.oninput=()=>{if(sheetDraft)sheetDraft.content=bodyEl.value;autoGrow()};
   w.querySelector("[data-s-save]").onclick=saveSheet;
-  w.querySelector("[data-s-copy]").onclick=()=>copyText(bodyEl.value.trim()||"无",titleEl.value.trim()||"无");
-  w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");closeSheet();render()}};
+  w.querySelector("[data-s-copy]").onclick=()=>copyText(bodyEl.value,titleEl.value);
+  w.querySelector("[data-s-close]").onclick=closeSheet;
+  const star=w.querySelector("[data-s-star]");if(star)star.onclick=()=>{if(toggleStar(p.id)){const on=stars.has(p.id);star.textContent=on?"已收藏":"收藏";star.setAttribute("aria-pressed",String(on))}};
+  w.querySelector("[data-s-del]").onclick=()=>{const scope=p.board==="daily"&&stars.has(p.id)?"将同时从每日收集和我的收藏中删除（仅本机）。":"本机不再显示。";if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？"+scope)){setOverride(p.id,{deleted:true});toast("已删除");closeSheet();render()}};
   const closeMenu=()=>{menu.classList.remove("open");drop.setAttribute("aria-expanded","false")};
   drop.onclick=e=>{e.stopPropagation();const open=!menu.classList.contains("open");menu.classList.toggle("open",open);drop.setAttribute("aria-expanded",String(open))};
   w.querySelectorAll("[data-s-cat]").forEach(b=>b.onclick=()=>{const c=b.dataset.cat;
@@ -561,14 +636,17 @@ function grams(t){const s=String(t||"").toLowerCase().replace(/[\s\p{P}\p{S}]/gu
   for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g}
 function similarity(a,b){const A=grams(a),B=grams(b);if(!A.size||!B.size)return 0;
   let hit=0;A.forEach(g=>{if(B.has(g))hit++});return hit/Math.min(A.size,B.size)}
-$("addToggle").onclick=()=>{const o=$("addPanel").classList.toggle("open");$("addToggle").setAttribute("aria-expanded",String(o))};
+$("addToggle").onclick=()=>{const o=$("addPanel").classList.toggle("open");$("addToggle").setAttribute("aria-expanded",String(o));if(o){$("backupPanel").classList.remove("open");$("backupToggle").setAttribute("aria-expanded","false")}};
 $("addCancel").onclick=()=>{$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false")};
 $("addSave").onclick=()=>{
-  const title=$("fTitle").value.trim(),content=$("fContent").value.trim();
-  if(!title||!content){toast("标题、原文必填");return}
+  const title=$("fTitle").value.trim(),content=$("fContent").value;
+  if(!title||!content.trim()){toast("标题、原文必填");return}
   const item={id:"local-"+Date.now(),title,board:segVal("fBoard")||"mine",category:segVal("fCat")||"未分类",
     content,plain:"",source_author:$("fAuthor").value.trim(),source_url:$("fUrl").value.trim(),
-    tags:[],variables:[],note:""};
+    tags:[],variables:[],when:$("fWhen").value.trim(),note:[
+      $("fWhen").value.trim()?"什么时候用："+$("fWhen").value.trim():"",
+      $("fHow").value.trim()?"怎么用："+$("fHow").value.trim():""
+    ].filter(Boolean).join(" ")};
   if(item.board==="daily"){
     const dup=all().map(p=>({p,s:similarity(title+content,p.title+p.content)}))
       .sort((a,b)=>b.s-a.s)[0];
@@ -581,18 +659,21 @@ $("addSave").onclick=()=>{
   }
   custom.unshift(item);save("pl_custom",custom);
   board=item.board;cat="全部";$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false");
-  ["fTitle","fContent","fAuthor","fUrl"].forEach(id=>$(id).value="");
+  ["fTitle","fContent","fWhen","fHow","fAuthor","fUrl"].forEach(id=>$(id).value="");
   toast("已保存");render();
 };
-$("q").addEventListener("input",()=>render({motion:"instant"}));
-$("boards").addEventListener("click",e=>{const b=e.target.closest(".board");if(!b||b.dataset.b===board)return;board=b.dataset.b;cat="全部";tag="";render()});
+$("q").addEventListener("input",()=>{searchAll=false;render({motion:"instant"})});
+$("searchScopeClose").onclick=()=>{searchAll=false;render({motion:"instant"})};
+$("boards").addEventListener("click",e=>{const b=e.target.closest(".board");if(!b||b.dataset.b===board&&!searchAll)return;board=b.dataset.b;cat="全部";tag="";searchAll=false;render()});
 $("cats").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
   if(t.id==="catToggle"){toggleCatPanel();return}
-  const c=t.dataset.c;if(c===cat)return;cat=c;render()});
+  const c=t.dataset.c;if(c===cat&&!searchAll)return;cat=c;searchAll=false;render()});
 $("list").addEventListener("click",e=>{
+  if(e.target.closest("[data-search-all]")){searchAll=true;render({motion:"instant"});return}
   const cp=e.target.closest("[data-copy]");if(cp){const p=byId(cp.dataset.copy);if(p)copyText(p.content,p.title);return}
-  const dl=e.target.closest("[data-del]");if(dl){const p=byId(dl.dataset.del);if(p&&confirm("删除「"+p.title+"」？本机不再显示。")){setOverride(p.id,{deleted:true});toast("已删除");render()}return}
-  const op=e.target.closest("[data-open]");if(op){const p=byId(op.dataset.open);if(p)openSheet(p)}
+  const dl=e.target.closest("[data-del]");if(dl){const p=byId(dl.dataset.del),scope=p?.board==="daily"&&stars.has(p.id)?"将同时从每日收集和我的收藏中删除（仅本机）。":"本机不再显示。";if(p&&confirm("删除「"+p.title+"」？"+scope)){setOverride(p.id,{deleted:true});toast("已删除");render()}return}
+  if(e.target.closest("a,label,input,button"))return;
+  const card=e.target.closest(".item");if(card){const p=byId(card.dataset.id);if(p)openSheet(p)}
 });
 $("list").addEventListener("change",e=>{
   const cb=e.target.closest("[data-sel]");if(!cb)return;
@@ -634,7 +715,9 @@ document.addEventListener("keydown",e=>{
 });
 segWire("fBoard");segWire("fCat");
 renderSkeleton();
-fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render()}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
+const readJSON=url=>fetch(url+"?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+Promise.all([readJSON("prompts.json"),readJSON("usage-guidance.json").catch(()=>{guidanceAvailable=false;return{}})]).then(([d,g])=>{prompts=d;guides=g;render();if(!guidanceAvailable)toast("部分用法加载失败，可刷新重试")}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
 </script>
+<script src="backup.js"></script>
 </body>
 </html>
