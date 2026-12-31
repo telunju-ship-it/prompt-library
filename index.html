@@ -777,6 +777,6 @@ renderSkeleton();
 const readJSON=url=>fetch(url+"?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
 Promise.all([readJSON("prompts.json"),readJSON("usage-guidance.json").catch(()=>{guidanceAvailable=false;return{}})]).then(([d,g])=>{prompts=d;guides=g;render();if(!guidanceAvailable)toast("部分用法加载失败，可刷新重试")}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
 </script>
-<script src="backup.js"></script>
+<script src="backup.js?v=20261231-guide"></script>
 </body>
 </html>
