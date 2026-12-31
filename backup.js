@@ -14,6 +14,7 @@
   function state(){
     const s={overrides:read("pl_overrides",{}),custom:read("pl_custom",[]),cats:read("pl_cats",[]),rename:read("pl_rename",{}),delcats:read("pl_delcats",[]),stars:read("stars",[])};
     if(!obj(s.overrides)||!obj(s.rename)||![s.custom,s.cats,s.delcats,s.stars].every(Array.isArray))throw new Error("本机数据格式异常，请先保留原始备份");
+    if(s.custom.some(p=>!obj(p)||!validId(p.id))||Object.entries(s.overrides).some(([id,v])=>!validId(id)||!obj(v))||Object.entries(s.rename).some(([k,v])=>!validId(k)||typeof v!=="string")||s.cats.some(x=>typeof x!=="string")||s.delcats.some(x=>typeof x!=="string")||s.stars.some(x=>!validId(x)))throw new Error("本机数据格式异常，请先保留原始备份");
     return s;
   }
   function fingerprint(){return JSON.stringify(keys.map(k=>localStorage.getItem(k)))}

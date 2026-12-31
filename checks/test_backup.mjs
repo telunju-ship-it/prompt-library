@@ -59,4 +59,9 @@ const backup={format:'prompt-library-backup',version:1,data:{
   const h=harness();assert.throws(()=>h.ctx.backupTest.buildPlan({format:'other',version:1,data:{}}));
   assert.equal(h.storage.size,0,'无效备份不能改动数据');
 }
-console.log('PASS 备份预览、恢复、冲突保护、删除保护、失败回滚、并发变化和无效文件');
+{
+  const broken='["损坏的条目"]',h=harness({pl_custom:broken});
+  assert.throws(()=>h.ctx.backupTest.buildPlan(backup),/本机数据格式异常/);
+  assert.equal(h.storage.get('pl_custom'),broken,'损坏数据仍须原样保留');
+}
+console.log('PASS 备份预览、恢复、冲突保护、删除保护、失败回滚、并发变化无效文件和损坏数据保护');
