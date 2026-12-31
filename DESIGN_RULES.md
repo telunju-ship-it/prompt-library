@@ -80,7 +80,9 @@
 - 面板紧凑：`width:200px;padding:8px`，无多余标题/标签（输入框用 `placeholder` + `aria-label`「新分类名」）。
 - 每个分类一行 `.catrow`：`min-height:32px`、行间距 4px、`padding:4px 4px 4px 8px`、带 `var(--row-bg)` 背景框（圆角 4px = 面板 8 − 描边 1 − 内距 8 → 负 → 0 → 微调 4），分类名 `.nm` 14px/500 左对齐，右侧「改名」「删除」14px/400 同行右对齐。
 - 面板内按钮统一 `14px/1.5`、`height:24px`、`padding:0 8px`、`min-height:0`、`border-radius:0`（行 4 − 内距 4 = 0，方形角落在行弧心）；hover 用 `var(--row-hover)` + 文字 `var(--text)`；按钮之间 `gap:4px` 不重叠；`::after` 纵向补 4px 使热区 = 整行高 32px（触屏行 44px、按钮 36px，热区 44px）。
-- 新建行：顶部 1px 分隔线（`margin-top:8px;padding-top:8px`），`#newCat` 与「新建」按钮同高 32px、14px 字号、`gap:4px` 对齐、圆角 4px（面板 8 − 1 − 8 → 微调 4）。
+- 新建行：顶部 1px 分隔线（`margin-top:8px;padding-top:8px`），`#newCat` 与「新建」按钮同高 32px、上下边缘对齐、`14px/1.5` 行盒垂直居中、圆角 4px（面板 8 − 1 − 8 → 微调 4）。
+  - 输入框：`flex:1`、`padding:0 8px`、`background:var(--bg)`，描边用 `color-mix(in srgb,var(--muted) 55%,var(--edge))`（暗 ≈#6e6e6e / 浅 ≈#a2a2a2）让边界清楚可见；placeholder 用 `var(--muted)`；14px/400。
+  - 按钮：宽度随文字 + 两侧 12px 自适应（54px，不拉满），柔和 `var(--soft)` 底 + `var(--on-soft)` 字（暗 #2c2c2e/#e5e5e5、浅 #e5e5e5/#171717），14px/500（与输入框同字号、仅半档字重），不再用实心 `--accent` 抢分量；`::after` 纵向补 7px 热区到 44px（触屏控件 44px）。
 
 ## Linear 参考取舍（2026-12-31，仅用于分类栏与分类管理面板）
 

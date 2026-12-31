@@ -43,6 +43,7 @@ chk("640以下单列", bool(re.search(r"@media\(max-width:640px\)\{#list\{grid-t
 chk("动效：ease-out/ease-in-out 令牌 + 减弱动效全局瞬时", "--ease-out:cubic-bezier(.23,1,.32,1)" in css and "--ease-in-out:cubic-bezier(.77,0,.175,1)" in css and "prefers-reduced-motion:reduce" in css and "transition-duration:.01ms!important" in css)
 chk("动效：可反复开关的浮层用 transition（无 slidein keyframes，无 transition:all）", "@keyframes slidein" not in css and ".sheetwrap.open" in css and "transition:all" not in css.replace(" ", ""))
 chk("动效：预留滚动条槽防宽度跳", "scrollbar-gutter:stable" in css)
+chk("新建行：同高32/按钮自适应宽+柔和底+500字重/输入框描边加强", "height:32px" in rule("#newCat") and "height:32px" in rule("#catPanel .btn") and "width:auto" in rule("#catPanel .btn") and "background:var(--soft)" in rule("#catPanel .btn") and "font-weight:500" in rule("#catPanel .btn") and "color-mix(in srgb,var(--muted) 55%,var(--edge))" in rule("#newCat") and "top:-7px;bottom:-7px" in rule("#catPanel .btn::after"))
 colors = sorted(set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}", css)))
 print("颜色清单", " ".join(colors))
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")

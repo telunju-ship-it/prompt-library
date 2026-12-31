@@ -101,9 +101,13 @@
   .catrow button:hover{color:var(--text);background:var(--row-hover)}
   .catrow button:active{opacity:.7}
   #catPanel .toprow{gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--edge)}
-  /* 面板内输入框/按钮：8 −（描边 1 + 内距 8）= −1 → 0 → 视觉微调 4px */
-  #newCat{flex:1;min-width:0;height:32px;padding:0 8px;font-size:14px;border:1px solid var(--edge);border-radius:var(--r-nest);background:var(--bg);color:var(--text)}
-  #catPanel .btn{min-height:0;height:32px;padding:0 12px;font-size:14px;flex:none}
+  /* 面板内输入框/按钮：8 −（描边 1 + 内距 8）= −1 → 0 → 视觉微调 4px。
+     新建行：输入框与按钮同为 32px 高（1px 描边 + 14px/1.5 行盒，上下边缘对齐、文字垂直居中）；按钮宽随文字 + 两侧 12px 自适应（54px），
+     用柔和 --soft 底 + 500 字重不与输入框抢分量；输入框描边用 muted 55% 混合色让边界清楚；按钮 ::after 纵向补 7px 热区到 44px（触屏 44px 控件） */
+  #newCat{flex:1;min-width:0;height:32px;padding:0 8px;font-size:14px;line-height:1.5;border:1px solid color-mix(in srgb,var(--muted) 55%,var(--edge));border-radius:var(--r-nest);background:var(--bg);color:var(--text)}
+  #newCat::placeholder{color:var(--muted)}
+  #catPanel .btn{position:relative;min-height:0;height:32px;padding:0 12px;font-size:14px;font-weight:500;flex:none;width:auto;background:var(--soft);color:var(--on-soft)}
+  #catPanel .btn::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
   /* 触屏设备放大点击范围：行/按钮 44px，分类 chip 用 ::after 纵向扩到 44px（行间距 16 防换行时热区重叠） */
   @media(pointer:coarse){.cats{row-gap:16px}.cat::after,.manage::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
     .catrow{min-height:44px}.catrow button{height:36px}#newCat,#catPanel .btn{height:44px}}
