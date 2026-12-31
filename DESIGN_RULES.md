@@ -30,6 +30,19 @@
 - 分类筛选栏 `.cats` 自身无背景、无边框、无圆角，不作为容器套圆角。
 - 新增控件先判定「画布级 / 嵌套在哪个圆角容器内」，按上表方式写清外圆角、间距、算式再落值。
 
+## 动效规范（2026-12-31 定死）
+
+目标：丝滑、不卡、不跳、不闪。只动 `opacity` / `transform`（新增面板、批量栏的展开高度用 grid `0fr→1fr` 平滑过渡，属手风琴例外）。
+
+- 令牌：`--ease:cubic-bezier(.4,0,.2,1)`（颜色/hover）、`--ease-out:cubic-bezier(.23,1,.32,1)`（进入/退出）、`--ease-in-out:cubic-bezier(.77,0,.175,1)`（位移）；时长：hover/颜色 120–150ms、浮层/菜单 140–180ms（退出更快 100–140ms）、抽屉进入 200–220ms / 退出 140–160ms、卡片进入 180ms、FLIP 补位 220ms、卡片退出 140ms。
+- 可反复开关的浮层（分类面板、侧边抽屉、抽屉内分类菜单、新增面板、批量栏、Toast）一律用 CSS `transition`，不用 `@keyframes`，随时可中断；状态在点击时改变，关闭立即 `pointer-events:none`，退出动画不拦截点击；快速连点 5 次以最后一次为准。
+- 卡片列表按 id 原地复用 DOM，不整表重建：筛选/删除/新增时被移除卡片原位淡出 140ms（`position:absolute`、`aria-hidden`、`inert`、`pointer-events:none`），保留卡片 FLIP 平滑补位 220ms，新卡片淡入 + 上移 6px（最多 5 张 × 20ms 错峰）；**搜索输入（高频）走 instant 不做位移动画**，只原地增删。
+- 勾选/全选/取消只更新复选框与批量栏，不重建卡片；批量栏与新增面板用 `grid-template-rows:0fr→1fr` 平滑展开收起，列表被平滑推下/收回，不瞬跳。
+- 点击反馈：`.btn` / `.addbtn` / `.copy` / `.del` / `.cat-drop` 按下 `scale(.97)` 120ms；颜色/边框过渡 150ms；分类 chip、板块 tab 切换只做颜色过渡，不缩放、不跳字。
+- 加载：首屏先出 6 张 129px 同高骨架卡（延迟 120ms 淡入，本地秒开时根本不闪），数据到达原地换成卡片；`.boards` 预留 `min-height:44px`、`.cats` 预留 `min-height:30px` 防止加载时布局下移；`html{scrollbar-gutter:stable}` 预留滚动条槽，首屏/筛选变矮/抽屉锁滚动时页面宽度不跳。
+- 抽屉打开锁 body 滚动，关闭立即恢复并把焦点归还触发卡片（`preventScroll`）；抽屉内分类菜单、分类管理面板带 `--panel-shadow` 浮层投影，`transform-origin` 贴触发侧（面板右上 / 菜单左上）。
+- `prefers-reduced-motion:reduce` 下所有动画/过渡瞬时完成，卡片不位移不淡入、骨架不呼吸。
+
 ## 焦点（2026-12-31 定死）
 
 - **输入框/文本域聚焦不凸显**：全局 `input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}`，且不设 `:focus-visible{border-color:…}`（去掉暗色下白色焦点框与亮色下黑框），搜索框、新增面板、浮层标题/内文、分类输入框一律如此。
