@@ -21,8 +21,9 @@
      对齐原则：同一行所有元素 align-items:center 水平中线对齐，不用负边距硬凑。 */
   /* 配色按 shadcn 中性单色令牌重构：白/浅灰画布、1px 发丝边、黑主操作、浅灰次操作；
      暗色沿用同构灰阶；彩色只保留在删除 hover（红），所有文字对比度≥4.5:1 */
-  /* 圆角公式（项目规则）：内圆角 = 外圆角 × 0.6 → 外 8px / 内 4.8px */
-  :root{color-scheme:light;--r-outer:8px;--r-inner:calc(var(--r-outer)*0.6);--ease:cubic-bezier(.4,0,.2,1);--font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Noto Sans SC",sans-serif;--bg:#f5f5f5;--surface:#ffffff;--soft:#e5e5e5;--on-soft:#171717;--text:#000000;--second:#171717;--muted:#6b6b6b;--edge:#e5e5e5;--accent:#171717;--on-accent:#fafafa;--link:#171717;--blue:#0066d6;--blue-bg:rgba(0,122,255,.12);--danger:#d70015;--danger-bg:rgba(215,0,21,.1);--danger-bg-hover:rgba(215,0,21,.1);--panel-shadow:0 2px 16px rgba(0,0,0,.08);--row-bg:var(--bg);--row-hover:var(--soft)}
+  /* 圆角规范（项目规则）：基准外圆角 8px；内圆角 = 外圆角 − 间距（描边 + 内边距），≤0 按 0，0 生硬时微调到 4px；
+     禁止内外同值、禁止凭感觉填，逐层嵌套逐层推导（自检表见 DESIGN_RULES.md） */
+  :root{color-scheme:light;--r-base:8px;--r-nest:4px;--ease:cubic-bezier(.4,0,.2,1);--font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Noto Sans SC",sans-serif;--bg:#f5f5f5;--surface:#ffffff;--soft:#e5e5e5;--on-soft:#171717;--text:#000000;--second:#171717;--muted:#6b6b6b;--edge:#e5e5e5;--accent:#171717;--on-accent:#fafafa;--link:#171717;--blue:#0066d6;--blue-bg:rgba(0,122,255,.12);--danger:#d70015;--danger-bg:rgba(215,0,21,.1);--danger-bg-hover:rgba(215,0,21,.1);--panel-shadow:0 2px 16px rgba(0,0,0,.08);--row-bg:var(--bg);--row-hover:var(--soft)}
   @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#000000;--surface:#171717;--soft:#2c2c2e;--on-soft:#e5e5e5;--text:#fafafa;--second:#e5e5e5;--muted:#a3a3a3;--edge:#2e2e2e;--accent:#fafafa;--on-accent:#000000;--link:#e5e5e5;--blue:#0091ff;--blue-bg:rgba(0,145,255,.16);--danger:#ff4245;--danger-bg:rgba(255,66,69,.1);--danger-bg-hover:rgba(255,66,69,.1);--panel-shadow:0 2px 32px rgba(0,0,0,.25);--row-bg:rgba(255,255,255,.05);--row-hover:rgba(255,255,255,.09)}}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5}
@@ -38,32 +39,37 @@
   .board{background:none;border:0;padding:0;font-size:20px;font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center}
   .board:hover,.cat:hover{color:var(--second)}
   .board.on{color:var(--text)}
-  .board .n{font-size:14px;font-weight:600;color:var(--muted);margin-left:8px;padding:0 4px;height:20px;display:inline-flex;align-items:center;background:var(--soft);border-radius:var(--r-inner);font-variant-numeric:tabular-nums}
+  .board .n{font-size:14px;font-weight:600;color:var(--muted);margin-left:8px;padding:0 4px;height:20px;display:inline-flex;align-items:center;background:var(--soft);border-radius:var(--r-nest);font-variant-numeric:tabular-nums}
   .board.on .n{color:var(--blue);background:var(--blue-bg)}
   .toprow{display:flex;gap:8px;align-items:center}
-  input[type=search]{flex:1;min-width:0;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--edge);border-radius:8px;background:var(--surface);color:var(--text)}
-  .addbtn{height:44px;background:var(--soft);color:var(--on-soft);border:1px solid transparent;border-radius:var(--r-inner);padding:0 12px;font-size:14px;font-weight:400;cursor:pointer;flex:none;transition:opacity .15s var(--ease)}
+  input[type=search]{flex:1;min-width:0;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--edge);border-radius:var(--r-base);background:var(--surface);color:var(--text)}
+  .addbtn{height:44px;background:var(--soft);color:var(--on-soft);border:1px solid transparent;border-radius:var(--r-base);padding:0 12px;font-size:14px;font-weight:400;cursor:pointer;flex:none;transition:opacity .15s var(--ease)}
   .addbtn:hover{opacity:.88}
   .btn:hover{opacity:.88}
-  /* 分类筛选栏：无整行背景/边框，选项直接落在页面背景上；所有选项同 padding:8px（四边等距、宽高随文字自适应），
-     容器左右 -8px 抵消内距让首尾文字与页面栅格对齐；切换选中只换底色，文字不跳 */
-  .cats{display:flex;gap:0;flex-wrap:wrap;margin:12px -8px 8px;padding:0;align-items:center;background:none;border:0;position:relative}
-  .cat{min-height:0;background:none;border:0;padding:8px;height:auto;display:inline-flex;align-items:center;font-size:14px;line-height:1.5;font-weight:400;color:var(--muted);cursor:pointer;border-radius:var(--r-inner)}
+  /* 分类筛选栏：无整行背景/边框，选项直接落在页面背景上；起点 = 内容左缘（选中背景框左缘与搜索框、卡片左缘对齐）。
+     文字 14px/1.5 行盒 21px，居中在 30px 高按钮内：墨迹上下各 ≈9px，与左右 8px 内距 + 1px 字侧留白一致（不缩字号）。
+     所有选项同盒模型，切换选中只换底色不跳字；触屏用 ::after 把点击区纵向扩到 44px，不改变视觉留白。 */
+  .cats{display:flex;gap:0;flex-wrap:wrap;margin:12px 0 8px;padding:0;align-items:center;background:none;border:0;position:relative}
+  .cat{position:relative;min-height:0;height:30px;background:none;border:0;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1.5;font-weight:400;color:var(--muted);cursor:pointer;border-radius:var(--r-base)}
   .cat.on{color:var(--blue);background:var(--blue-bg)}
-  .manage{min-height:0;background:none;border:0;padding:8px;height:auto;display:inline-flex;align-items:center;font-size:14px;line-height:1.5;color:var(--muted);cursor:pointer;margin-left:auto;border-radius:var(--r-inner);transition:color .15s var(--ease)}
+  .manage{position:relative;min-height:0;height:30px;background:none;border:0;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1.5;color:var(--muted);cursor:pointer;margin-left:auto;margin-right:-8px;border-radius:var(--r-base);transition:color .15s var(--ease)}
   .manage:hover{color:var(--text)}
+  /* 中文字体墨迹重心偏下约 1px（雅黑 14px 实测），标签上移 1px 让墨迹在 30px 背景框内真正居中：上下 ≈8px，左右 8px */
+  .cat .ct,.manage .ct{position:relative;top:-1px}
   /* Linear 参考：键盘焦点环 1px + 2px offset（仅分类栏与面板内按钮；输入框按项目规则不显示焦点框） */
   .cats :focus-visible,#catPanel button:focus-visible{outline-offset:2px}
   .panel{display:none;background:none;border-top:1px solid var(--edge);border-radius:0;padding:8px 0;margin:8px 0}
   .panel.open{display:block;animation:fadein .15s var(--ease)}
   /* 浮层投影（Linear floating-panel）：让 200px 小浮窗从卡片层浮起；色值仍用项目 surface/edge 令牌 */
-  #catPanel{position:absolute;top:calc(100% + 4px);right:12px;width:200px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:8px;margin:0;z-index:8;box-shadow:var(--panel-shadow)}
+  #catPanel{position:absolute;top:calc(100% + 4px);right:12px;width:200px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-base);padding:8px;margin:0;z-index:8;box-shadow:var(--panel-shadow)}
   .panel h2{font-family:var(--font);font-size:20px;line-height:1.25;margin:0 0 8px}
   .panel label,.panel .flabel{display:block;font-size:14px;color:var(--second);margin:8px 0 4px}
-  .panel input[type=text],.panel input[type=url]{width:100%;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--text)}
-  .panel textarea{width:100%;min-height:64px;padding:8px;font-size:16px;line-height:1.5;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--text);resize:vertical}
+  /* 面板输入/文本域：外层 .panel 为 0 圆角分区，公式 0 − 0 = 0 → 视觉微调 4px */
+  .panel input[type=text],.panel input[type=url]{width:100%;height:44px;padding:0 12px;font-size:16px;border:1px solid var(--edge);border-radius:var(--r-nest);background:var(--bg);color:var(--text)}
+  .panel textarea{width:100%;min-height:64px;padding:8px;font-size:16px;line-height:1.5;border:1px solid var(--edge);border-radius:var(--r-nest);background:var(--bg);color:var(--text);resize:vertical}
   .rowbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .btn{height:44px;background:var(--accent);color:var(--on-accent);border:1px solid transparent;border-radius:var(--r-inner);padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s var(--ease)}
+  /* .btn 均位于 0 圆角分区/批量栏内：0 − 0 = 0 → 视觉微调 4px；画布级独立按钮 .addbtn 用基准 8px */
+  .btn{height:44px;background:var(--accent);color:var(--on-accent);border:1px solid transparent;border-radius:var(--r-nest);padding:0 16px;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .15s var(--ease)}
   .btn.ghost{background:var(--soft);color:var(--on-soft);border:1px solid transparent}
   .btn.ghost:hover{opacity:.88}
   .btn.danger{background:var(--danger-bg);color:var(--danger);border:1px solid transparent;transition:background .15s var(--ease)}
@@ -71,16 +77,20 @@
   .hint{font-size:14px;color:var(--muted);margin-top:8px}
   /* 分类管理小浮窗：紧凑 200px；每行带背景框，分类名与改名/删除同行对齐，统一 14px/1.5 */
   #catList{display:flex;flex-direction:column;gap:4px}
-  /* 行背景框：暗色用 Linear soft glass（白 5% 半透明，略亮于面板），浅色沿用 --bg；名称 500 / 操作 400 形成克制层级 */
-  .catrow{display:flex;align-items:center;gap:4px;min-height:32px;padding:0 4px 0 8px;background:var(--row-bg);border-radius:var(--r-inner)}
+  /* 行背景框：暗色用 Linear soft glass（白 5% 半透明，略亮于面板），浅色沿用 --bg；名称 500 / 操作 400 形成克制层级。
+     圆角：面板外 8 −（描边 1 + 内距 8）= −1 → 0 → 视觉微调 4px；行内按钮 = 4 − 内距 4 = 0（方形角正落在行弧心，转角留白均匀） */
+  .catrow{display:flex;align-items:center;gap:4px;min-height:32px;padding:4px 4px 4px 8px;background:var(--row-bg);border-radius:var(--r-nest)}
   .catrow .nm{flex:1;min-width:0;font-size:14px;line-height:1.5;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .catrow button{min-height:0;height:32px;flex:none;background:none;border:0;border-radius:var(--r-inner);color:var(--muted);font-size:14px;line-height:1.5;cursor:pointer;padding:0 8px;transition:color .15s var(--ease),background .15s var(--ease)}
+  .catrow button{position:relative;min-height:0;height:24px;flex:none;background:none;border:0;border-radius:0;color:var(--muted);font-size:14px;line-height:1.5;cursor:pointer;padding:0 8px;transition:color .15s var(--ease),background .15s var(--ease)}
+  .catrow button::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}
   .catrow button:hover{color:var(--text);background:var(--row-hover)}
   #catPanel .toprow{gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--edge)}
-  #newCat{flex:1;min-width:0;height:32px;padding:0 8px;font-size:14px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--text)}
+  /* 面板内输入框/按钮：8 −（描边 1 + 内距 8）= −1 → 0 → 视觉微调 4px */
+  #newCat{flex:1;min-width:0;height:32px;padding:0 8px;font-size:14px;border:1px solid var(--edge);border-radius:var(--r-nest);background:var(--bg);color:var(--text)}
   #catPanel .btn{min-height:0;height:32px;padding:0 12px;font-size:14px;flex:none}
-  /* 触屏设备放大点击范围，视觉保持紧凑且互不重叠 */
-  @media(pointer:coarse){.catrow{min-height:44px}.catrow button{height:44px}#newCat,#catPanel .btn{height:44px}}
+  /* 触屏设备放大点击范围：行/按钮 44px，分类 chip 用 ::after 纵向扩到 44px（行间距 16 防换行时热区重叠） */
+  @media(pointer:coarse){.cats{row-gap:16px}.cat::after,.manage::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+    .catrow{min-height:44px}.catrow button{height:36px}#newCat,#catPanel .btn{height:44px}}
   /* 卡片三模块固定高度：.head 标题板块 32px / .source 名称链接板块 21px / pre 提示词板块 42px；
      无内容填「无」；三板块统一左对齐，模块间距 4px，点击提示词从侧面打开全文浮层 */
   #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin-top:8px}
@@ -88,18 +98,19 @@
   #list .col:empty,.panel:empty,.batchbar:empty{display:none}
   @media(max-width:640px){#list{grid-template-columns:minmax(0,1fr);gap:8px}.item{padding:12px}
     #list .col{display:contents}}
-  .item{display:flex;flex-direction:column;height:var(--card-h,auto);background:var(--surface);border:1px solid var(--edge);border-radius:8px;padding:12px}
+  .item{display:flex;flex-direction:column;height:var(--card-h,auto);background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-base);padding:12px}
   .head{position:relative;display:flex;align-items:center;gap:4px;height:32px;min-height:32px;flex:none}
   .title{font-family:var(--font);font-size:16px;line-height:1.5;font-weight:700;flex:1;min-width:0;margin:0;text-wrap:pretty;white-space:nowrap;cursor:help;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .selwrap{width:24px;height:24px;display:grid;place-items:center;flex:none;cursor:pointer}
   .sel{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;margin:0}
-  .copy,.del{width:auto;height:24px;padding:0 4px;min-height:0;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);color:var(--on-soft);border:1px solid transparent;border-radius:var(--r-inner);font-size:14px;line-height:1.5;font-weight:400;cursor:pointer;flex:none;white-space:nowrap;transition:opacity .15s var(--ease),background .15s var(--ease)}
+  /* 卡片内按钮：卡片外 8 −（描边 1 + 内距 12）= −5 → 0 → 视觉微调 4px */
+  .copy,.del{width:auto;height:24px;padding:0 4px;min-height:0;display:inline-flex;align-items:center;justify-content:center;background:var(--soft);color:var(--on-soft);border:1px solid transparent;border-radius:var(--r-nest);font-size:14px;line-height:1.5;font-weight:400;cursor:pointer;flex:none;white-space:nowrap;transition:opacity .15s var(--ease),background .15s var(--ease)}
   .copy:hover{opacity:.88}
   .copy:active,.del:active{opacity:.8}
   .del{background:var(--danger-bg);color:var(--danger)}
   .del:hover{background:var(--danger-bg-hover);border-color:var(--danger)}
   /* 备注 tooltip：悬停/聚焦标题时显示，左边缘与标题对齐 */
-  .notetip{position:absolute;top:100%;left:28px;z-index:5;width:280px;max-width:calc(100vw - 24px);background:var(--text);color:var(--bg);border-radius:8px;padding:12px;font-size:14px;line-height:1.5;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;opacity:0;transition:opacity .15s var(--ease);pointer-events:none}
+  .notetip{position:absolute;top:100%;left:28px;z-index:5;width:280px;max-width:calc(100vw - 24px);background:var(--text);color:var(--bg);border-radius:var(--r-base);padding:12px;font-size:14px;line-height:1.5;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;opacity:0;transition:opacity .15s var(--ease);pointer-events:none}
   .notetip p{margin:0;min-width:0;overflow-wrap:anywhere}
   .notetip b{display:block;font-weight:700;opacity:.75}
   .title:hover ~ .notetip,.title:focus-visible ~ .notetip{opacity:1}
@@ -116,7 +127,7 @@
   .movecat.on{color:var(--text)}
   .movecat:hover{color:var(--text)}
   .empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:32px 0;font-size:16px}
-  .toast{position:fixed;top:16px;right:16px;left:auto;bottom:auto;background:var(--text);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .15s var(--ease);pointer-events:none;max-width:90vw;text-align:center}
+  .toast{position:fixed;top:16px;right:16px;left:auto;bottom:auto;background:var(--text);color:var(--bg);padding:8px 16px;border-radius:var(--r-base);font-size:14px;opacity:0;transition:opacity .15s var(--ease);pointer-events:none;max-width:90vw;text-align:center}
   .toast.show{opacity:1}
   /* 侧边浮层：顶部集中复制/删除/分类折叠，点开即可编辑标题与内文；点击任意非操作处或 ESC 关闭 */
   .sheetwrap{position:fixed;inset:0;z-index:20;display:none}
@@ -126,10 +137,11 @@
   .sheet-bar{display:flex;align-items:center;gap:4px;flex:none}
   .sheet-tools{display:flex;align-items:center;gap:4px;flex:1;position:relative}
   .sheet-tools .copy,.sheet-tools .del,.cat-drop{width:44px;height:24px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center}
-  .cat-drop{background:none;color:var(--second);border:1px solid var(--edge);border-radius:var(--r-inner);font-size:14px;line-height:1.5;cursor:pointer}
-  .cat-menu{position:absolute;top:28px;left:0;z-index:6;background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-inner);padding:4px;display:flex;flex-direction:column;gap:4px;min-width:96px}
+  /* 侧边抽屉为 0 圆角满高面板：内部按钮 0 − 间距 = 负 → 0 → 视觉微调 4px；分类下拉菜单是浮层，外 8px，菜单项 = 8 −（描边 1 + 内距 4）= 3px */
+  .cat-drop{background:none;color:var(--second);border:1px solid var(--edge);border-radius:var(--r-nest);font-size:14px;line-height:1.5;cursor:pointer}
+  .cat-menu{position:absolute;top:28px;left:0;z-index:6;background:var(--surface);border:1px solid var(--edge);border-radius:var(--r-base);padding:4px;display:flex;flex-direction:column;gap:4px;min-width:96px}
   .cat-menu[hidden]{display:none}
-  .cat-menu button{height:44px;min-height:44px;padding:0 8px;background:none;border:0;border-radius:var(--r-inner);color:var(--muted);font-size:14px;text-align:left;cursor:pointer}
+  .cat-menu button{height:44px;min-height:44px;padding:0 8px;background:none;border:0;border-radius:3px;color:var(--muted);font-size:14px;text-align:left;cursor:pointer}
   .cat-menu button.on,.cat-menu button:hover{color:var(--text);background:var(--soft)}
   .sheet-title-input{font-family:var(--font);font-size:16px;line-height:1.5;font-weight:700;color:var(--text);background:transparent;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:4px 0;height:44px;width:100%}
   .sheet-body-input{flex:1;width:100%;min-height:240px;resize:none;background:transparent;border:0;color:var(--text);font-family:inherit;font-size:14px;line-height:1.5;padding:0}
@@ -213,8 +225,8 @@ function render(){
     `<button class="board${b===board?" on":""}" role="tab" aria-selected="${b===board}" data-b="${b}">${n}<span class="n">${items0.filter(p=>p.board===b).length}</span></button>`).join("");
   document.querySelectorAll(".board").forEach(b=>b.onclick=()=>{board=b.dataset.b;cat="全部";tag="";render()});
   const cats=["全部",...catsOf()];
-  $("cats").innerHTML=cats.map(c=>`<button class="cat${c===cat?" on":""}" role="tab" aria-selected="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")
-    +`<button class="manage" id="catToggle">编辑分类</button>`;
+  $("cats").innerHTML=cats.map(c=>`<button class="cat${c===cat?" on":""}" role="tab" aria-selected="${c===cat}" data-c="${esc(c)}"><span class="ct">${esc(c)}</span></button>`).join("")
+    +`<button class="manage" id="catToggle"><span class="ct">编辑分类</span></button>`;
   document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
   $("catToggle").onclick=()=>{const p=$("catPanel"),c=$("cats");p.style.top=(c.offsetTop+c.offsetHeight+4)+"px";p.classList.toggle("open");renderCatList()};
   $("fCat").innerHTML=catsOf().map((c,i)=>`<button class="movecat${i===0?" on":""}" data-v="${esc(c)}">${esc(c)}</button>`).join("");
