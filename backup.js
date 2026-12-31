@@ -4,7 +4,7 @@
   const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const validId=x=>typeof x==="string"&&x.length>0&&x.length<=256&&!['__proto__','prototype','constructor'].includes(x);
-  const strings=["title","content","category","board","source_author","source_url","when","not_when","failure","note","plain","version","updated"];
+  const strings=["title","content","category","board","source_author","source_url","when","not_when","failure","note","plain","version","updated","guide_when","guide_how"];
   let prepared=null;
 
   function read(k,fallback){

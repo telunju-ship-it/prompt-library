@@ -185,6 +185,18 @@
   @media(max-width:480px){.sheet-close{display:inline-flex;align-items:center}.sheet-bar{position:sticky;top:0;z-index:4;background:var(--surface)}.sheet-bar::before{content:"";position:absolute;top:-16px;left:-16px;right:-16px;height:16px;background:var(--surface)}}
   .sheet-guide{display:grid;gap:4px;font-size:14px;line-height:1.5;color:var(--second)}
   .sheet-guide p{margin:0;overflow-wrap:anywhere}
+  .guide-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .guide-head span{font-weight:600;color:var(--text)}
+  .guide-edit{position:relative;min-height:0;height:24px;padding:0 4px;border:0;border-radius:var(--r-nest);background:var(--soft);color:var(--on-soft);font-size:14px;cursor:pointer}
+  @media(pointer:coarse){.guide-edit::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}}
+  .guide-text{display:grid;gap:4px}
+  .guide-dialog{width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--edge);border-radius:var(--r-base);padding:16px;box-shadow:var(--panel-shadow)}
+  .guide-dialog::backdrop{background:rgba(0,0,0,.42)}
+  .guide-dialog h2{font-size:20px;line-height:1.25;margin:0 0 12px}
+  .guide-error{font-size:14px;color:var(--danger);margin:8px 0 0}
+  .guide-error[hidden]{display:none}
+  .guide-dialog label{display:block;font-size:14px;color:var(--second);margin:8px 0 4px}
+  .guide-dialog textarea{width:100%;min-height:64px;padding:8px;font-size:14px;line-height:1.5;border:1px solid var(--edge);border-radius:var(--r-nest);background:var(--bg);color:var(--text);resize:vertical}
   .sheet-guide b{color:var(--muted);font-weight:400;margin-right:8px}
   /* 侧边抽屉为 0 圆角满高面板：内部按钮 0 − 间距 = 负 → 0 → 视觉微调 4px；分类下拉菜单是浮层，外 8px，菜单项 = 8 −（描边 1 + 内距 4）= 3px */
   .cat-drop{background:none;color:var(--second);border:1px solid var(--edge);border-radius:var(--r-nest);font-size:14px;line-height:1.5;cursor:pointer;transition:color .15s var(--ease),background-color .15s var(--ease),transform .12s var(--ease-out)}
@@ -252,6 +264,13 @@
   <div id="list"></div>
 </main>
 <div class="sheetwrap" id="sheetwrap" aria-hidden="true"></div>
+<dialog class="guide-dialog" id="guideDialog" aria-labelledby="guideDialogTitle">
+  <h2 id="guideDialogTitle">整理使用说明</h2>
+  <label for="guideWhen">什么时候用</label><textarea id="guideWhen" placeholder="例如：有想法却说不清时"></textarea>
+  <label for="guideHow">怎么用</label><textarea id="guideHow" placeholder="例如：复制给 AI，再说出你的想法"></textarea>
+  <p class="guide-error" id="guideError" role="status" aria-live="polite" hidden></p>
+  <div class="rowbtns"><button class="btn" type="button" id="guideSave">保存说明</button><button class="btn ghost" type="button" id="guideCancel">取消</button></div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let prompts=[],guides={},guidanceAvailable=true,board="mine",cat="全部",tag="",searchAll=false,selected=new Set();
@@ -272,6 +291,7 @@ function inBoard(p,b){return p.board===b||(b==="mine"&&p.board==="daily"&&stars.
 function catsOf(){const s=new Set(all().map(p=>p.category)),old=["动手前","做的时候","做完后"],ord=["规则","开发","个人"];customCats.forEach(c=>{if(!old.includes(c))s.add(renameMap[c]||c)});return[...s].filter(c=>!deletedCats.has(c)&&!old.includes(c)).sort((a,b)=>(ord.indexOf(a)<0?9:ord.indexOf(a))-(ord.indexOf(b)<0?9:ord.indexOf(b)))}
 // 备注分段：note 连写「什么时候用：…怎么用：…在哪用：…」按标签切三段，标签弱化、正文主色；无标签整段显示
 function noteTip(p){
+  if(p.guide_when||p.guide_how){const u=usageInfo(p);return `<p><b>什么时候用</b>${esc(u.when)}</p><p><b>怎么用</b>${esc(u.how)}</p>`}
   const note=(p.note||"").trim(),segs=[],re=/(什么时候用|怎么用|在哪用)[:：]/g;let m,last=null;
   while(m=re.exec(note)){if(last)segs.push([last[1],note.slice(last.index+last[0].length,m.index)]);else if(m.index>0)segs.push(["",note.slice(0,m.index)]);last=m}
   if(last)segs.push([last[1],note.slice(last.index+last[0].length)]);
@@ -290,8 +310,8 @@ function usageInfo(p){
   while((m=re.exec(note))){if(last)parts[last[1]]=note.slice(last.index+last[0].length,m.index).trim();last=m}
   if(last)parts[last[1]]=note.slice(last.index+last[0].length).trim();
   const g=guides[p.id]||{};
-  return{when:parts["什么时候用"]||g.when||p.when||(!last?note:"")||"用途待补充",
-    how:parts["怎么用"]||g.how||(guidanceAvailable?"用法待补充":"用法暂时无法加载，请刷新"),meaning:g.meaning||"",where:parts["在哪用"]||""};
+  return{when:p.guide_when||parts["什么时候用"]||g.when||p.when||(!last?note:"")||"用途待补充",
+    how:p.guide_how||parts["怎么用"]||g.how||(guidanceAvailable?"用法待补充":"用法暂时无法加载，请刷新"),meaning:g.meaning||"",where:parts["在哪用"]||""};
 }
 function guideHTML(p){
   const u=usageInfo(p),row=(label,value)=>value?`<p><b>${esc(label)}</b>${esc(value)}</p>`:"";
@@ -388,8 +408,8 @@ function cardHTML(p){const tt=p.title||"无";return `
     <article class="item" data-id="${esc(p.id)}">
       <div class="head">
         <label class="selwrap"><input type="checkbox" class="sel" data-sel="${esc(p.id)}"${selected.has(p.id)?" checked":""} aria-label="选择「${esc(tt)}」"></label>
-        <h2 class="title" tabindex="0" role="button" data-open="${esc(p.id)}"${p.note||p.when?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
-        ${p.note||p.when?`<span class="notetip" id="note-${esc(p.id)}" role="tooltip">${noteTip(p)}</span>`:""}
+        <h2 class="title" tabindex="0" role="button" data-open="${esc(p.id)}"${p.note||p.when||p.guide_when||p.guide_how?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
+        ${p.note||p.when||p.guide_when||p.guide_how?`<span class="notetip" id="note-${esc(p.id)}" role="tooltip">${noteTip(p)}</span>`:""}
         <button class="copy" data-copy="${esc(p.id)}" aria-label="复制「${esc(tt)}」">复制</button>
         <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(tt)}」">删除</button>
       </div>
@@ -402,7 +422,7 @@ function makeCard(p){const t=document.createElement("template");t.innerHTML=card
 function updateCard(el,p){
   const tt=p.title||"无",ct=previewHTML(p),q=s=>el.querySelector(s);
   const title=q(".title");if(title.textContent!==tt)title.textContent=tt;
-  let tip=q(".notetip");const hasNote=!!(p.note||p.when);
+  let tip=q(".notetip");const hasNote=!!(p.note||p.when||p.guide_when||p.guide_how);
   if(hasNote&&!tip){tip=document.createElement("span");tip.className="notetip";tip.id="note-"+p.id;tip.setAttribute("role","tooltip");title.after(tip)}
   if(tip&&hasNote){const h=noteTip(p);if(tip.innerHTML!==h)tip.innerHTML=h;title.setAttribute("aria-describedby",tip.id)}
   else if(tip){tip.remove();title.removeAttribute("aria-describedby")}
@@ -520,6 +540,43 @@ function toggleStar(id){
   try{save("stars",[...next]);stars=next;toast(stars.has(id)?"已加入我的收藏":"已取消收藏");render({motion:"instant"});return true}
   catch(e){toast("收藏失败，请重试");return false}
 }
+// 使用说明在独立窗口整理；只写说明字段，不提交详情里的标题或正文草稿。
+let guideItemId="";
+function openGuideEditor(id){
+  const p=byId(id);if(!p)return;
+  const u=usageInfo(p);guideItemId=id;const error=$("guideError");error.hidden=true;error.textContent="";
+  $("guideWhen").value=u.when==="用途待补充"?"":u.when;
+  $("guideHow").value=(u.how==="用法待补充"||u.how==="用法暂时无法加载，请刷新")?"":u.how;
+  try{$("guideDialog").showModal()}catch(e){guideItemId="";toast("暂时无法打开整理说明")}
+}
+function commitGuide(id,when,how){
+  const ci=custom.findIndex(p=>p.id===id),key=ci>=0?"pl_custom":"pl_overrides",patch={guide_when:when,guide_how:how};
+  const prevArr=ci>=0?custom.slice():null,prevObj=ci>=0?null:{...overrides};
+  try{
+    if(ci>=0)custom[ci]={...custom[ci],...patch};else overrides[id]={...(overrides[id]||{}),...patch};
+    save(key,ci>=0?custom:overrides);
+    const back=JSON.parse(localStorage.getItem(key)||"null"),row=ci>=0?back?.find?.(p=>p.id===id):back?.[id];
+    if(!row||row.guide_when!==when||row.guide_how!==how)throw new Error("verify");
+    return true;
+  }catch(e){
+    if(ci>=0)custom=prevArr;else overrides=prevObj;
+    try{save(key,ci>=0?custom:overrides)}catch(_){}
+    return false;
+  }
+}
+$("guideCancel").onclick=()=>$("guideDialog").close();
+$("guideDialog").onclose=()=>{guideItemId=""};
+$("guideSave").onclick=()=>{
+  const id=guideItemId,when=$("guideWhen").value.trim(),how=$("guideHow").value.trim();
+  if(!id||!byId(id))return;
+  const error=$("guideError");
+  if(!when&&!how){error.textContent="请至少填写一项";error.hidden=false;return}
+  if(!commitGuide(id,when,how)){error.textContent="说明保存失败，请重试";error.hidden=false;return}
+  $("guideDialog").close();
+  const w=$("sheetwrap"),p=byId(id),text=w.querySelector("[data-s-guide-text]");
+  if(p&&w.dataset.id===id&&text)text.innerHTML=guideHTML(p);
+  render({motion:"instant"});toast("说明已保存");
+};
 function openSheet(p){
   const w=$("sheetwrap");
   clearTimeout(sheetTimer);
@@ -541,7 +598,7 @@ function openSheet(p){
         </div>
         <div class="source">${srcHTML(p)}</div>
         <input class="sheet-title-input" data-s-title aria-label="标题" autocomplete="off">
-        <div class="sheet-guide" aria-label="使用说明">${guideHTML(p)}</div>
+        <div class="sheet-guide" aria-label="使用说明"><div class="guide-head"><span>使用说明</span><button class="guide-edit" data-s-guide-edit>整理说明</button></div><div class="guide-text" data-s-guide-text>${guideHTML(p)}</div></div>
         <textarea class="sheet-body-input" data-s-body aria-label="提示词内文"></textarea>
       </div>
       <div class="sheet-savebar"><button class="btn sheet-save" data-s-save>保存</button></div>
@@ -557,6 +614,7 @@ function openSheet(p){
   w.querySelector("[data-s-save]").onclick=saveSheet;
   w.querySelector("[data-s-copy]").onclick=()=>copyText(bodyEl.value,titleEl.value);
   w.querySelector("[data-s-close]").onclick=closeSheet;
+  w.querySelector("[data-s-guide-edit]").onclick=()=>openGuideEditor(p.id);
   const star=w.querySelector("[data-s-star]");if(star)star.onclick=()=>{if(toggleStar(p.id)){const on=stars.has(p.id);star.textContent=on?"已收藏":"收藏";star.setAttribute("aria-pressed",String(on))}};
   w.querySelector("[data-s-del]").onclick=()=>{const scope=p.board==="daily"&&stars.has(p.id)?"将同时从每日收集和我的收藏中删除（仅本机）。":"本机不再显示。";if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？"+scope)){setOverride(p.id,{deleted:true});toast("已删除");closeSheet();render()}};
   const closeMenu=()=>{menu.classList.remove("open");drop.setAttribute("aria-expanded","false")};
@@ -701,6 +759,7 @@ let fitRaf=0;
 window.addEventListener("resize",()=>{if($("catPanel").classList.contains("open"))positionCatPanel();if($("sheetwrap").classList.contains("open"))autoGrow();cancelAnimationFrame(fitRaf);fitRaf=requestAnimationFrame(fitCards)});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
+    if($("guideDialog").open)return;
     if($("addPanel").classList.contains("open")){$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false")}
     closeCatPanel();closeSheet();
   }

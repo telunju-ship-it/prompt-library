@@ -21,7 +21,7 @@ function harness(initial={}){
 }
 const backup={format:'prompt-library-backup',version:1,data:{
   overrides:{base:{title:'备份标题',content:'备份正文'},daily:{deleted:true}},
-  custom:[{id:'local-1',title:'新条目',content:'第一行\n\n  第二行',category:'规则',board:'mine',note:''}],
+  custom:[{id:'local-1',title:'新条目',content:'第一行\n\n  第二行',category:'规则',board:'mine',note:'',guide_when:'合适的场景',guide_how:'具体的做法'}],
   cats:['设计'],rename:{},delcats:['旧分类'],stars:['daily'],catalog:[base,daily,removed]
 }};
 
@@ -33,6 +33,8 @@ const backup={format:'prompt-library-backup',version:1,data:{
   assert.equal(ov.base.title,'备份标题');assert.equal(ov.base.content,'备份正文');
   assert.equal(ov.daily,undefined,'不执行备份中的删除');
   assert.equal(custom.find(p=>p.id==='local-1').content,'第一行\n\n  第二行');
+  assert.equal(custom.find(p=>p.id==='local-1').guide_when,'合适的场景');
+  assert.equal(custom.find(p=>p.id==='local-1').guide_how,'具体的做法');
   assert.match(custom.find(p=>p.id==='removed').note,/旧场景.*这是旧条目的用法/);
   assert.deepEqual(JSON.parse(h.storage.get('stars')),['daily']);
   assert.deepEqual(JSON.parse(h.storage.get('pl_delcats')),[]);
