@@ -41,10 +41,10 @@
     if(d.custom.length+d.catalog.length>10000||Object.keys(d.overrides).length>10000)throw new Error("备份条目过多，未导入");
     const current=state(),next={overrides:{...current.overrides},custom:current.custom.map(p=>({...p})),cats:[...current.cats],rename:{...current.rename},delcats:[...current.delcats],stars:[...current.stars]};
     const base=new Map(prompts.map(p=>[p.id,p])),local=new Map(next.custom.map(p=>[p.id,p])),added=new Set(),restored=new Set(),conflicts=new Set(),missing=new Set();
-    let skippedDeletes=d.delcats.length,categoryCount=0,starCount=0;
+    const skippedDeletes=new Set(d.delcats.map(c=>"分类："+String(c))),categoryChanges=[],starChanges=[];
     const title=id=>local.get(id)?.title||base.get(id)?.title||id;
     function addItem(raw,fromCatalog){
-      if(raw?.deleted||d.overrides[raw?.id]?.deleted){skippedDeletes++;return}
+      if(raw?.deleted||d.overrides[raw?.id]?.deleted){skippedDeletes.add("条目："+String(raw?.id));return}
       const item=cleanItem(raw),id=item.id,existing=local.get(id)||base.get(id);
       if(existing){
         if(!fromCatalog&&local.has(id)){
@@ -68,7 +68,7 @@
     d.catalog.forEach(x=>addItem(x,true));
     for(const [id,value] of Object.entries(d.overrides)){
       if(!validId(id)||!obj(value))throw new Error("备份里的编辑记录格式异常，未导入");
-      if(value.deleted)skippedDeletes++;
+      if(value.deleted)skippedDeletes.add("条目："+id);
       const fields=cleanFields(value);if(!Object.keys(fields).length)continue;
       if(!base.has(id)&&!local.has(id)){missing.add(id);continue}
       if(local.has(id)){
@@ -87,20 +87,20 @@
         if(changed){next.overrides[id]=dest;restored.add(id)}
       }
     }
-    for(const c of d.cats){if(typeof c!=="string")throw new Error("备份里的分类格式异常，未导入");if(!next.cats.includes(c)){next.cats.push(c);categoryCount++}}
+    for(const c of d.cats){if(typeof c!=="string")throw new Error("备份里的分类格式异常，未导入");if(!next.cats.includes(c)){next.cats.push(c);categoryChanges.push("新增分类："+c)}}
     for(const [k,v] of Object.entries(d.rename)){
       if(!validId(k)||typeof v!=="string")throw new Error("备份里的分类记录格式异常，未导入");
-      if(!own(next.rename,k)){next.rename[k]=v;categoryCount++}else if(next.rename[k]!==v)conflicts.add("分类："+k);
+      if(!own(next.rename,k)){next.rename[k]=v;categoryChanges.push("分类改名："+k+" → "+v)}else if(next.rename[k]!==v)conflicts.add("分类："+k);
     }
-    for(const id of d.stars){if(!validId(id))throw new Error("备份里的收藏记录格式异常，未导入");if((base.has(id)||local.has(id))&&!next.stars.includes(id)){next.stars.push(id);starCount++}}
-    return {next,added:[...added].map(title),restored:[...restored].map(title),conflicts:[...conflicts].map(title),missing:[...missing],skippedDeletes,categoryCount,starCount};
+    for(const id of d.stars){if(!validId(id))throw new Error("备份里的收藏记录格式异常，未导入");if((base.has(id)||local.has(id))&&!next.stars.includes(id)){next.stars.push(id);starChanges.push("新增收藏："+title(id))}}
+    return {next,added:[...added].map(title),restored:[...restored].map(title),conflicts:[...conflicts].map(title),missing:[...missing],skippedDeletes:skippedDeletes.size,categoryChanges,starChanges};
   }
   function showPreview(doc,name){
     const plan=buildPlan(doc),box=$("backupPreview");box.replaceChildren();box.hidden=false;
     const intro=document.createElement("p");intro.textContent="备份预览："+name;box.append(intro);
-    const summary=document.createElement("p");summary.textContent=`新增 ${plan.added.length} 条 · 补回编辑 ${plan.restored.length} 条 · 冲突 ${plan.conflicts.length} 条 · 新增分类记录 ${plan.categoryCount} 项 · 新增收藏 ${plan.starCount} 条`;box.append(summary);
+    const summary=document.createElement("p");summary.textContent=`新增 ${plan.added.length} 条 · 补回编辑 ${plan.restored.length} 条 · 冲突 ${plan.conflicts.length} 条 · 新增分类记录 ${plan.categoryChanges.length} 项 · 新增收藏 ${plan.starChanges.length} 条`;box.append(summary);
     const hint=document.createElement("p");hint.textContent="冲突时保留本机现有内容；备份中的删除记录不会自动执行。";box.append(hint);
-    const lines=[...plan.added.map(x=>"新增："+x),...plan.restored.map(x=>"补回编辑："+x),...plan.conflicts.map(x=>"冲突，保留本机："+x),...plan.missing.map(x=>"找不到原条目，未导入："+x)];
+    const lines=[...plan.added.map(x=>"新增："+x),...plan.restored.map(x=>"补回编辑："+x),...plan.conflicts.map(x=>"冲突，保留本机："+x),...plan.missing.map(x=>"找不到原条目，未导入："+x),...plan.categoryChanges,...plan.starChanges];
     if(lines.length){const ul=document.createElement("ul");lines.forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.append(li)});box.append(ul)}
     if(plan.skippedDeletes){const p=document.createElement("p");p.textContent=`已跳过 ${plan.skippedDeletes} 条删除记录。`;box.append(p)}
     const apply=document.createElement("button");apply.className="btn";apply.textContent="合并导入";apply.onclick=applyPrepared;box.append(apply);
