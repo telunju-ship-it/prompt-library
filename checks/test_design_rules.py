@@ -35,7 +35,7 @@ chk("抽屉分类用 chip 直选，无折叠下拉", 'class="sheet-cats"' in htm
 chk("卡片去描边去阴影：只靠表面明度差与间距分组", "border:0" in rule(".item") and "box-shadow:inset" not in rule(".item") and "background:var(--surface)" in rule(".item"))
 chk("深炭灰画布 #0D0F12 + 微弱抬升表面 #14171C", "--bg:#0D0F12" in css and "--surface:#14171C" in css and "--bg:#F2F3F6" in css and "--surface:#FFFFFF" in css)
 chk("Apple 蓝强调令牌（浅 #007AFF / 暗 #0A84FF）", "--accent:#007AFF" in css and "--accent:#0A84FF" in css and "--accent-strong:#0062CE" in css)
-chk("来源链接 Apple 蓝无下划线", "text-decoration:none" in rule(".source a") and "color:var(--accent-strong)" in rule(".source a"))
+chk("来源链接默认弱色、悬停或聚焦时转蓝", "text-decoration:none" in rule(".source a") and "color:inherit" in rule(".source a") and "color:var(--accent-strong)" in rule(".source a:hover,.source a:focus-visible"))
 chk("正文预览 14px / 1.6 / 两行截断 + 渐隐过渡", "line-height:1.6" in rule("pre") and "-webkit-line-clamp:2" in rule("pre") and "linear-gradient" in rule(".body::after"))
 
 chk("复选框默认零宽不占位，选中/批量管理时滑出", "width:0" in rule(".selwrap") and "opacity:0" in rule(".selwrap") and ".managing .selwrap" in css and "padding-left:0" in rule(".body"))
@@ -50,7 +50,8 @@ chk("Tab 计数无徽章底色，仅小号弱色数字", "background" not in rul
 chk("Tab 选中：底部 2px 蓝指示条 + 高对比文字", ".board::after" in css and "background:var(--accent)" in rule(".board::after") and ".board.on{color:var(--text)}" in css)
 chk("标题区无多余圆点装饰", '<span class="dot">' not in html and "h1 .dot" not in css and "<h1>Prompt 库</h1>" in html)
 chk("分类栏无整行背景与边框、选项水平居中", "background:none" in rule(".cats") and "border:0" in rule(".cats") and "justify-content:center" in rule(".cats"))
-chk("分类选中用克制蓝底，编辑分类只在批量模式出现", "color:var(--accent-strong);background:var(--accent-bg)" in rule(".cat.on") and "display:none" in rule(".manage") and ".managing .manage{display:inline-flex}" in css)
+chk("分类蓝底贴合文字、保留 44px 点击区域，编辑分类始终位于右侧", "min-width:44px" in rule(".cat") and "height:44px" in rule(".cat") and "padding:0 8px" in rule(".cat") and "height:32px" in rule(".cat.on .ct::before") and "background:var(--accent-bg)" in rule(".cat.on .ct::before") and "display:inline-flex" in rule(".manage") and "position:absolute" in rule(".manage"))
+chk("批量栏收起后不保留空白", "padding:0 12px" in rule(".batch-in") and "padding:8px 12px" in rule(".batchbar.open .batch-in"))
 chk("工具栏：搜索独占一行 44px 高，新增/批量在标题行", "flex:1" in rule(".searchbox") and "height:44px" in rule("input[type=search]") and "height:44px" in rule(".addbtn") and '<div class="titlerow">' in html)
 chk("入口文案为编辑分类", '<button class="manage" id="catToggle"><span class="ct">编辑分类</span></button>' in html)
 chk("分类面板每行带背景框 + 浮层投影", "background:var(--row-bg)" in rule(".catrow") and "box-shadow:var(--panel-shadow)" in rule("#catPanel") and "--panel-shadow:0 16px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35)" in css and "--row-hover:rgba(255,255,255,.09)" in css)
