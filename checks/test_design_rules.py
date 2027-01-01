@@ -39,6 +39,7 @@ chk("来源链接默认弱色、悬停或聚焦时转蓝", "text-decoration:none
 chk("正文预览 14px / 1.6 / 两行截断 + 渐隐过渡", "line-height:1.6" in rule("pre") and "-webkit-line-clamp:2" in rule("pre") and "linear-gradient" in rule(".body::after"))
 
 chk("复选框默认零宽不占位，选中/批量管理时滑出", "width:0" in rule(".selwrap") and "opacity:0" in rule(".selwrap") and ".managing .selwrap" in css and "padding-left:0" in rule(".body"))
+chk("卡片标题、来源、正文在普通和批量状态均左对齐", "gap:0" in rule(".head") and "margin-right:0" in rule(".selwrap") and "width:20px;margin-right:4px" in rule(".item.selected .selwrap,.managing .selwrap") and "padding-left:24px" in rule(".managing .body,.item.selected .body") and "margin-left:4px" in rule(".head .copy,.head .del"))
 chk("删除平时中性灰细线，悬停才变红", "background:none;color:var(--muted)" in rule(".del") and "color:var(--danger)" in rule(".del:hover,.del:focus-visible"))
 chk("删除为细线垃圾桶图标", 'fill="none" stroke="currentColor" stroke-width="1.3"' in html and html.count('stroke-linecap="round"') >= 2)
 chk("卡片整体可点开抽屉，无「展开」按钮", 'class="expand"' not in html and "data-open" not in html and "cursor:pointer" in rule(".item") and "inset 0 0 0 1px var(--edge-strong)" in rule(".item:hover") and "--edge-strong:rgba(255,255,255,.14)" in css)
@@ -50,6 +51,8 @@ chk("Tab 计数无徽章底色，仅小号弱色数字", "background" not in rul
 chk("Tab 选中：底部 2px 蓝指示条 + 高对比文字", ".board::after" in css and "background:var(--accent)" in rule(".board::after") and ".board.on{color:var(--text)}" in css)
 chk("标题区无多余圆点装饰", '<span class="dot">' not in html and "h1 .dot" not in css and "<h1>Prompt 库</h1>" in html)
 chk("分类栏无整行背景与边框、选项水平居中", "background:none" in rule(".cats") and "border:0" in rule(".cats") and "justify-content:center" in rule(".cats"))
+chk("手机分类左对齐，桌面保持居中", bool(re.search(r"@media\(max-width:640px\)\s*\{\s*\.cats\{justify-content:flex-start;padding-left:0\}", css)))
+chk("手机新增按钮视觉缩小但保留 44px 点击高度", "height:44px" in rule(".addbtn") and bool(re.search(r"@media\(max-width:640px\)\s*\{[^}]*\}[^}]*\.addbtn\{[^}]*background:transparent[^}]*\}\s*\.addbtn::before\{[^}]*inset:6px 0", css)))
 chk("分类蓝底贴合文字、保留 44px 点击区域，编辑分类始终位于右侧", "min-width:44px" in rule(".cat") and "height:44px" in rule(".cat") and "padding:0 8px" in rule(".cat") and "height:32px" in rule(".cat.on .ct::before") and "background:var(--accent-bg)" in rule(".cat.on .ct::before") and "display:inline-flex" in rule(".manage") and "position:absolute" in rule(".manage"))
 chk("批量栏收起后不保留空白", "padding:0 12px" in rule(".batch-in") and "padding:8px 12px" in rule(".batchbar.open .batch-in"))
 chk("工具栏：搜索独占一行 44px 高，新增/批量在标题行", "flex:1" in rule(".searchbox") and "height:44px" in rule("input[type=search]") and "height:44px" in rule(".addbtn") and '<div class="titlerow">' in html)

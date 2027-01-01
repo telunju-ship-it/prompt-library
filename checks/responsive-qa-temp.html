@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>响应式页面核对</title>
+  <style>
+    body{margin:24px;font:14px system-ui,sans-serif;background:#e7e7e7;color:#222}
+    main{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px}
+    figure{margin:0}figcaption{margin:0 0 8px}iframe{display:block;border:0;outline:1px solid #aaa;height:800px}
+    .dark{color-scheme:dark}
+  </style>
+</head>
+<body>
+  <main>
+    <figure><figcaption>320px</figcaption><iframe title="320" width="320" src="../index.html"></iframe></figure>
+    <figure><figcaption>375px</figcaption><iframe title="375" width="375" src="../index.html"></iframe></figure>
+    <figure><figcaption>390px</figcaption><iframe title="390" width="390" src="../index.html"></iframe></figure>
+    <figure><figcaption>640px</figcaption><iframe title="640" width="640" src="../index.html"></iframe></figure>
+    <figure><figcaption>641px</figcaption><iframe title="641" width="641" src="../index.html"></iframe></figure>
+    <figure><figcaption>1024px</figcaption><iframe title="1024" width="1024" src="../index.html"></iframe></figure>
+    <figure class="dark"><figcaption>390px dark</figcaption><iframe class="dark" title="390-dark" width="390" src="../index.html"></iframe></figure>
+  </main>
+</body>
+</html>
