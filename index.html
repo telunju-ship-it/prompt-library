@@ -376,7 +376,7 @@ function noteTip(p){
     if(p.board==="daily"){
       const original=DAILY_USAGE[p.id],changed=original&&original.signature!==contentSignature(p.content),usage=changed?{}:(original||{}),
         when=changed?"正文已修改，请结合当前内容判断适用场景。":note||(p.when||"").trim();
-      if(when)segs.push(["什么时候用",when.replace(/\bpredictable\b/gi,"千篇一律")]);
+      if(when)segs.push(["什么时候用",when.replace(/最\s*predictable\s*的/gi,"千篇一律的").replace(/\bpredictable\b/gi,"千篇一律")]);
       segs.push(["怎么用",usage.how||"先阅读正文，补充自己的实际情况，再按正文提示使用。"]);
       segs.push(["在哪用",usage.where||"以正文提到的工具与使用条件为准。"]);
     }else{
