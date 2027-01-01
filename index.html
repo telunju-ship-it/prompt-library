@@ -111,7 +111,7 @@
   /* 卡片网格：去描边、去阴影，靠 #14171C 表面与 #0D0F12 画布的明度差 + 12px 间距分组；同行自动等高 */
   #list{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:24px}
   @media(max-width:640px){#list{grid-template-columns:minmax(0,1fr);gap:8px}}
-  .item{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--surface);border:0;border-radius:var(--r-base);padding:16px;cursor:pointer;transition:background-color .15s var(--ease),box-shadow .15s var(--ease);--card-bg:var(--surface)}
+  .item{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--surface);border:0;border-radius:var(--r-base);padding:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s var(--ease),box-shadow .15s var(--ease);--card-bg:var(--surface)}
   .item:hover{background:var(--surface-hover);--card-bg:var(--surface-hover);box-shadow:inset 0 0 0 1px var(--edge-strong)}
   .item.selected{background:var(--surface-selected);--card-bg:var(--surface-selected);box-shadow:inset 2px 0 0 var(--accent)}
   .item.leaving{pointer-events:none;z-index:1}
@@ -263,6 +263,9 @@
     .cats{justify-content:flex-start;padding-left:0;padding-right:calc(64px + 12px)}
     .addbtn{position:relative;isolation:isolate;background:transparent;padding:0 8px}
     .addbtn::before{content:"";position:absolute;inset:6px 0;background:var(--accent-fill);border-radius:var(--r-base);z-index:-1;pointer-events:none}
+    /* 全屏详情保持实底，移动过渡时不让列表文字透到正文上。 */
+    .sheet{opacity:1;transition:transform .16s var(--ease)}
+    .sheetwrap.open .sheet{opacity:1;transition:transform .22s var(--ease-out)}
     :root{--pad-x:16px}
     .wrap{padding:24px var(--pad-x) 48px}
     .item{padding:12px}
@@ -592,26 +595,60 @@ function toggleCatPanel(){
   if(catListDirty){renderCatList()}
   positionCatPanel();p.classList.add("open");$("catToggle")?.setAttribute("aria-expanded","true");
 }
+// 详情页占用一条同地址浏览记录，让手机系统返回先关闭详情。
+const SHEET_HISTORY_KEY="__pl_sheet";
+let sheetHistoryToken="",sheetHistorySeq=0,sheetHistoryReturning=false,pendingSheetOpen=null;
+function enterSheetHistory(){
+  if(sheetHistoryToken)return;
+  try{
+    const current=window.history.state;
+    const state=current&&typeof current==="object"&&!Array.isArray(current)?{...current}:{};
+    const token=Date.now().toString(36)+"-"+(++sheetHistorySeq).toString(36);
+    state[SHEET_HISTORY_KEY]=token;
+    window.history.pushState(state,"");sheetHistoryToken=token;
+  }catch(e){}
+}
+function leaveSheetHistory(fromHistory){
+  const token=sheetHistoryToken;sheetHistoryToken="";
+  if(fromHistory||!token)return;
+  try{
+    if(window.history.state?.[SHEET_HISTORY_KEY]===token){
+      sheetHistoryReturning=true;window.history.back();
+    }
+  }catch(e){sheetHistoryReturning=false}
+}
+window.addEventListener("popstate",e=>{
+  if(sheetHistoryReturning){
+    sheetHistoryReturning=false;
+    const next=pendingSheetOpen;pendingSheetOpen=null;
+    if(next)openSheet(next);
+    return;
+  }
+  if(sheetHistoryToken&&e.state?.[SHEET_HISTORY_KEY]!==sheetHistoryToken)closeSheet(true);
+});
 function autoGrow(){
   if(!sheetBodyEl)return;
   sheetBodyEl.style.height="auto";
   sheetBodyEl.style.height=Math.max(240,sheetBodyEl.scrollHeight)+"px";
 }
-function closeSheet(){
+function closeSheet(fromHistory=false){
   const w=$("sheetwrap");
   sheetDraft=null;sheetId="";sheetBodyEl=null;
   if(!w.classList.contains("open"))return;
   w.classList.remove("open");w.setAttribute("aria-hidden","true");
   document.body.classList.remove("sheet-open");
+  leaveSheetHistory(fromHistory);
   clearTimeout(sheetTimer);
   sheetTimer=setTimeout(()=>{if(!w.classList.contains("open")){w.innerHTML="";delete w.dataset.id}},220);
   if(lastFocus&&document.contains(lastFocus)){try{lastFocus.focus({preventScroll:true})}catch(e){}}
   lastFocus=null;
 }
 function openSheet(p){
+  if(sheetHistoryReturning){pendingSheetOpen=p;return}
   const w=$("sheetwrap");
   clearTimeout(sheetTimer);
-  if(!w.classList.contains("open"))lastFocus=document.activeElement;
+  const wasOpen=w.classList.contains("open");
+  if(!wasOpen)lastFocus=document.activeElement;
   const tt=p.title||"无",raw=p.content||"无",sh=srcHTML(p);
   w.innerHTML=`
     <div class="sheet-scrim"></div>
@@ -655,6 +692,7 @@ function openSheet(p){
   void w.offsetWidth;
   w.classList.add("open");
   document.body.classList.add("sheet-open");
+  if(!wasOpen)enterSheetHistory();
   autoGrow();
 }
 function saveSheet(){

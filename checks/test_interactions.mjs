@@ -90,18 +90,56 @@ function fixture(){
   const disk=Object.create(null),messages=[],buttons=['规则','开发','个人'].map(cat=>({
     dataset:{cat},classList:classes(),attributes:{},setAttribute(k,v){this.attributes[k]=v}
   }));
+  const handlers={},entries=[{existing:'kept'}],pending=[];let index=0,backs=0,failPush=false;
+  const history={get state(){return entries[index]},get index(){return index},get backs(){return backs},get pending(){return pending.length},
+    pushState(state){if(failPush)throw Error('history unavailable');entries.splice(index+1);entries.push(state);index++},
+    back(){backs++;if(index>0){index--;pending.push(entries[index])}},
+    flush(){while(pending.length)handlers.popstate?.({state:pending.shift()})},failPush(){failPush=true}};
   const title={value:''},body={value:'',scrollHeight:240,style:{}},saveButton={},copyButton={},deleteButton={};
   const nodes={'[data-s-title]':title,'[data-s-body]':body,'[data-s-save]':saveButton,'[data-s-copy]':copyButton,'[data-s-del]':deleteButton};
   const w={classList:classes(),dataset:{},offsetWidth:480,innerHTML:'',setAttribute(){},querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-s-cat]'?buttons:[]};
   const context=vm.createContext({
     $:id=>id==='sheetwrap'?w:null,esc:s=>String(s),srcHTML:()=>'',catsOf:()=>buttons.map(b=>b.dataset.cat),
+    window:{history,addEventListener:(name,fn)=>{handlers[name]=fn}},
     document:{activeElement:null,body:{classList:classes()},contains:()=>false},
     sheetDraft:null,sheetId:'',sheetBodyEl:null,sheetTimer:0,lastFocus:null,custom:[],overrides:{},
     localStorage:{getItem:key=>disk[key]??null},save(key,val){if(context.failSave)throw Error('storage full');disk[key]=JSON.stringify(val)},
     toast:t=>messages.push(t),render:()=>{},setTimeout:()=>0,clearTimeout:()=>{},copyText:()=>{},confirm:()=>false
   });
-  vm.runInContext(section('function autoGrow(){','function setOverride('),context);
-  return {context,disk,messages,buttons,title,body,saveButton,w};
+  vm.runInContext(section('const SHEET_HISTORY_KEY=','function setOverride('),context);
+  return {context,disk,messages,buttons,title,body,saveButton,w,history};
+}
+
+// System/browser back closes the detail, discards the draft and stays on the list.
+{
+  const f=fixture(),p={id:'one',title:'原题',content:'原文',category:'规则'};
+  f.context.openSheet(p);assert.equal(f.history.index,1);assert.equal(f.history.state.existing,'kept');
+  f.body.value='未保存内容';f.body.oninput();
+  f.history.back();f.history.flush();
+  assert.ok(!f.w.classList.contains('open'));assert.equal(f.history.index,0);
+  assert.equal(f.history.backs,1,'系统返回只应回退一次');assert.equal(f.disk.pl_overrides,undefined);
+  f.context.openSheet(p);assert.equal(f.body.value,'原文','返回后未保存的正文应丢弃');
+}
+// Closing manually or saving consumes the detail entry and doesn't trap later Back navigation.
+{
+  const f=fixture(),p={id:'one',title:'原题',content:'原文',category:'规则'};
+  f.context.openSheet(p);f.context.closeSheet();assert.equal(f.history.index,0);f.history.flush();
+  assert.equal(f.history.backs,1);f.context.openSheet(p);f.body.value='已保存';f.body.oninput();f.saveButton.onclick();
+  assert.equal(JSON.parse(f.disk.pl_overrides).one.content,'已保存');assert.equal(f.history.index,0);f.history.flush();
+  assert.equal(f.history.backs,2);assert.ok(!f.w.classList.contains('open'));
+}
+// A quick reopen while the browser is returning should open the new card after navigation.
+{
+  const f=fixture();f.context.openSheet({id:'one',title:'第一条',content:'原文一',category:'规则'});
+  f.context.closeSheet();f.context.openSheet({id:'two',title:'第二条',content:'原文二',category:'开发'});
+  assert.ok(!f.w.classList.contains('open'));f.history.flush();
+  assert.ok(f.w.classList.contains('open'));assert.equal(f.title.value,'第二条');assert.equal(f.history.index,1);
+  f.history.back();f.history.flush();assert.ok(!f.w.classList.contains('open'));assert.equal(f.history.index,0);
+}
+// Browsers that reject history changes can still open, edit and close the detail.
+{
+  const f=fixture();f.history.failPush();assert.doesNotThrow(()=>f.context.openSheet({id:'one',title:'原题',content:'原文',category:'规则'}));
+  assert.ok(f.w.classList.contains('open'));assert.doesNotThrow(()=>f.context.closeSheet());assert.equal(f.history.backs,0);
 }
 
 // Selecting a category must not close the editor, write early, or discard edits.

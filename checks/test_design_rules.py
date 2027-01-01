@@ -33,6 +33,7 @@ chk("圆角：行内按钮 = 4−4 = 0（方形角落落在行弧心）", "borde
 chk("抽屉分类用 chip 直选，无折叠下拉", 'class="sheet-cats"' in html and "data-s-cat-toggle" not in html)
 
 chk("卡片去描边去阴影：只靠表面明度差与间距分组", "border:0" in rule(".item") and "box-shadow:inset" not in rule(".item") and "background:var(--surface)" in rule(".item"))
+chk("手机点卡片无系统蓝色高亮，详情动画不透出底层", "-webkit-tap-highlight-color:transparent" in rule(".item") and bool(re.search(r"@media\(max-width:640px\)\s*\{[\s\S]*?\.sheet\{opacity:1;transition:transform[^}]*\}[\s\S]*?\.sheetwrap\.open \.sheet\{opacity:1;transition:transform", css)))
 chk("深炭灰画布 #0D0F12 + 微弱抬升表面 #14171C", "--bg:#0D0F12" in css and "--surface:#14171C" in css and "--bg:#F2F3F6" in css and "--surface:#FFFFFF" in css)
 chk("Apple 蓝强调令牌（浅 #007AFF / 暗 #0A84FF）", "--accent:#007AFF" in css and "--accent:#0A84FF" in css and "--accent-strong:#0062CE" in css)
 chk("来源链接默认弱色、悬停或聚焦时转蓝", "text-decoration:none" in rule(".source a") and "color:inherit" in rule(".source a") and "color:var(--accent-strong)" in rule(".source a:hover,.source a:focus-visible"))
