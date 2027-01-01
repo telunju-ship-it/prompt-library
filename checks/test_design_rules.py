@@ -51,7 +51,7 @@ chk("Tab 计数无徽章底色，仅小号弱色数字", "background" not in rul
 chk("Tab 选中：底部 2px 蓝指示条 + 高对比文字", ".board::after" in css and "background:var(--accent)" in rule(".board::after") and ".board.on{color:var(--text)}" in css)
 chk("标题区无多余圆点装饰", '<span class="dot">' not in html and "h1 .dot" not in css and "<h1>Prompt 库</h1>" in html)
 chk("分类栏无整行背景与边框、选项左对齐", "background:none" in rule(".cats") and "border:0" in rule(".cats") and "justify-content:flex-start" in rule(".cats"))
-chk("分类选中用克制蓝底，编辑分类只在批量模式出现", "color:var(--accent-strong);background:var(--accent-bg)" in rule(".cat.on") and "display:none" in rule(".manage") and ".managing .manage{display:inline-flex}" in css)
+chk("分类选中用克制蓝底，编辑分类只在批量模式出现", "color:var(--accent-strong);background:var(--accent-bg)" in rule(".cat.on") and "display:none" in rule(".manage") and ".managing .manage{display:inline-flex;margin-left:auto}" in css)
 chk("工具栏：搜索独占一行 44px 高，新增/批量在标题行", "flex:1" in rule(".searchbox") and "height:44px" in rule("input[type=search]") and "height:44px" in rule(".addbtn") and '<div class="titlerow">' in html)
 chk("入口文案为编辑分类", '<button class="manage" id="catToggle"><span class="ct">编辑分类</span></button>' in html)
 chk("分类面板每行带背景框 + 浮层投影", "background:var(--row-bg)" in rule(".catrow") and "box-shadow:var(--panel-shadow)" in rule("#catPanel") and "--panel-shadow:0 16px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35)" in css and "--row-hover:rgba(255,255,255,.09)" in css)
