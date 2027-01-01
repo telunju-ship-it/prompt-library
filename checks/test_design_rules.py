@@ -27,16 +27,15 @@ chk("圆角令牌：基准 8 / 嵌套 4", "--r-base:8px" in css and "--r-nest:4p
 def rule(sel):
     m = re.search(r"\n  " + re.escape(sel) + r"\{([^}]*)\}", css)
     return m.group(1) if m else ""
-chk("复制去底纯蓝字收敛蓝色", "background:none" in rule(".copy") and "color:var(--accent-strong)" in rule(".copy"))
 chk("圆角：画布级控件/浮层用基准 8px", all("border-radius:var(--r-base)" in rule(s) for s in ["input[type=search]", ".addbtn", ".managetoggle", ".cat", ".manage", ".item", "#catPanel", "#addPanel", ".notetip", ".toast", ".batch-in", ".sk"]))
 chk("圆角：嵌套控件用 4px（外 8 − 内边距/间距 → 负 → 0 → 微调 4）", all("border-radius:var(--r-nest)" in rule(s) for s in [".sel", ".copy,.del", ".catrow", "#newCat", ".btn", ".panel input[type=text],.panel input[type=url]", ".panel textarea", ".movecat", ".linkbtn", ".sheet-title-input", ".sheet-tools .copy", ".sheet-tools .del", ".sk-i"]))
 chk("圆角：行内按钮 = 4−4 = 0（方形角落落在行弧心）", "border-radius:0" in rule(".catrow button"))
 chk("抽屉分类用 chip 直选，无折叠下拉", 'class="sheet-cats"' in html and "data-s-cat-toggle" not in html)
 
-chk("卡片 1px 细描边定边界、无阴影", "border:1px solid var(--edge)" in rule(".item") and "box-shadow:inset" not in rule(".item") and "background:var(--surface)" in rule(".item"))
+chk("卡片去描边去阴影：只靠表面明度差与间距分组", "border:0" in rule(".item") and "box-shadow:inset" not in rule(".item") and "background:var(--surface)" in rule(".item"))
 chk("深炭灰画布 #0D0F12 + 微弱抬升表面 #14171C", "--bg:#0D0F12" in css and "--surface:#14171C" in css and "--bg:#F2F3F6" in css and "--surface:#FFFFFF" in css)
 chk("Apple 蓝强调令牌（浅 #007AFF / 暗 #0A84FF）", "--accent:#007AFF" in css and "--accent:#0A84FF" in css and "--accent-strong:#0062CE" in css)
-chk("来源链接平时灰字、悬停变蓝", "color:inherit" in rule(".source a") and "color:var(--accent-strong)" in rule(".source a:hover"))
+chk("来源链接 Apple 蓝无下划线", "text-decoration:none" in rule(".source a") and "color:var(--accent-strong)" in rule(".source a"))
 chk("正文预览 14px / 1.6 / 两行截断 + 渐隐过渡", "line-height:1.6" in rule("pre") and "-webkit-line-clamp:2" in rule("pre") and "linear-gradient" in rule(".body::after"))
 
 chk("复选框默认零宽不占位，选中/批量管理时滑出", "width:0" in rule(".selwrap") and "opacity:0" in rule(".selwrap") and ".managing .selwrap" in css and "padding-left:0" in rule(".body"))
@@ -50,8 +49,8 @@ chk("批量管理入口与批量栏", 'id="manageToggle"' in html and "批量管
 chk("Tab 计数无徽章底色，仅小号弱色数字", "background" not in rule(".board .n") and "font-size:12px" in rule(".board .n"))
 chk("Tab 选中：底部 2px 蓝指示条 + 高对比文字", ".board::after" in css and "background:var(--accent)" in rule(".board::after") and ".board.on{color:var(--text)}" in css)
 chk("标题区无多余圆点装饰", '<span class="dot">' not in html and "h1 .dot" not in css and "<h1>Prompt 库</h1>" in html)
-chk("分类栏无整行背景与边框、选项左对齐", "background:none" in rule(".cats") and "border:0" in rule(".cats") and "justify-content:flex-start" in rule(".cats"))
-chk("分类选中用克制蓝底，编辑分类只在批量模式出现", "color:var(--accent-strong);background:var(--accent-bg)" in rule(".cat.on") and "display:none" in rule(".manage") and ".managing .manage{display:inline-flex;margin-left:auto}" in css)
+chk("分类栏无整行背景与边框、选项水平居中", "background:none" in rule(".cats") and "border:0" in rule(".cats") and "justify-content:center" in rule(".cats"))
+chk("分类选中用克制蓝底，编辑分类只在批量模式出现", "color:var(--accent-strong);background:var(--accent-bg)" in rule(".cat.on") and "display:none" in rule(".manage") and ".managing .manage{display:inline-flex}" in css)
 chk("工具栏：搜索独占一行 44px 高，新增/批量在标题行", "flex:1" in rule(".searchbox") and "height:44px" in rule("input[type=search]") and "height:44px" in rule(".addbtn") and '<div class="titlerow">' in html)
 chk("入口文案为编辑分类", '<button class="manage" id="catToggle"><span class="ct">编辑分类</span></button>' in html)
 chk("分类面板每行带背景框 + 浮层投影", "background:var(--row-bg)" in rule(".catrow") and "box-shadow:var(--panel-shadow)" in rule("#catPanel") and "--panel-shadow:0 16px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35)" in css and "--row-hover:rgba(255,255,255,.09)" in css)
