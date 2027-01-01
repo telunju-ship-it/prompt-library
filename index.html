@@ -123,7 +123,7 @@
   .sel{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1px solid var(--check-border);border-radius:var(--r-nest);background:transparent;cursor:pointer;flex:none;transition:background-color .15s var(--ease),border-color .15s var(--ease)}
   .sel:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M13.7 4.3a1 1 0 0 0-1.4 0L6.6 10 4.1 7.5a1 1 0 0 0-1.4 1.4l3.2 3.2a1 1 0 0 0 1.4 0l6.4-6.4a1 1 0 0 0 0-1.4z'/%3E%3C/svg%3E");background-size:12px 12px;background-position:center;background-repeat:no-repeat}
   @media(prefers-color-scheme:dark){.sel:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230D0F12' d='M13.7 4.3a1 1 0 0 0-1.4 0L6.6 10 4.1 7.5a1 1 0 0 0-1.4 1.4l3.2 3.2a1 1 0 0 0 1.4 0l6.4-6.4a1 1 0 0 0 0-1.4z'/%3E%3C/svg%3E")}}
-  .title{font-family:inherit;font-size:16px;line-height:1.5;font-weight:600;flex:1;min-width:0;margin:0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:color .15s var(--ease)}
+  .title{font-family:inherit;font-size:16px;line-height:1.5;font-weight:600;flex:0 1 auto;min-width:0;margin:0 auto 0 0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:color .15s var(--ease)}
   @media(hover:hover){.title:hover{color:var(--accent-strong)}}
   /* 卡片内操作：卡片 8 − 16 内边距 = 负 → 0 → 微调 4px；复制是核心 CTA（克制蓝底），展开弱化，删除默认隐藏 */
   .copy,.del{min-height:0;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-nest);font-size:14px;line-height:1.5;cursor:pointer;flex:none;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease),opacity .15s var(--ease),transform .12s var(--ease-out)}
@@ -144,7 +144,7 @@
   .notetip b{display:block;font-size:12px;line-height:1.5;font-weight:500;color:var(--tooltip-label);letter-spacing:.02em}
   .title:focus-visible ~ .notetip{opacity:1;visibility:visible;transform:none;transition:opacity .15s var(--ease-out),transform .15s var(--ease-out),visibility 0s}
   @media(hover:hover){.title:hover ~ .notetip{opacity:1;visibility:visible;transform:none;transition:opacity .15s var(--ease-out) .1s,transform .15s var(--ease-out) .1s,visibility 0s .1s}}
-  /* 手机长按标题查看可滚动说明，不触发标题的系统选词菜单。 */
+  /* 手机点标题查看可滚动说明，标题不触发系统选词菜单。 */
   @media(any-pointer:coarse){.title[aria-describedby]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   .touch-note{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:19;max-width:480px;max-height:60vh;overflow:auto;margin:0 auto;background:var(--tooltip-bg);color:var(--tooltip-text);border-radius:var(--r-base);padding:16px;box-shadow:var(--panel-shadow);font-size:14px;line-height:1.6}
   .touch-note[hidden]{display:none}
@@ -752,37 +752,43 @@ $("cats").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)
   if(t.id==="catToggle"){toggleCatPanel();return}
   const c=t.dataset.c;if(c===cat)return;viewTouched=true;cat=c;render()});
 $("manageToggle").onclick=()=>setManaging(!managing);
-// 触屏长按标题查看说明；轻点仍按原来的方式打开卡片。
-let titleHold=null,suppressTitleClick=null,touchContextTitle=null,touchContextUntil=0;
+// 手机轻点标题看用法；正文和空白仍用于打开卡片，电脑点击不变。
+const TOUCH_SCREEN=window.matchMedia("(hover:none) and (pointer:coarse)");
+let recentTitlePointer=null,suppressOutsideClick=false;
 function closeTouchNote(){$("touchNote").hidden=true}
 function showTouchNote(title){
-  const tip=title.parentElement.querySelector(".notetip");if(!tip)return;
+  const tip=title.parentElement.querySelector(".notetip");
   $("touchNoteTitle").textContent=title.textContent||"使用说明";
-  $("touchNoteBody").innerHTML=tip.innerHTML;$("touchNote").hidden=false;
+  $("touchNoteBody").innerHTML=tip?tip.innerHTML:"<p>暂无使用说明</p>";$("touchNote").hidden=false;
   $("touchNoteClose").focus({preventScroll:true});
 }
 $("touchNoteClose").addEventListener("click",closeTouchNote);
 $("list").addEventListener("pointerdown",e=>{
-  suppressTitleClick=null;
-  if(e.pointerType!=="touch"&&e.pointerType!=="pen")return;
-  const title=e.target.closest(".title");if(!title||!title.hasAttribute("aria-describedby"))return;
-  if(titleHold)clearTimeout(titleHold.timer);
-  const hold={id:e.pointerId,title,x:e.clientX,y:e.clientY,timer:0};
-  titleHold=hold;touchContextTitle=title;touchContextUntil=Date.now()+2000;
-  hold.timer=setTimeout(()=>{if(titleHold!==hold)return;suppressTitleClick=title;showTouchNote(title)},450);
+  const title=e.target.closest(".title");
+  recentTitlePointer=title?{title,touch:e.pointerType==="touch"||e.pointerType==="pen",at:Date.now()}:null;
 });
-document.addEventListener("pointermove",e=>{
-  const h=titleHold;if(!h||h.id!==e.pointerId)return;
-  if(Math.abs(e.clientX-h.x)>10||Math.abs(e.clientY-h.y)>10){clearTimeout(h.timer);titleHold=null}
-},{passive:true});
-function finishTitleHold(e){if(titleHold&&titleHold.id===e.pointerId){clearTimeout(titleHold.timer);titleHold=null}}
-document.addEventListener("pointerup",finishTitleHold);
-document.addEventListener("pointercancel",finishTitleHold);
-$("list").addEventListener("contextmenu",e=>{if(e.target.closest(".title")===touchContextTitle&&Date.now()<touchContextUntil)e.preventDefault()});
-$("list").addEventListener("click",e=>{
-  if(suppressTitleClick&&e.target.closest(".title")===suppressTitleClick){e.preventDefault();e.stopImmediatePropagation();suppressTitleClick=null}
+function isTouchTitleClick(e,title){
+  if(e.pointerType==="touch"||e.pointerType==="pen")return true;
+  if(e.pointerType==="mouse")return false;
+  return !!(recentTitlePointer&&recentTitlePointer.title===title&&recentTitlePointer.touch&&Date.now()-recentTitlePointer.at<2000)||TOUCH_SCREEN.matches;
+}
+$("list").addEventListener("contextmenu",e=>{
+  const title=e.target.closest(".title");
+  if(title&&(TOUCH_SCREEN.matches||(recentTitlePointer&&recentTitlePointer.title===title&&recentTitlePointer.touch)))e.preventDefault();
+});
+document.addEventListener("pointerdown",e=>{
+  suppressOutsideClick=false;
+  if(!$("touchNote").hidden&&!e.target.closest("#touchNote")){
+    closeTouchNote();suppressOutsideClick=!e.target.closest(".title");
+  }
 },true);
-document.addEventListener("pointerdown",e=>{if(!$("touchNote").hidden&&!e.target.closest("#touchNote"))closeTouchNote()});
+document.addEventListener("click",e=>{
+  const outside=!$("touchNote").hidden&&!e.target.closest("#touchNote");
+  if(outside)closeTouchNote();
+  if(suppressOutsideClick||(outside&&!e.target.closest(".title"))){
+    suppressOutsideClick=false;e.preventDefault();e.stopImmediatePropagation();
+  }
+},true);
 $("list").addEventListener("click",e=>{
   if(e.target.closest(".selwrap"))return;
   const dl=e.target.closest("[data-del]");if(dl){e.stopPropagation();const p=byId(dl.dataset.del);if(p&&confirm("删除「"+p.title+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});selected.delete(p.id);toast("已删除");render()}return}
@@ -791,6 +797,8 @@ $("list").addEventListener("click",e=>{
   const id=card.dataset.id;
   if(e.target.closest("a"))return;
   if(managing){const on=!selected.has(id);if(on)selected.add(id);else selected.delete(id);syncSelUI();renderBatch(lastItems);return}
+  const title=e.target.closest(".title");
+  if(title&&isTouchTitleClick(e,title)){e.preventDefault();showTouchNote(title);return}
   // 拖选正文时不当作点击，避免误开抽屉
   const selText=String(window.getSelection?window.getSelection():"").trim();if(selText)return;
   const p=byId(id);if(p)openSheet(p);
