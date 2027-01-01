@@ -13,7 +13,7 @@ const section=(start,end)=>{
 
 // Exercise the actual search functions with real prompts and user-facing queries.
 const search=vm.createContext({});
-vm.runInContext(section('const SEARCH_KEYWORDS=','// 备注分段')+'\nglobalThis.searchAPI={searchScore,SEARCH_KEYWORDS};',search);
+vm.runInContext(section('const SEARCH_KEYWORDS=','// 每日收集的用法')+'\nglobalThis.searchAPI={searchScore,SEARCH_KEYWORDS};',search);
 const {searchScore,SEARCH_KEYWORDS}=search.searchAPI;
 const byId=id=>prompts.find(p=>p.id===id);
 assert.ok(searchScore(byId('idea-unclear'),'需求不清')>0,'说法不同也应找到需求澄清');
@@ -23,6 +23,35 @@ assert.ok(searchScore(byId('idea-unclear'),'点子说不清')>searchScore(byId('
 assert.equal(searchScore({id:'local',title:'天气',content:'今天晴朗'},'需求不清'),0,'无关条目不能被同义词误召回');
 assert.ok(searchScore({id:'local',title:'新增',content:'原文',when:'梳理会议纪要'},'会议纪要')>0,'新条目的用途字段应可搜索');
 for(const id of Object.keys(SEARCH_KEYWORDS))assert.ok(byId(id),`关键词对应的提示词不存在：${id}`);
+
+// Existing favorites and daily collection use the same headings; raw prompt text is untouched.
+{
+  const scope=vm.createContext({esc:t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')});
+  vm.runInContext(section('const DAILY_USAGE=','// 全局统一提示词排版')+'\nglobalThis.usageAPI={noteTip,DAILY_USAGE};',scope);
+  const {noteTip,DAILY_USAGE}=scope.usageAPI;
+  for(const p of prompts.filter(p=>p.board==='daily')){
+    const tip=noteTip(p);
+    for(const label of ['什么时候用','怎么用','在哪用'])assert.ok(tip.includes(`<b>${label}</b>`),`${p.id} 缺少 ${label}`);
+    assert.ok(DAILY_USAGE[p.id]?.how,`${p.id} 缺少具体用法`);
+  }
+  const favorite=noteTip(byId('idea-unclear'));
+  for(const label of ['什么时候用','怎么用','在哪用'])assert.ok(favorite.includes(`<b>${label}</b>`));
+  assert.match(noteTip(byId('daily-rewind-retry')),/Claude Code：先在终端操作/);
+  assert.match(noteTip(byId('daily-fake-door')),/假门测试：/);
+  assert.match(noteTip({id:'new',board:'daily',note:'<script>坏内容</script>'}),/&lt;script&gt;/);
+  assert.match(noteTip({id:'new',board:'daily',note:'新条目'}),/以正文提到的工具与使用条件为准/);
+  assert.match(noteTip(byId('daily-ban-obvious')),/千篇一律/);
+  assert.match(byId('daily-ban-obvious').note,/predictable/,'展示层不能改变原始备注');
+  const edited=noteTip({...byId('daily-fake-door'),content:'已替换为另一段正文'});
+  assert.match(edited,/正文已修改/);assert.doesNotMatch(edited,/假门测试：/,'正文修改后不能继续显示原条目的专属用法');
+  const tip={innerHTML:noteTip(byId('daily-fake-door'))},title={textContent:''},pre={textContent:''},src={dataset:{h:''},innerHTML:''},sel={checked:false,setAttribute(){}},button={setAttribute(){}};
+  const nodes={'.title':title,'.notetip':tip,'pre':pre,'.source':src,'.sel':sel,'.copy':button,'.del':button};
+  const card={querySelector:s=>nodes[s],classList:{toggle(){}}};
+  const update=vm.createContext({formatPrompt:s=>s,srcHTML:()=>'',noteTip,selected:new Set()});
+  vm.runInContext(section('function updateCard(el,p){','function syncSelUI()'),update);
+  update.updateCard(card,{...byId('daily-fake-door'),content:'已替换为另一段正文'});
+  assert.match(tip.innerHTML,/正文已修改/,'保存正文后，应同步刷新已经显示的卡片说明');
+}
 {
   const q={value:'需求不清'};
   const scope=vm.createContext({$:()=>q,board:'mine',cat:'全部',tag:'',searchScore});

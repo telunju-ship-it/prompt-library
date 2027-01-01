@@ -124,7 +124,7 @@
   .sel:checked{background-color:var(--accent);border-color:var(--accent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M13.7 4.3a1 1 0 0 0-1.4 0L6.6 10 4.1 7.5a1 1 0 0 0-1.4 1.4l3.2 3.2a1 1 0 0 0 1.4 0l6.4-6.4a1 1 0 0 0 0-1.4z'/%3E%3C/svg%3E");background-size:12px 12px;background-position:center;background-repeat:no-repeat}
   @media(prefers-color-scheme:dark){.sel:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230D0F12' d='M13.7 4.3a1 1 0 0 0-1.4 0L6.6 10 4.1 7.5a1 1 0 0 0-1.4 1.4l3.2 3.2a1 1 0 0 0 1.4 0l6.4-6.4a1 1 0 0 0 0-1.4z'/%3E%3C/svg%3E")}}
   .title{font-family:inherit;font-size:16px;line-height:1.5;font-weight:600;flex:1;min-width:0;margin:0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:color .15s var(--ease)}
-  .title:hover{color:var(--accent-strong)}
+  @media(hover:hover){.title:hover{color:var(--accent-strong)}}
   /* 卡片内操作：卡片 8 − 16 内边距 = 负 → 0 → 微调 4px；复制是核心 CTA（克制蓝底），展开弱化，删除默认隐藏 */
   .copy,.del{min-height:0;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-nest);font-size:14px;line-height:1.5;cursor:pointer;flex:none;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease),opacity .15s var(--ease),transform .12s var(--ease-out)}
   .copy{width:64px;padding:0;background:var(--accent-bg);color:var(--accent-strong);font-weight:500}
@@ -142,8 +142,18 @@
   .notetip{position:absolute;top:100%;left:0;z-index:5;width:300px;max-width:calc(100vw - 64px);background:var(--tooltip-bg);color:var(--tooltip-text);border-radius:var(--r-base);padding:12px;font-size:14px;line-height:1.6;text-align:left;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;box-shadow:var(--panel-shadow);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s var(--ease),transform .15s var(--ease-out),visibility 0s linear .15s;pointer-events:none}
   .notetip p{margin:0;min-width:0;overflow-wrap:anywhere}
   .notetip b{display:block;font-size:12px;line-height:1.5;font-weight:500;color:var(--tooltip-label);letter-spacing:.02em}
-  .title:hover ~ .notetip,.title:focus-visible ~ .notetip{opacity:1;visibility:visible;transform:none;transition:opacity .15s var(--ease-out),transform .15s var(--ease-out),visibility 0s}
-  .title:hover ~ .notetip{transition-delay:.1s}
+  .title:focus-visible ~ .notetip{opacity:1;visibility:visible;transform:none;transition:opacity .15s var(--ease-out),transform .15s var(--ease-out),visibility 0s}
+  @media(hover:hover){.title:hover ~ .notetip{opacity:1;visibility:visible;transform:none;transition:opacity .15s var(--ease-out) .1s,transform .15s var(--ease-out) .1s,visibility 0s .1s}}
+  /* 手机长按标题查看可滚动说明，不触发标题的系统选词菜单。 */
+  @media(any-pointer:coarse){.title[aria-describedby]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+  .touch-note{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:19;max-width:480px;max-height:60vh;overflow:auto;margin:0 auto;background:var(--tooltip-bg);color:var(--tooltip-text);border-radius:var(--r-base);padding:16px;box-shadow:var(--panel-shadow);font-size:14px;line-height:1.6}
+  .touch-note[hidden]{display:none}
+  .touch-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .touch-note-head strong{font-size:16px;line-height:1.5}
+  .touch-note-close{min-width:44px;min-height:44px;margin:-8px -8px -8px 0;border:0;border-radius:var(--r-nest);background:none;color:var(--tooltip-text);font-size:14px;cursor:pointer}
+  .touch-note-body{display:grid;gap:8px}
+  .touch-note-body p{margin:0;overflow-wrap:anywhere}
+  .touch-note-body b{display:block;font-size:12px;line-height:1.5;font-weight:500;color:var(--tooltip-label);letter-spacing:.02em}
   /* 正文区：与标题左缘对齐（复选框 20 + 间距 4 = 24px）；来源空缺显示弱灰「未标注」；正文 14px/1.6 两行截断 + 底部渐隐过渡 */
   .body{position:relative;display:flex;flex-direction:column;gap:4px;margin:4px 0 0;padding-left:0;flex:none;transition:padding-left .18s var(--ease-out)}
   .managing .body,.item.selected .body{padding-left:24px}
@@ -250,7 +260,7 @@
     .title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   }
   @media(max-width:640px){
-    .cats{justify-content:flex-start;padding-left:0}
+    .cats{justify-content:flex-start;padding-left:0;padding-right:calc(64px + 12px)}
     .addbtn{position:relative;isolation:isolate;background:transparent;padding:0 8px}
     .addbtn::before{content:"";position:absolute;inset:6px 0;background:var(--accent-fill);border-radius:var(--r-base);z-index:-1;pointer-events:none}
     :root{--pad-x:16px}
@@ -302,6 +312,10 @@
   <div id="list"></div>
 </main>
 <div class="sheetwrap" id="sheetwrap" aria-hidden="true"></div>
+<div class="touch-note" id="touchNote" role="dialog" aria-label="使用说明" hidden>
+  <div class="touch-note-head"><strong id="touchNoteTitle">使用说明</strong><button class="touch-note-close" id="touchNoteClose" aria-label="关闭使用说明">关闭</button></div>
+  <div class="touch-note-body" id="touchNoteBody"></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let prompts=[],board="mine",cat="全部",tag="",selected=new Set(),managing=false;
@@ -309,6 +323,24 @@ const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const VIEW_KEY="pl_view_state";
+function readViewState(){
+  const v=load(VIEW_KEY,{});
+  if(!v||typeof v!=="object"||Array.isArray(v))return {board:"mine",cat:"全部",query:"",scrollY:0};
+  return {board:v.board==="daily"?"daily":"mine",cat:typeof v.cat==="string"&&v.cat?v.cat:"全部",
+    query:typeof v.query==="string"?v.query:"",scrollY:Number.isFinite(v.scrollY)&&v.scrollY>0?v.scrollY:0};
+}
+const savedView=readViewState();
+board=savedView.board;cat=savedView.cat;$("q").value=savedView.query;
+let viewReady=false,viewTouched=false,viewScrollTimer=0;
+function persistViewState(){
+  if(!viewReady)return;
+  try{save(VIEW_KEY,{board,cat,query:$("q").value,scrollY:Math.max(0,window.scrollY||0)})}catch(e){}
+}
+function restoreViewState(){
+  if(!viewTouched&&savedView.scrollY)window.scrollTo(0,savedView.scrollY);
+  viewReady=true;persistViewState();
+}
 let stars;try{stars=new Set(JSON.parse(localStorage.getItem("stars")||"[]"))}catch(e){stars=new Set()}let overrides=load("pl_overrides",{}),custom=load("pl_custom",[]),
     customCats=load("pl_cats",[]),renameMap=load("pl_rename",{}),deletedCats=new Set(load("pl_delcats",[]));
 const REDUCE=window.matchMedia("(prefers-reduced-motion:reduce)");
@@ -331,15 +363,26 @@ function searchScore(p,query){
   if(info.includes(q)||body.includes(q))return 2;
   return q.length>=2&&aliases.some(a=>a.length>=2&&(a.includes(q)||q.includes(a)))?1:0;
 }
-// 备注分段：note 连写「什么时候用：…怎么用：…在哪用：…」按标签切三段，标签弱化、正文主色；无标签整段显示
+// 每日收集的用法只显示在原有备注中；不改变提示词原文。
+const DAILY_USAGE={"daily-ban-obvious":{"how":"填好主题、背景和限制，复制给 AI，让它按原文分轮提出、排除和筛选点子。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":286306473},"daily-base-rate":{"how":"填写要估计的事、期限和自己的实际情况，再让 AI 先查同类通常的结果。 基准率：同类事情通常会得到什么结果，用它作为估计的起点。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":622419893},"daily-fake-door":{"how":"填写产品、目标用户、触达方式、两个说法和拟定价格，再请 AI 先给测试方案；是否发布由你确认。 假门测试：用如实说明尚未上线的页面观察兴趣，正文要求不收钱、不发送支付信息。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":3509795279},"daily-judge-swap":{"how":"提供新旧版本、真实测试题和评价标准，请 AI 先设计比较方案，再由你确认是否执行。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":1513572452},"daily-pr-faq":{"how":"填写产品想法、目标用户、现有做法和已有证据，让 AI 先写面向客户的介绍与常见问题。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":2894922982},"daily-price-customers":{"how":"填入客户现有支出、收入目标、获客速度和成本，再让 AI 比较几个价格。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":3964418255},"daily-quiz-me":{"how":"在保留本次改动上下文的对话里发送，让 AI 一次问一个问题，答完再看验证证据。","where":"Claude Code、Cursor 或 Codex 中，接着负责该项目的对话。","signature":1641279846},"daily-reverse-outline":{"how":"填入读者和想表达的主旨，粘贴完整草稿，让 AI 先梳理每段作用，不急着润色。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":3385923459},"daily-sales-roleplay":{"how":"填写客户类型、报价、底线和担心的问题，再与 AI 对话；说“复盘”后看反馈。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":2280674607},"daily-steelman":{"how":"写清自己的立场和主要理由，让 AI 先提出最有力的反方论证，再检查哪些事实能改变决定。 钢人：先把对方的观点尽可能准确、完整地表达出来，再进行检验。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":607858782},"daily-voc-copy":{"how":"粘贴带编号的真实评价，补充产品和目标用户，让 AI 从原话中整理痛点及文案线索。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":36017500},"daily-voice-archive":{"how":"粘贴自己写的 3 至 6 篇帖子，让 AI 总结表达特点，之后写作时再提供这份档案。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":2896311789},"daily-accept-three":{"how":"在原项目对话中发送，让 AI 说明难回滚的改动、实际检查和它自行做出的决定。","where":"原来负责改动的 AI 项目对话。","signature":3288066425},"daily-acceptance-check":{"how":"写清功能、检查方式和参考图，再把这段要求交给负责项目的 AI。","where":"Claude Code、Cursor 或 Codex 等项目对话。","signature":1866692118},"daily-agents-md":{"how":"在有项目访问权限的 AI 中发送，让它先盘点规则并给方案，确认后再修改文件。","where":"有权读取项目的 Claude Code、Cursor 或 Codex。","signature":2396271351},"daily-bug-guardrails":{"how":"提供历史问题或反馈记录的位置，让负责项目的 AI 查历史并提出可验证的检查。","where":"有权读取项目和历史记录的 AI 工作区。","signature":373068741},"daily-cross-review":{"how":"提供需求和改动范围，交给未参与本次编写的 AI，只让它审查并报告问题。","where":"让未参与编写的 AI 在能查看改动的工作区中审查。","signature":2645912227},"daily-decision-list":{"how":"把自己的任务写在开头，连同这段要求发给 AI；完成后按编号挑选要改的决定。","where":"让 AI 做界面、文案或页面的对话。","signature":500471421},"daily-design-numbers":{"how":"填入页面需求，核对并按项目需要修改文中的颜色、圆角等示例，再交给 AI。","where":"负责制作界面的 AI 对话或项目工作区。","signature":1467758673},"daily-failure-set":{"how":"说明 AI 功能，准备真实输入和失败例子，让 AI 先提出评测方案供你确认。","where":"能查看相应 AI 功能和案例的项目对话。","signature":3397397039},"daily-hidden-assumptions":{"how":"写明要做的决定并贴上相关资料，让 AI 列出假设，再问最影响结论的问题。","where":"支持对话的 AI 工具；涉及资料时一并提供相应材料。","signature":3107983082},"daily-hook-rules":{"how":"让能访问项目的 AI 先盘点规则并给出分类和方案，确认后再配置和验证。 Hook：在指定时机自动运行的检查或动作，例如提交前自动检查。","where":"支持相应自动检查、且能访问项目的 AI 工作区。","signature":671283518},"daily-linear-walkthrough":{"how":"填写需要了解的目录、功能和入口，交给有项目访问权限的新会话进行只读讲解。","where":"能访问项目代码的新 AI 会话。","signature":969465149},"daily-long-doc-first":{"how":"把材料、满意的输出示例和问题分别放入对应位置，再一起发给 AI。","where":"Claude、ChatGPT 等可接收长材料的 AI 对话。","signature":1454405762},"daily-parallel-isolate":{"how":"先按正文说明为各任务准备独立工作目录，再把对应任务简报交给各个 AI。","where":"Codex、Cursor 等支持项目操作的 AI 工作区。","signature":2027826296},"daily-property-test":{"how":"写明要检查的模块，让 AI 先列出必须始终成立的规则，确认后再建立检查。","where":"能读取并检查对应模块的 AI 工作区。","signature":186518392},"daily-red-green":{"how":"填写功能、接口、担心的情况和测试命令，让 AI 先展示失败检查，再实现和整理。","where":"能运行相关测试的 AI 项目工作区。","signature":2630439580},"daily-runbook":{"how":"交给能访问项目的 AI，让它实际启动并写操作手册，手册先给你过目。","where":"能访问并运行项目的 AI 工作区。","signature":2048601227},"daily-screenshot-match":{"how":"附上参考图，填写已知尺寸和样式，让 AI 先列观察结果供你确认，再进行对照。","where":"能查看截图并修改项目的 Codex、Cursor 等工具。","signature":3180972265},"daily-shift-left":{"how":"写清刚发生的错误，让 AI 先修复，再尝试增加能提前发现同类问题的检查。","where":"负责当前任务的 AI 对话或项目工作区。","signature":4068620151},"daily-skill-trigger":{"how":"填写技能产出、用户会怎么说以及不该触发的场景，再请 AI 修改技能说明。","where":"能读取和修改技能文件的 AI 工作区。","signature":1083952122},"daily-spec-first":{"how":"写明功能给谁用、做什么；让 AI 先整理规格，确认后再进入后续步骤。","where":"负责该功能或产品的 AI 对话。","signature":2581235631},"daily-stop-condition":{"how":"填写自动任务、完成条件和少量样本，让 AI 先给出停止与失败处理方案。","where":"负责自动任务的 AI 对话或项目工作区。","signature":2189828067},"daily-subagent-dirty":{"how":"填写目标、背景、搜索范围和已排除的内容，再交给支持子代理的 AI。","where":"支持子代理并能访问目标内容的 AI 工作区。","signature":2112798474},"daily-ui-five-sec":{"how":"附上截图，填写用户、页面目的、阶段和不能改的部分，再请 AI 按顺序评价。","where":"能查看截图的 AI 对话。","signature":2350251121},"daily-unknown-exit":{"how":"填写抽取任务、真实样本和字段，让 AI 先设计允许信息缺失的输出方案供确认。","where":"负责抽取或分类任务的 AI 对话或工作区。","signature":1014481462},"daily-audit-skill":{"how":"填入技能链接，交给有读取权限的 AI 做只读审查，确认结果后再决定是否安装。","where":"能读取技能链接或文件的 AI 对话或工作区。","signature":1082391554},"daily-distill-30d":{"how":"交给能访问相应工作记录的 AI，先让它给出有证据的候选清单，再选择是否制作。","where":"能够访问相应工作记录的 AI。","signature":4148424300},"daily-goal-not-steps":{"how":"填写目标、证据来源、完成标准和范围，再把整段要求交给负责执行的 AI。","where":"Claude Code、Codex 等负责执行项目任务的工作区。","signature":2391574062},"daily-rewind-retry":{"how":"先看正文中的回退选项和影响，选择要恢复的范围；再把上次教训写进新任务。","where":"Claude Code：先在终端操作，随后再发送新的任务。","signature":2430868861},"daily-steer-vs-queue":{"how":"按正文区分即时调整和排队追加，再填写要改变或保留的内容；快捷方式以当前界面为准。","where":"Codex 的当前任务界面；具体入口以实际界面为准。","signature":3341307445}};
+function contentSignature(value){let h=2166136261,s=String(value||"");for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
+// 两个板块的备注使用一致的分段；每日条目按已有内容补充操作提示，不改原文。
 function noteTip(p){
   const note=(p.note||"").trim(),segs=[],re=/(什么时候用|怎么用|在哪用)[:：]/g;let m,last=null;
   while(m=re.exec(note)){if(last)segs.push([last[1],note.slice(last.index+last[0].length,m.index)]);else if(m.index>0)segs.push(["",note.slice(0,m.index)]);last=m}
   if(last)segs.push([last[1],note.slice(last.index+last[0].length)]);
   if(!segs.some(s=>s[0])){
     segs.length=0;
-    if(note)segs.push(["",note]);
-    if(p.when&&p.when.trim()!==note)segs.push(["何时",p.when]);
+    if(p.board==="daily"){
+      const original=DAILY_USAGE[p.id],changed=original&&original.signature!==contentSignature(p.content),usage=changed?{}:(original||{}),
+        when=changed?"正文已修改，请结合当前内容判断适用场景。":note||(p.when||"").trim();
+      if(when)segs.push(["什么时候用",when.replace(/\bpredictable\b/gi,"千篇一律")]);
+      segs.push(["怎么用",usage.how||"先阅读正文，补充自己的实际情况，再按正文提示使用。"]);
+      segs.push(["在哪用",usage.where||"以正文提到的工具与使用条件为准。"]);
+    }else{
+      if(note)segs.push(["使用说明",note]);
+      if(p.when&&p.when.trim()!==note)segs.push(["什么时候用",p.when]);
+    }
     if(p.not_when)segs.push(["不用",p.not_when]);
     if(p.failure)segs.push(["坑",p.failure]);
   }
@@ -434,6 +477,7 @@ function makeCard(p){const t=document.createElement("template");t.innerHTML=card
 function updateCard(el,p){
   const tt=p.title||"无",ct=formatPrompt(p.content||"无"),q=s=>el.querySelector(s);
   const title=q(".title");if(title.textContent!==tt)title.textContent=tt;
+  const tip=q(".notetip");if(tip){const h=noteTip(p);if(tip.innerHTML!==h)tip.innerHTML=h}
   const pre=q("pre");if(pre.textContent!==ct)pre.textContent=ct;
   const src=q(".source"),sh=srcHTML(p);if(src.dataset.h!==sh){src.innerHTML=sh;src.dataset.h=sh}
   const sel=q(".sel"),ck=selected.has(p.id);if(sel.checked!==ck)sel.checked=ck;
@@ -538,6 +582,7 @@ function render(opts={}){
   renderList(items,opts);
   syncSelUI();
   renderBatch(items);
+  persistViewState();
 }
 function positionCatPanel(){const p=$("catPanel"),c=$("cats");p.style.top=(c.offsetTop+c.offsetHeight+4)+"px"}
 function closeCatPanel(){const p=$("catPanel");if(!p.classList.contains("open"))return;p.classList.remove("open");$("catToggle")?.setAttribute("aria-expanded","false")}
@@ -701,12 +746,43 @@ $("addSave").onclick=()=>{
   ["fTitle","fContent","fAuthor","fUrl"].forEach(id=>$(id).value="");
   toast("已保存");render();
 };
-$("q").addEventListener("input",()=>render({motion:"instant"}));
-$("boards").addEventListener("click",e=>{const b=e.target.closest(".board");if(!b||b.dataset.b===board)return;board=b.dataset.b;cat="全部";tag="";render()});
+$("q").addEventListener("input",()=>{viewTouched=true;render({motion:"instant"})});
+$("boards").addEventListener("click",e=>{const b=e.target.closest(".board");if(!b||b.dataset.b===board)return;viewTouched=true;board=b.dataset.b;cat="全部";tag="";render()});
 $("cats").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
   if(t.id==="catToggle"){toggleCatPanel();return}
-  const c=t.dataset.c;if(c===cat)return;cat=c;render()});
+  const c=t.dataset.c;if(c===cat)return;viewTouched=true;cat=c;render()});
 $("manageToggle").onclick=()=>setManaging(!managing);
+// 触屏长按标题查看说明；轻点仍按原来的方式打开卡片。
+let titleHold=null,suppressTitleClick=null,touchContextTitle=null,touchContextUntil=0;
+function closeTouchNote(){$("touchNote").hidden=true}
+function showTouchNote(title){
+  const tip=title.parentElement.querySelector(".notetip");if(!tip)return;
+  $("touchNoteTitle").textContent=title.textContent||"使用说明";
+  $("touchNoteBody").innerHTML=tip.innerHTML;$("touchNote").hidden=false;
+  $("touchNoteClose").focus({preventScroll:true});
+}
+$("touchNoteClose").addEventListener("click",closeTouchNote);
+$("list").addEventListener("pointerdown",e=>{
+  suppressTitleClick=null;
+  if(e.pointerType!=="touch"&&e.pointerType!=="pen")return;
+  const title=e.target.closest(".title");if(!title||!title.hasAttribute("aria-describedby"))return;
+  if(titleHold)clearTimeout(titleHold.timer);
+  const hold={id:e.pointerId,title,x:e.clientX,y:e.clientY,timer:0};
+  titleHold=hold;touchContextTitle=title;touchContextUntil=Date.now()+2000;
+  hold.timer=setTimeout(()=>{if(titleHold!==hold)return;suppressTitleClick=title;showTouchNote(title)},450);
+});
+document.addEventListener("pointermove",e=>{
+  const h=titleHold;if(!h||h.id!==e.pointerId)return;
+  if(Math.abs(e.clientX-h.x)>10||Math.abs(e.clientY-h.y)>10){clearTimeout(h.timer);titleHold=null}
+},{passive:true});
+function finishTitleHold(e){if(titleHold&&titleHold.id===e.pointerId){clearTimeout(titleHold.timer);titleHold=null}}
+document.addEventListener("pointerup",finishTitleHold);
+document.addEventListener("pointercancel",finishTitleHold);
+$("list").addEventListener("contextmenu",e=>{if(e.target.closest(".title")===touchContextTitle&&Date.now()<touchContextUntil)e.preventDefault()});
+$("list").addEventListener("click",e=>{
+  if(suppressTitleClick&&e.target.closest(".title")===suppressTitleClick){e.preventDefault();e.stopImmediatePropagation();suppressTitleClick=null}
+},true);
+document.addEventListener("pointerdown",e=>{if(!$("touchNote").hidden&&!e.target.closest("#touchNote"))closeTouchNote()});
 $("list").addEventListener("click",e=>{
   if(e.target.closest(".selwrap"))return;
   const dl=e.target.closest("[data-del]");if(dl){e.stopPropagation();const p=byId(dl.dataset.del);if(p&&confirm("删除「"+p.title+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});selected.delete(p.id);toast("已删除");render()}return}
@@ -749,8 +825,12 @@ $("catPanel").addEventListener("click",e=>e.stopPropagation());
 document.addEventListener("click",e=>{const p=$("catPanel");if(!p.classList.contains("open"))return;
   if(e.target.closest?.("#catToggle"))return;closeCatPanel()});
 window.addEventListener("resize",()=>{if($("catPanel").classList.contains("open"))positionCatPanel();if($("sheetwrap").classList.contains("open"))autoGrow()});
+window.addEventListener("scroll",()=>{if(!viewReady)return;clearTimeout(viewScrollTimer);viewScrollTimer=setTimeout(persistViewState,120)},{passive:true});
+window.addEventListener("pagehide",persistViewState);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistViewState()});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
+    if(!$("touchNote").hidden){closeTouchNote();return}
     if($("addPanel").classList.contains("open")){$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false")}
     closeCatPanel();closeSheet();
     if(managing)setManaging(false);
@@ -766,7 +846,7 @@ document.addEventListener("keydown",e=>{
 });
 segWire("fBoard");segWire("fCat");
 renderSkeleton();
-fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render()}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
+fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render();requestAnimationFrame(restoreViewState)}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
 </script>
 </body>
 </html>
