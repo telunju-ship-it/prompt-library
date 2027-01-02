@@ -214,7 +214,14 @@
   .sheet-tools .del:hover{background:var(--danger-bg);color:var(--danger)}
   /* 抽屉内分类改为直接点选的 chip（去掉折叠下拉）：4 个以上自动换行，选中态蓝底蓝字 */
   .sheet-cats{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
-  .sheet-cats-lbl{font-size:12px;line-height:1.5;color:var(--muted);margin-right:4px;white-space:nowrap}
+  .sheet-cats-lbl{font-size:12px;line-height:1.5;color:var(--muted);margin-right:12px;white-space:nowrap;font-weight:500}
+  .sheet-cats .movecat{position:relative;background:transparent;isolation:isolate;padding:0 8px}
+  .sheet-cats .movecat.on{background:transparent}
+  .sheet-cats .movecat.on::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:28px;background:var(--accent-bg);border-radius:4px;z-index:-1}
+  .draft-confirm{position:fixed;inset:0;z-index:30;background:var(--scrim);display:grid;place-items:center;padding:24px}
+  .draft-confirm[hidden]{display:none}
+  .draft-confirm-box{background:var(--panel);color:var(--text);border-radius:8px;padding:20px;width:min(320px,100%);box-shadow:var(--panel-shadow)}
+  .draft-confirm-box p{margin:0 0 16px}.draft-confirm-actions{display:flex;justify-content:flex-end;gap:8px}
   .sheet .source{height:auto;flex:none}
   .sheet-title-input{flex:none;font-family:inherit;font-size:20px;line-height:1.5;font-weight:600;color:var(--text);background:var(--surface-2);border:0;border-radius:var(--r-nest);padding:0 12px;height:44px;width:100%;transition:background-color .15s var(--ease)}
   .sheet-title-input:focus-visible{outline:none;background:var(--surface-3)}
@@ -327,6 +334,7 @@
   <div class="touch-note-head"><strong id="touchNoteTitle">使用说明</strong><button class="touch-note-close" id="touchNoteClose" aria-label="关闭使用说明">关闭</button></div>
   <div class="touch-note-body" id="touchNoteBody"></div>
 </div>
+<div class="draft-confirm" id="draftConfirm" hidden><div class="draft-confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="draftMessage"><p id="draftMessage">有未保存的修改，确定放弃吗？</p><div class="draft-confirm-actions"><button class="btn ghost" id="draftCancel">取消</button><button class="btn" id="draftDiscard">确定</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 let prompts=[],board="mine",cat="全部",tag="",selected=new Set(),managing=false;
@@ -698,17 +706,22 @@ window.addEventListener("popstate",e=>{
 });
 function autoGrow(){
   if(!sheetBodyEl)return;
+  const scroll=sheetBodyEl.closest?.(".sheet-scroll"),top=scroll?.scrollTop;
   sheetBodyEl.style.height="auto";
   sheetBodyEl.style.height=Math.max(240,sheetBodyEl.scrollHeight)+"px";
+  if(scroll&&top!==undefined)scroll.scrollTop=top;
 }
 function closeSheet(fromHistory=false,force=false){
   const w=$("sheetwrap");
   if(!w.classList.contains("open"))return;
   const titleEl=w.querySelector("[data-s-title]"),bodyEl=w.querySelector("[data-s-body]");
   const changed=sheetOriginal&&sheetDraft&&(titleEl.value!==sheetOriginal.title||bodyEl.value!==sheetOriginal.content||sheetDraft.category!==sheetOriginal.category);
-  if(changed&&!force&&!confirm("有尚未保存的修改。确定放弃并返回？")){
+  if(changed&&!force){
     if(fromHistory){sheetHistoryToken="";enterSheetHistory()}
-    return;
+    const dialog=$("draftConfirm");dialog.hidden=false;
+    $("draftCancel").onclick=()=>{dialog.hidden=true};
+    $("draftDiscard").onclick=()=>{dialog.hidden=true;closeSheet(false,true)};
+    $("draftCancel").focus();return;
   }
   sheetDraft=null;sheetOriginal=null;sheetId="";sheetBodyEl=null;
   w.classList.remove("open");w.setAttribute("aria-hidden","true");

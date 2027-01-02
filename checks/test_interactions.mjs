@@ -99,8 +99,9 @@ function fixture(){
   const title={value:''},body={value:'',scrollHeight:240,style:{}},saveButton={},copyButton={},deleteButton={};
   const nodes={'[data-s-title]':title,'[data-s-body]':body,'[data-s-save]':saveButton,'[data-s-copy]':copyButton,'[data-s-del]':deleteButton};
   const w={classList:classes(),dataset:{},offsetWidth:480,innerHTML:'',setAttribute(){},querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-s-cat]'?buttons:[]};
+  const dialog={hidden:true},cancel={focus(){}},discard={};
   const context=vm.createContext({
-    $:id=>id==='sheetwrap'?w:null,esc:s=>String(s),srcHTML:()=>'',catsOf:()=>buttons.map(b=>b.dataset.cat),
+    $:id=>({sheetwrap:w,draftConfirm:dialog,draftCancel:cancel,draftDiscard:discard})[id]||null,esc:s=>String(s),srcHTML:()=>'',catsOf:()=>buttons.map(b=>b.dataset.cat),
     window:{history,addEventListener:(name,fn)=>{handlers[name]=fn}},
     document:{activeElement:null,body:{classList:classes()},contains:()=>false},
     sheetDraft:null,sheetId:'',sheetBodyEl:null,sheetTimer:0,lastFocus:null,custom:[],overrides:{},
@@ -108,7 +109,7 @@ function fixture(){
     toast:t=>messages.push(t),render:()=>{},setTimeout:()=>0,clearTimeout:()=>{},copyText:()=>{},confirm:()=>true
   });
   vm.runInContext(section('const SHEET_HISTORY_KEY=','function setOverride('),context);
-  return {context,disk,messages,buttons,title,body,saveButton,w,history};
+  return {context,disk,messages,buttons,title,body,saveButton,w,history,dialog,cancel,discard};
 }
 
 // System/browser back closes the detail, discards the draft and stays on the list.
@@ -116,9 +117,9 @@ function fixture(){
   const f=fixture(),p={id:'one',title:'原题',content:'原文',category:'规则'};
   f.context.openSheet(p);assert.equal(f.history.index,1);assert.equal(f.history.state.existing,'kept');
   f.body.value='未保存内容';f.body.oninput();
-  f.history.back();f.history.flush();
+  f.history.back();f.history.flush();f.discard.onclick();f.history.flush();
   assert.ok(!f.w.classList.contains('open'));assert.equal(f.history.index,0);
-  assert.equal(f.history.backs,1,'系统返回只应回退一次');assert.equal(f.disk.pl_overrides,undefined);
+  assert.equal(f.history.backs,2,'确认放弃后返回列表');assert.equal(f.disk.pl_overrides,undefined);
   f.context.openSheet(p);assert.equal(f.body.value,'原文','返回后未保存的正文应丢弃');
 }
 // Cancelling Back after editing restores the history entry and preserves all fields.
@@ -128,7 +129,7 @@ function fixture(){
   f.context.confirm=()=>false;f.history.back();f.history.flush();
   assert.ok(f.w.classList.contains('open'));assert.equal(f.history.index,1);
   assert.equal(f.body.value,'保留草稿');assert.equal(f.title.value,'新标题');
-  f.context.closeSheet();assert.ok(f.w.classList.contains('open'));
+  f.cancel.onclick();f.context.closeSheet();assert.ok(f.w.classList.contains('open'));f.cancel.onclick();
   f.saveButton.onclick();f.history.flush();
   assert.equal(JSON.parse(f.disk.pl_overrides).one.content,'保留草稿');assert.equal(f.history.index,0);
 }
@@ -181,7 +182,7 @@ function fixture(){
   const f=fixture();f.context.openSheet({id:'one',title:'原题',content:'原文',category:'规则'});
   f.title.value='未保存';f.title.oninput();f.buttons[1].onclick();
   f.w.onclick({target:{closest:()=>({})}});assert.ok(f.w.classList.contains('open'));
-  f.w.onclick({target:{closest:()=>null}});assert.ok(!f.w.classList.contains('open'));
+  f.w.onclick({target:{closest:()=>null}});f.discard.onclick();assert.ok(!f.w.classList.contains('open'));
   assert.equal(f.disk.pl_overrides,undefined,'点外侧关闭不能写入标题、正文或分类');
 }
 
