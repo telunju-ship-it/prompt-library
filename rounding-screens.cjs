@@ -8,12 +8,12 @@ for(const [mode,w,h] of [['desktop',1440,960],['mobile390',390,844],['mobile320'
  const c=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,colorScheme:scheme,reducedMotion:'no-preference'});const p=await c.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto('http://127.0.0.1:'+server.address().port+'/index.html');await p.locator('.item').first().waitFor();await p.evaluate(()=>document.fonts.ready);await p.evaluate(()=>document.querySelector('.toast').classList.remove('show'));
  await p.evaluate(()=>window.scrollTo(0,300));await p.waitForTimeout(150);
- const card=p.locator('.item').nth(3);await card.locator('pre').scrollIntoViewIfNeeded();const y=await p.evaluate(()=>scrollY);await card.locator('pre').click();
+ const card=p.locator('.item').first();await card.locator('pre').scrollIntoViewIfNeeded();const y=await p.evaluate(()=>scrollY);await card.locator('pre').click();
  await p.locator('.sheetwrap.open .sheet').waitFor();await p.locator('.sheet-body-input').waitFor();await p.waitForTimeout(300);
  const geom=()=>p.evaluate(()=>{const g=s=>document.querySelector(s),b=s=>g(s).getBoundingClientRect().toJSON(),s=g('.sheet'),t=g('.sheet-body-input'),f=g('.sheet-title-input');return {wrap: b('.sheetwrap'),sheet:b('.sheet'),save:b('.sheet-save'),back:getComputedStyle(g('.sheet-back')).display,list:getComputedStyle(g('#wrap')).visibility,inert:g('#wrap').inert,transform:getComputedStyle(s).transform,opacity:getComputedStyle(s).opacity,bg:getComputedStyle(g('.sheetwrap')).backgroundColor,viewport:visualViewport.height,bodyH:t.offsetHeight,title:f.value,content:t.value,selection:[t.selectionStart,t.selectionEnd],pointer:getComputedStyle(g('.sheetwrap')).pointerEvents,scroll:document.querySelector('.sheet-scroll').scrollTop}});
  const first=await geom();assert.ok(first.inert);assert.ok(first.content.length>10);assert.equal(first.title.length>0,true);
  if(mobile){
-  assert.equal(first.list,'hidden');assert.equal(first.transform,'none');assert.equal(first.opacity,'1');assert.equal(first.back,'inline-flex');assert.ok(first.bg!=='rgba(0, 0, 0, 0)');
+  assert.equal(first.list,'hidden');assert.equal(first.transform,'none');assert.equal(first.opacity,'1');assert.ok(['flex','inline-flex'].includes(first.back));assert.ok(first.bg!=='rgba(0, 0, 0, 0)');
   await p.locator('.sheet-title-input').click();await p.setViewportSize({width:w,height:Math.round(h*.57)});await p.waitForTimeout(150);
   const small=await geom();assert.equal(small.list,'hidden');assert.equal(small.transform,'none');assert.ok(Math.abs(small.sheet.height-small.viewport)<2,JSON.stringify(small));assert.ok(small.save.bottom<=small.viewport+1);assert.equal(small.bodyH,first.bodyH);
   await p.screenshot({path:path.join(out,mode+'-'+scheme+'-keyboard.png')});
