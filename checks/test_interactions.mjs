@@ -87,7 +87,7 @@ function classes(initial=[]){
   const s=new Set(initial);
   return {add:x=>s.add(x),remove:x=>s.delete(x),contains:x=>s.has(x),toggle:(x,on)=>on?s.add(x):s.delete(x)};
 }
-function fixture(){
+function fixture(mobile=false){
   const disk=Object.create(null),messages=[],buttons=['规则','开发','个人'].map(cat=>({
     dataset:{cat},classList:classes(),attributes:{},setAttribute(k,v){this.attributes[k]=v}
   }));
@@ -96,20 +96,23 @@ function fixture(){
     pushState(state){if(failPush)throw Error('history unavailable');entries.splice(index+1);entries.push(state);index++},
     back(){backs++;if(index>0){index--;pending.push(entries[index])}},
     flush(){while(pending.length)handlers.popstate?.({state:pending.shift()})},failPush(){failPush=true}};
-  const title={value:''},body={value:'',scrollHeight:240,style:{}},saveButton={},copyButton={},deleteButton={};
-  const nodes={'[data-s-title]':title,'[data-s-body]':body,'[data-s-save]':saveButton,'[data-s-copy]':copyButton,'[data-s-del]':deleteButton};
-  const w={classList:classes(),dataset:{},offsetWidth:480,innerHTML:'',setAttribute(){},querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-s-cat]'?buttons:[]};
+  const title={value:'',matches:()=>true,blur(){this.blurred=true}},body={value:'',scrollHeight:240,style:{},clientWidth:358},saveButton={},copyButton={},deleteButton={},backButton={focus(){this.focused=true}};
+  const list={inert:false},viewportStyle=new Map();
+  const viewport={height:844,offsetTop:0,scale:1};
+  const win={history,scrollY:180,scrollTo(x,y){this.scrollY=y},visualViewport:viewport,CSS:{supports:()=>true},matchMedia:()=>({matches:mobile}),addEventListener:(name,fn)=>{handlers[name]=fn}};
+  const doc={activeElement:null,body:{classList:classes()},contains:()=>false,documentElement:{style:{setProperty:(k,v)=>viewportStyle.set(k,v),removeProperty:k=>viewportStyle.delete(k)}}};
+  const nodes={'[data-s-title]':title,'[data-s-body]':body,'[data-s-save]':saveButton,'[data-s-copy]':copyButton,'[data-s-del]':deleteButton,'[data-s-back]':backButton};
+  const w={classList:classes(),dataset:{},offsetWidth:480,contains:e=>e===title||e===body,innerHTML:'',setAttribute(){},querySelector:s=>nodes[s],querySelectorAll:s=>s==='[data-s-cat]'?buttons:[]};
   const dialog={hidden:true},cancel={focus(){}},discard={};
   const context=vm.createContext({
-    $:id=>({sheetwrap:w,draftConfirm:dialog,draftCancel:cancel,draftDiscard:discard})[id]||null,esc:s=>String(s),srcHTML:()=>'',catsOf:()=>buttons.map(b=>b.dataset.cat),
-    window:{history,addEventListener:(name,fn)=>{handlers[name]=fn}},
-    document:{activeElement:null,body:{classList:classes()},contains:()=>false},
-    sheetDraft:null,sheetId:'',sheetBodyEl:null,sheetTimer:0,lastFocus:null,custom:[],overrides:{},
+    $:id=>({sheetwrap:w,draftConfirm:dialog,draftCancel:cancel,draftDiscard:discard,wrap:list})[id]||null,esc:s=>String(s),srcHTML:()=>'',catsOf:()=>buttons.map(b=>b.dataset.cat),
+    window:win,document:doc,
+    sheetDraft:null,sheetId:'',sheetBodyEl:null,sheetTimer:0,sheetListScrollY:null,lastFocus:null,custom:[],overrides:{},
     localStorage:{getItem:key=>disk[key]??null},save(key,val){if(context.failSave)throw Error('storage full');disk[key]=JSON.stringify(val)},
     toast:t=>messages.push(t),render:()=>{},setTimeout:()=>0,clearTimeout:()=>{},copyText:()=>{},confirm:()=>true
   });
   vm.runInContext(section('const SHEET_HISTORY_KEY=','function setOverride('),context);
-  return {context,disk,messages,buttons,title,body,saveButton,w,history,dialog,cancel,discard};
+  return {context,disk,messages,buttons,title,body,saveButton,w,history,dialog,cancel,discard,backButton,list,viewport,viewportStyle,win,doc};
 }
 
 // System/browser back closes the detail, discards the draft and stays on the list.
@@ -216,5 +219,18 @@ function fixture(){
   const f=fixture(),p={id:'local-1',title:'旧题',content:'旧文',category:'规则'};
   f.context.custom=[p];f.context.openSheet(p);f.body.value='本地新正文';f.body.oninput();f.buttons[2].onclick();f.saveButton.onclick();
   assert.deepEqual(JSON.parse(f.disk.pl_custom),[{id:'local-1',title:'旧题',content:'本地新正文',category:'个人'}]);
+}
+// Mobile viewport changes must not rebuild the editor, write a draft, or reactivate the background.
+{
+  const f=fixture(true),p={id:'one',title:'原题',content:'原文。',category:'规则'};
+  f.context.openSheet(p);assert.ok(f.list.inert);assert.equal(f.viewportStyle.get('--sheet-vv-height'),'844px');
+  f.body.value='原文';f.body.oninput();f.title.value='修改标题';f.title.oninput();
+  f.viewport.height=410;f.viewport.offsetTop=24;f.context.syncSheetViewport();
+  assert.equal(f.viewportStyle.get('--sheet-vv-height'),'410px');assert.equal(f.viewportStyle.get('--sheet-vv-top'),'24px');
+  assert.equal(f.body.value,'原文');assert.equal(f.title.value,'修改标题');assert.equal(f.disk.pl_overrides,undefined);
+  f.doc.activeElement=f.title;f.backButton.onclick();assert.ok(f.title.blurred);assert.ok(!f.dialog.hidden);
+  f.cancel.onclick();assert.ok(f.backButton.focused);assert.ok(f.w.classList.contains('open'));
+  f.win.scrollY=22;f.backButton.onclick();f.discard.onclick();f.history.flush();
+  assert.equal(f.win.scrollY,180);assert.equal(f.list.inert,false);assert.equal(f.viewportStyle.size,0);
 }
 console.log('PASS 搜索别名与排序；分类、标题、正文统一保存；关闭丢弃；失败保留草稿；本地新增条目');

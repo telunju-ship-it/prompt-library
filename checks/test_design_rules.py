@@ -24,11 +24,11 @@ chk("行高 1.25 标题 / 1.5 界面 / 1.6 长文预览", set(lhs) <= {"1.25", "
 def rule(sel):
     m = re.search(r"\n  " + re.escape(sel) + r"\{([^}]*)\}", css)
     return m.group(1) if m else ""
-chk("新圆角令牌及废除 8/4 统一规则", all(k in css for k in ["--r-panel:16px","--r-input:12px","--r-drawer:20px","--r-small:6px","--r-pill:999px"]) and "--r-base" not in css and "--r-nest" not in css)
-chk("独立表面16px", all("border-radius:var(--r-panel)" in rule(v) for v in [".item","#addPanel","#catPanel",".notetip",".touch-note",".batch-in",".toast",".draft-confirm-box",".sk"]))
+chk("新圆角令牌及废除 8/4 统一规则", all(k in css for k in ["--r-card:24px","--r-panel:16px","--r-input:12px","--r-drawer:20px","--r-small:6px","--r-pill:999px"]) and "--r-base" not in css and "--r-nest" not in css)
+chk("列表卡片与加载骨架24px，其他独立表面16px", all("border-radius:var(--r-card)" in rule(v) for v in [".item",".sk"]) and all("border-radius:var(--r-panel)" in rule(v) for v in ["#addPanel","#catPanel",".notetip",".touch-note",".batch-in",".toast",".draft-confirm-box"]))
 chk("输入框12px", all("border-radius:var(--r-input)" in rule(v) for v in ["input[type=search]",".panel input[type=text],.panel input[type=url]",".panel textarea","#newCat",".sheet-title-input"]))
 chk("按钮与chip胶囊", all("border-radius:var(--r-pill)" in rule(v) for v in [".addbtn",".managetoggle",".cat",".cat.on .ct::before",".manage",".movecat",".catrow button",".copy,.del",".btn",".linkbtn",".touch-note-close",".sheet-tools .copy",".sheet-tools .del",".sheet-cats .movecat.on::before",".sk-p"]))
-chk("同心嵌套减描边和内距", "--r-catrow:max(0px,calc(var(--r-panel) - 1px - 8px))" in css and "border-radius:var(--r-catrow)" in rule(".catrow") and "--r-sk-inner:max(0px,calc(var(--r-panel) - 16px))" in css and "border-radius:var(--r-sk-inner)" in rule(".sk-i"))
+chk("同心嵌套减描边和内距", "--r-catrow:max(0px,calc(var(--r-panel) - 1px - 8px))" in css and "border-radius:var(--r-catrow)" in rule(".catrow") and "--r-sk-inner:max(0px,calc(var(--r-card) - 16px))" in css and "border-radius:var(--r-sk-inner)" in rule(".sk-i"))
 chk("抽屉外露侧20px，独立小控件6px", "border-radius:var(--r-drawer) 0 0 var(--r-drawer)" in rule(".sheet") and all("border-radius:var(--r-small)" in rule(v) for v in [".sel",".sk-b",".sk-l"]))
 chk("连续圆角仅在支持时启用且不改变胶囊", "@supports (corner-shape: superellipse(2.5))" in css and bool(re.search(r"@supports \(corner-shape: superellipse\(2.5\)\)\{[^}]*\.sheet[^}]*corner-shape: superellipse\(2.5\)",css)))
 chk("首次手机引导单行、纯文字，Toast 宽度随内容", "width:max-content" in rule(".toast") and "max-width:calc(100vw - 32px)" in rule(".toast") and 'toast("点标题看用法，点正文看详情",4000)' in html and 'kind==="success"?ICON_OK:""' in html and 'pl_touch_hint' in html)
