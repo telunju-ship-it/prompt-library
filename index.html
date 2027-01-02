@@ -40,8 +40,8 @@
   h1{font-family:var(--font);font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--text)}
   /* 视图切换：选中 = 高对比文字 + 底部 2px 蓝指示条；未选中弱灰；计数为紧贴文字的小号弱色数字，不再用色块徽章 */
   .boards{display:flex;gap:24px;margin-top:8px;flex-wrap:wrap;align-items:flex-end;min-height:41px}
-  .board{position:relative;background:none;border:0;padding:8px 0;min-height:0;font-size:20px;line-height:1.25;font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;align-items:baseline;gap:4px;transition:color .15s var(--ease)}
-  .board::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform .18s var(--ease-out)}
+  .board{--board-pad-y:8px;position:relative;background:none;border:0;padding:var(--board-pad-y) 0;min-height:0;font-size:20px;line-height:1.25;font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;align-items:baseline;gap:4px;transition:color .15s var(--ease)}
+  .board::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--board-pad-y) - 6px);height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform .18s var(--ease-out)}
   .board:hover{color:var(--second)}
   .board.on{color:var(--text)}
   .board.on::after{transform:scaleX(1)}
@@ -121,8 +121,6 @@
   .head{position:relative;display:flex;align-items:center;gap:0;height:32px;min-height:32px;flex:none}
   /* Visual controls remain 32px high; touch hit areas must not overlap a neighbour. */
   .head .copy,.head .del{margin-left:4px}
-  .head .copy{position:relative}
-  .head .copy::after{content:"";position:absolute;inset:-6px 0}
   .head .del::after{left:-4px;right:-8px}
   /* 复选框默认零宽隐藏，选中或进入批量管理后显示。 */
   .selwrap{width:0;height:24px;margin-right:0;display:grid;place-items:center;flex:none;cursor:pointer;opacity:0;overflow:hidden;transition:opacity .15s var(--ease),width .18s var(--ease-out),margin-right .18s var(--ease-out)}
@@ -134,7 +132,8 @@
   @media(hover:hover){.title:hover{color:var(--accent-strong)}}
   /* 卡片内操作：按钮采用胶囊形；复制是核心 CTA（克制蓝底），展开弱化，删除默认隐藏 */
   .copy,.del{min-height:0;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-pill);font-size:14px;line-height:1.5;cursor:pointer;flex:none;white-space:nowrap;transition:background-color .15s var(--ease),color .15s var(--ease),opacity .15s var(--ease),transform .12s var(--ease-out)}
-  .copy{width:64px;padding:0;background:var(--accent-bg);color:var(--accent-strong);font-weight:500}
+  .copy{position:relative;width:64px;padding:0;background:var(--accent-bg);color:var(--accent-strong);font-weight:500}
+  .copy::after{content:"";position:absolute;inset:-6px 0}
   .copy:hover{background:var(--accent-bg-hover)}
   .copy .ic{display:none;width:14px;height:14px}
   .copy.copied .tx{display:none}
@@ -247,13 +246,6 @@
   .sheet-back{display:none;background:none;color:var(--accent-strong);border:0;border-radius:var(--r-pill);min-height:44px;padding:0 8px;font-size:14px;font-weight:500;cursor:pointer}
   .sheet-back:active{background:var(--accent-bg)}
   .sheet-tools{display:flex;align-items:center;gap:8px;flex:none}
-  .sheet-tools .copy{width:auto;height:32px;min-height:0;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-pill);font-size:14px;line-height:1.5;font-weight:500}
-  .sheet-tools .del{width:32px;height:32px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-pill);font-size:14px}
-  .sheet-tools .del svg{width:16px;height:16px}
-  .sheet-tools .copy{background:var(--accent-bg);color:var(--accent-strong)}
-  .sheet-tools .copy:hover{background:var(--accent-bg-hover)}
-  .sheet-tools .del{background:none;color:var(--muted)}
-  .sheet-tools .del:hover{background:var(--danger-bg);color:var(--danger)}
   /* 抽屉分类仅显示选项；文字与来源、正文共用左缘，选中底色保留两侧内距。 */
   .sheet-cats{display:flex;align-items:center;justify-content:flex-start;gap:4px;flex-wrap:wrap;min-width:0;margin-left:-8px}
   .sheet-cats .movecat{position:relative;background:transparent;isolation:isolate;padding:0 8px;text-align:left}
@@ -303,13 +295,12 @@
     input[type=search],.addbtn,.managetoggle{height:44px}
     .cat::after,.manage::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
     .cats{row-gap:12px}
-    .board{padding:12px 0}
+    .board{--board-pad-y:12px}
     .catrow{min-height:44px}.catrow button{height:36px}#newCat,#catPanel .btn{height:44px}
     .btn{height:44px}
     .empty-actions .linkbtn{height:44px}
     .panel input[type=text],.panel input[type=url]{height:44px}
-    .sheet-tools .copy{height:44px}
-    .sheet-tools .del{width:44px;height:44px}
+    .sheet-tools{min-height:44px}
     .sheet-cats .movecat{height:44px}
     .copy,.del{height:32px}
   }
@@ -613,6 +604,7 @@ function toggleBatchMenu(){
   menu.querySelector("button")?.focus({preventScroll:true});
 }
 function srcHTML(p){const au=String(p.source_author||"").trim();if(!au||au==="无")return'<span class="src-empty">未标注</span>';return /^https?:\/\//i.test(String(p.source_url||""))?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(au)}</a>`:esc(au)}
+function copyButtonHTML(tt,id=null){return `<button class="copy" ${id===null?"data-s-copy":`data-copy="${esc(id)}"`} aria-label="复制「${esc(tt)}」"><span class="tx">复制</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13.7 4.3a1 1 0 0 0-1.4 0L6.6 10 4.1 7.5a1 1 0 0 0-1.4 1.4l3.2 3.2a1 1 0 0 0 1.4 0l6.4-6.4a1 1 0 0 0 0-1.4z"/></svg></button>`}
 function cardHTML(p){
   const tt=p.title||"无",ct=p.content||"无",sh=srcHTML(p),on=selected.has(p.id);
   return `
@@ -621,7 +613,7 @@ function cardHTML(p){
         <label class="selwrap"><input type="checkbox" class="sel" data-sel="${esc(p.id)}"${on?" checked":""} aria-label="选择「${esc(tt)}」"></label>
         <h2 class="title" tabindex="0"${p.board==="daily"||p.note||p.when?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
         ${p.board==="daily"||p.note||p.when?`<span class="notetip" id="note-${esc(p.id)}" role="tooltip">${noteTip(p)}</span>`:""}
-        <button class="copy" data-copy="${esc(p.id)}" aria-label="复制「${esc(tt)}」"><span class="tx">复制</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13.7 4.3a1 1 0 0 0-1.4 0L6.6 10 4.1 7.5a1 1 0 0 0-1.4 1.4l3.2 3.2a1 1 0 0 0 1.4 0l6.4-6.4a1 1 0 0 0 0-1.4z"/></svg></button>
+        ${copyButtonHTML(tt,p.id)}
         <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
       </div>
       <div class="body">
@@ -882,7 +874,7 @@ function openSheet(p){
         <div class="sheet-bar">
           <button type="button" class="sheet-back" data-s-back aria-label="返回提示词列表">返回</button>
           <div class="sheet-tools">
-            <button class="copy" data-s-copy aria-label="复制「${esc(tt)}」">复制</button>
+            ${copyButtonHTML(tt)}
             <button class="del" data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
           </div>
         </div>
@@ -904,7 +896,8 @@ function openSheet(p){
   bodyEl.oninput=()=>{if(sheetDraft)sheetDraft.content=bodyEl.value;autoGrow()};
   w.querySelector("[data-s-save]").onclick=saveSheet;
   const back=w.querySelector("[data-s-back]");if(back)back.onclick=()=>closeSheet();
-  w.querySelector("[data-s-copy]").onclick=()=>copyText(bodyEl.value.trim()||"无",titleEl.value.trim()||"无");
+  const copyButton=w.querySelector("[data-s-copy]");
+  copyButton.onclick=()=>copyText(bodyEl.value.trim()||"无",titleEl.value.trim()||"无",copyButton);
   w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});toast("已删除",2200,"success");closeSheet(false,true);render()}};
   w.querySelectorAll("[data-s-cat]").forEach(b=>b.onclick=()=>{
     if(!sheetDraft)return;

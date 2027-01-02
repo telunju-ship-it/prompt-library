@@ -111,6 +111,7 @@ function fixture(mobile=false){
     localStorage:{getItem:key=>disk[key]??null},save(key,val){if(context.failSave)throw Error('storage full');disk[key]=JSON.stringify(val)},
     toast:t=>messages.push(t),render:()=>{},setTimeout:()=>0,clearTimeout:()=>{},copyText:()=>{},confirm:()=>true
   });
+  vm.runInContext(section('function copyButtonHTML(', 'function cardHTML('),context);
   vm.runInContext(section('const SHEET_HISTORY_KEY=','function setOverride('),context);
   return {context,disk,messages,buttons,title,body,saveButton,w,history,dialog,cancel,discard,backButton,list,viewport,viewportStyle,win,doc};
 }

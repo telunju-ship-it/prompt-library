@@ -27,7 +27,7 @@ def rule(sel):
 chk("新圆角令牌及废除 8/4 统一规则", all(k in css for k in ["--r-card:24px","--r-panel:16px","--r-input:12px","--r-drawer:20px","--r-small:6px","--r-pill:999px"]) and "--r-base" not in css and "--r-nest" not in css)
 chk("列表卡片与加载骨架24px，其他独立表面16px", all("border-radius:var(--r-card)" in rule(v) for v in [".item",".sk",".batch-in"]) and all("border-radius:var(--r-panel)" in rule(v) for v in ["#addPanel","#catPanel",".notetip",".touch-note",".batch-menu",".toast",".draft-confirm-box"]))
 chk("输入框12px", all("border-radius:var(--r-input)" in rule(v) for v in ["input[type=search]",".panel input[type=text],.panel input[type=url]",".panel textarea","#newCat",".sheet-title-input"]))
-chk("按钮与chip胶囊", all("border-radius:var(--r-pill)" in rule(v) for v in [".addbtn",".managetoggle",".cat",".cat.on .ct::before",".manage",".movecat",".catrow button",".copy,.del",".btn",".linkbtn",".touch-note-close",".sheet-tools .copy",".sheet-tools .del",".sheet-cats .movecat.on::before",".sk-p"]))
+chk("按钮与chip胶囊", all("border-radius:var(--r-pill)" in rule(v) for v in [".addbtn",".managetoggle",".cat",".cat.on .ct::before",".manage",".movecat",".catrow button",".copy,.del",".btn",".linkbtn",".touch-note-close",".sheet-cats .movecat.on::before",".sk-p"]))
 chk("同心嵌套减描边和内距", "--r-catrow:max(0px,calc(var(--r-panel) - 1px - 8px))" in css and "border-radius:var(--r-catrow)" in rule(".catrow") and "--r-sk-inner:max(0px,calc(var(--r-card) - 16px))" in css and "border-radius:var(--r-sk-inner)" in rule(".sk-i"))
 chk("抽屉外露侧20px，独立小控件6px", "border-radius:var(--r-drawer) 0 0 var(--r-drawer)" in rule(".sheet") and all("border-radius:var(--r-small)" in rule(v) for v in [".sel",".sk-b",".sk-l"]))
 chk("连续圆角仅在支持时启用且不改变胶囊", "@supports (corner-shape: superellipse(2.5))" in css and bool(re.search(r"@supports \(corner-shape: superellipse\(2.5\)\)\{[^}]*\.sheet[^}]*corner-shape: superellipse\(2.5\)",css)))
@@ -84,9 +84,11 @@ chk("提示词数据未改动（只改展示层）", root.joinpath("prompts.json
 
 # 2027-01-02：防止光学间距在后续改版回归；尺寸证据仍以 Chromium 实测为准。
 chk("窄屏标题首行与操作底中心对齐", bool(re.search(r"@media\(max-width:900px\).*?\.title\{margin-top:4px;",css,re.S)) and ".managing .selwrap{align-self:flex-start;height:32px}" in css)
-chk("复制与删除44px热区不互相侵入", "inset:-6px 0" in rule(".head .copy::after") and "left:-4px;right:-8px" in rule(".head .del::after") and "margin-left:4px" in rule(".head .copy,.head .del"))
+chk("复制与删除44px热区不互相侵入", "inset:-6px 0" in rule(".copy::after") and "left:-4px;right:-8px" in rule(".head .del::after") and "margin-left:4px" in rule(".head .copy,.head .del"))
 chk("编辑分类可见底与详情光学分组", "inset:6px 0" in rule(".manage:hover::before") and "margin-top:12px" in rule(".sheet-scroll > .sheet-cats") and "margin-top:4px" in rule(".sheet-scroll > .sheet-title-input") and "margin-top:8px" in rule(".sheet-scroll > .sheet-body-input"))
 
+chk("列表与详情复用复制按钮 HTML 和样式，操作反馈一致", "function copyButtonHTML(tt,id=null)" in html and "${copyButtonHTML(tt,p.id)}" in html and "${copyButtonHTML(tt)}" in html and ".sheet-tools .copy{" not in css and 'titleEl.value.trim()||"无",copyButton' in html)
+chk("导航选中蓝条距文字行盒4px，厚2px，触屏保留原热区", "bottom:calc(var(--board-pad-y) - 6px);height:2px" in rule(".board::after") and "--board-pad-y:8px" in rule(".board") and ".board{--board-pad-y:12px}" in css)
 colors = sorted(set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}", css)))
 print("颜色清单", " ".join(colors))
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")
