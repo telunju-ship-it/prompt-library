@@ -6,9 +6,9 @@
 <title>Prompt 库</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F3F6">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D0F12">
+<link rel="manifest" href="manifest.json?v=20270102-2">
+<meta name="theme-color" id="pageTheme" content="#0D0F12">
+<script>const pageColorScheme=matchMedia("(prefers-color-scheme: dark)");function syncPageTheme(){document.getElementById("pageTheme").content=pageColorScheme.matches?"#0D0F12":"#F2F3F6"}syncPageTheme();pageColorScheme.addEventListener?.("change",syncPageTheme);</script>
 <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* 2026-12-31 视觉与交互层级重构（按《界面别做得像AI》《圆角计算》执行）
@@ -39,6 +39,9 @@
   .titlerow h1{flex:1;min-width:0}
   h1{font-family:var(--font);font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--text)}
   /* 视图切换：选中 = 高对比文字 + 底部 2px 蓝指示条；未选中弱灰；计数为紧贴文字的小号弱色数字，不再用色块徽章 */
+  .cloud-entry{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:14px}
+  .cloud-entry button{height:44px;min-height:44px;border:0;background:none;color:var(--accent-strong);font-size:14px;padding:0 8px;cursor:pointer}
+  .cloud-entry button[hidden]{display:none}
   .boards{display:flex;gap:24px;margin-top:8px;flex-wrap:wrap;align-items:flex-end;min-height:41px}
   .board{--board-pad-y:8px;position:relative;background:none;border:0;padding:var(--board-pad-y) 0;min-height:0;font-size:20px;line-height:1.25;font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;align-items:baseline;gap:4px;transition:color .15s var(--ease)}
   .board::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--board-pad-y) - 6px);height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform .18s var(--ease-out)}
@@ -153,9 +156,6 @@
   /* 手机点标题查看可滚动说明，标题不触发系统选词菜单。 */
   @media(any-pointer:coarse){.title[aria-describedby]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   .touch-note{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:19;max-width:480px;max-height:60vh;overflow:auto;margin:0 auto;background:var(--tooltip-bg);color:var(--tooltip-text);border-radius:var(--r-panel);padding:16px;box-shadow:var(--panel-shadow);font-size:14px;line-height:1.6}
-  .backup-panel{margin:24px 0 0;color:var(--muted);font-size:14px}
-  .backup-panel summary{cursor:pointer;width:fit-content;padding:8px 0}
-  .backup-panel p{margin:4px 0 8px;max-width:540px}
   .touch-note[hidden]{display:none}
   .touch-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .touch-note-head strong{font-size:16px;line-height:1.5}
@@ -172,7 +172,7 @@
   .source a:hover,.source a:focus-visible{color:var(--accent-strong)}
   pre{height:3.2em;flex:none;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.6;letter-spacing:.01em;color:var(--second);margin:0;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   /* 管理态只展示批量任务；底栏不占列表顶部空间，触控热区与可见底色分离。 */
-  .managing #addToggle,.managing #catToggle,.managing .head .copy,.managing .head .del,.managing .notetip,.managing .backup-panel{display:none}
+  .managing #addToggle,.managing #catToggle,.managing .head .copy,.managing .head .del,.managing .notetip{display:none}
   .managing .selwrap,.managing .body{transition:none}
   .selwrap{visibility:hidden}
   .managing .selwrap,.item.selected .selwrap{visibility:visible}
@@ -359,6 +359,7 @@
     <button class="managetoggle" id="manageToggle" aria-pressed="false" aria-controls="batchbar">批量管理</button>
     <button class="addbtn" id="addToggle" aria-expanded="false" aria-controls="addPanel"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.5a1 1 0 0 1 1 1V7h3.5a1 1 0 1 1 0 2H9v3.5a1 1 0 1 1-2 0V9H3.5a1 1 0 1 1 0-2H7V3.5a1 1 0 0 1 1-1z"/></svg>新增</button>
   </div>
+  <div class="cloud-entry" id="cloudEntry"><button id="cloudMigrate" type="button">云端同步</button><button id="cloudCopy" type="button" hidden>复制旧数据</button></div>
   <div class="boards" id="boards" role="tablist" aria-label="板块"></div>
   <div class="toprow">
     <div class="searchbox">
@@ -387,11 +388,6 @@
     <div class="batch-actions"><button class="batch-action" id="selAll" disabled>全选</button><div class="batch-move"><button class="batch-action primary" id="batchMove" aria-expanded="false" aria-controls="batchCat" disabled>移动至<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="batch-menu" id="batchCat" role="group" aria-label="移动至分类" hidden></div></div><button class="batch-action danger" id="batchDel" aria-label="删除已选" title="删除已选" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button></div>
   </div></div>
   <div id="list"></div>
-  <details class="backup-panel"><summary>本机备份</summary>
-    <p>新增、编辑、分类及删除记录仅保存在本机。换设备或清除浏览记录前，请导出备份。</p>
-    <div class="rowbtns"><button class="btn ghost" id="backupExport">导出备份</button><button class="btn ghost" id="backupImport">恢复备份</button></div>
-    <input type="file" id="backupFile" accept=".json,application/json" hidden>
-  </details>
 </main>
 <div class="sheetwrap" id="sheetwrap" aria-hidden="true"></div>
 <div class="touch-note" id="touchNote" role="dialog" aria-label="使用说明" hidden>
@@ -467,19 +463,21 @@ function exportBackup(){
   const a=document.createElement("a");a.href=url;a.download="prompt-library-backup-"+new Date().toISOString().slice(0,10)+".json";
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-$("backupExport").onclick=()=>{try{exportBackup()}catch(e){toast("导出失败，请重试")}};
-$("backupImport").onclick=()=>$("backupFile").click();
-$("backupFile").onchange=async e=>{
-  const f=e.target.files?.[0];e.target.value="";if(!f)return;
-  try{
-    if(f.size>10000000)throw Error("size");
-    const doc=JSON.parse(await f.text());
-    if(!validBackup(doc)){toast("不是有效的 Prompt 库备份");return}
-    if(!confirm("恢复备份会替换当前设备的本机修改，不改变每日收集的云端原文。已有修改请先导出备份。确定恢复？"))return;
-    if(!restoreBackup(doc)){toast("恢复失败，请保留备份文件");return}
-    location.reload();
-  }catch(e){toast("无法读取备份，请检查文件")}
+// Explicit, origin-checked one-time transfer. Public GitHub never receives private edits.
+$("cloudMigrate").onclick=()=>{
+  const target="https://prompt-library-mobile-review-20270102.glossypeony512.chatgpt.site";
+  const doc={format:"prompt-library-backup",version:1,data:backupSnapshot()};
+  const nonce=crypto.randomUUID(),popup=window.open(target+"/?migrate="+nonce,"_blank");
+  if(!popup){$("cloudCopy").hidden=false;toast("浏览器阻止了新页面，可复制旧数据后打开云端版");return}
+  const listener=e=>{
+    if(e.origin!==target||e.source!==popup||e.data?.nonce!==nonce)return;
+    if(e.data.type==="prompt-cloud-ready")popup.postMessage({type:"prompt-cloud-transfer",nonce,doc},target);
+    if(e.data.type==="prompt-cloud-saved"){toast("迁移已保存到云端",2200,"success");window.removeEventListener("message",listener);clearTimeout(timer)}
+  };
+  window.addEventListener("message",listener);
+  const timer=setTimeout(()=>{window.removeEventListener("message",listener);$("cloudCopy").hidden=false;toast("若还未迁移，请先登录云端版；本机数据保留")},120000);
 };
+$("cloudCopy").onclick=()=>copyText(JSON.stringify({format:"prompt-library-backup",version:1,data:backupSnapshot()}),"旧数据");
 const REDUCE=window.matchMedia("(prefers-reduced-motion:reduce)");
 let toastTimer=0;
 const ICON_OK='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm3.56 5.16a.8.8 0 0 0-1.14-1.12L7.06 8.9l-1.5-1.5a.8.8 0 1 0-1.12 1.14l2.08 2.08a.8.8 0 0 0 1.13 0l4.91-4.46z"/></svg>';

@@ -1,6 +1,6 @@
 """界面规则护栏（2026-12-31 视觉与交互层级重构版）：刻度 / 圆角 / 去AI味结构 / 色彩 / 触控。
 python3 checks/test_design_rules.py"""
-import collections, pathlib, re, sys
+import collections, pathlib, re, sys, json
 
 root = pathlib.Path(__file__).resolve().parent.parent
 html = root.joinpath("index.html").read_text(encoding="utf-8")
@@ -89,6 +89,9 @@ chk("编辑分类可见底与详情光学分组", "inset:6px 0" in rule(".manage
 
 chk("列表与详情复用复制按钮 HTML 和样式，操作反馈一致", "function copyButtonHTML(tt,id=null)" in html and "${copyButtonHTML(tt,p.id)}" in html and "${copyButtonHTML(tt)}" in html and ".sheet-tools .copy{" not in css and 'titleEl.value.trim()||"无",copyButton' in html)
 chk("导航选中蓝条距文字行盒4px，厚2px，触屏保留原热区", "bottom:calc(var(--board-pad-y) - 6px);height:2px" in rule(".board::after") and "--board-pad-y:8px" in rule(".board") and ".board{--board-pad-y:12px}" in css)
+chk("不再渲染底部本机备份板块", 'class="backup-panel"' not in html and 'id="backupExport"' not in html and 'id="backupImport"' not in html)
+manifest=json.loads(root.joinpath("manifest.json").read_text(encoding="utf-8"))
+chk("PWA不使用旧紫色，系统栏跟随页面深浅色", manifest.get("theme_color")=="#0D0F12" and manifest.get("background_color")=="#0D0F12" and 'pageColorScheme.matches?"#0D0F12":"#F2F3F6"' in html and 'manifest.json?v=' in html)
 colors = sorted(set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}", css)))
 print("颜色清单", " ".join(colors))
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")

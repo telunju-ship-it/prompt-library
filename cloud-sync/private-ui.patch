@@ -1,0 +1,218 @@
+--- index.html
++++ private-index.html
+@@ -6,9 +6,9 @@
+ <title>Prompt 库</title>
+ <link rel="icon" type="image/png" href="favicon.png">
+ <link rel="apple-touch-icon" href="apple-touch-icon.png">
+-<link rel="manifest" href="manifest.json">
+-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F3F6">
+-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0D0F12">
++<link rel="manifest" href="manifest.json?v=20270102-2">
++<meta name="theme-color" id="pageTheme" content="#0D0F12">
++<script>const pageColorScheme=matchMedia("(prefers-color-scheme: dark)");function syncPageTheme(){document.getElementById("pageTheme").content=pageColorScheme.matches?"#0D0F12":"#F2F3F6"}syncPageTheme();pageColorScheme.addEventListener?.("change",syncPageTheme);</script>
+ <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+ <style>
+   /* 2026-12-31 视觉与交互层级重构（按《界面别做得像AI》《圆角计算》执行）
+@@ -153,9 +153,9 @@
+   /* 手机点标题查看可滚动说明，标题不触发系统选词菜单。 */
+   @media(any-pointer:coarse){.title[aria-describedby]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+   .touch-note{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:19;max-width:480px;max-height:60vh;overflow:auto;margin:0 auto;background:var(--tooltip-bg);color:var(--tooltip-text);border-radius:var(--r-panel);padding:16px;box-shadow:var(--panel-shadow);font-size:14px;line-height:1.6}
+-  .backup-panel{margin:24px 0 0;color:var(--muted);font-size:14px}
+-  .backup-panel summary{cursor:pointer;width:fit-content;padding:8px 0}
+-  .backup-panel p{margin:4px 0 8px;max-width:540px}
++  .cloud-state{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
++  .cloud-state[hidden],.cloud-state button[hidden]{display:none}
++  .cloud-state button{min-height:44px;height:44px;border:0;background:none;color:var(--accent-strong);padding:0 8px;cursor:pointer;font-size:14px}
+   .touch-note[hidden]{display:none}
+   .touch-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+   .touch-note-head strong{font-size:16px;line-height:1.5}
+@@ -172,7 +172,7 @@
+   .source a:hover,.source a:focus-visible{color:var(--accent-strong)}
+   pre{height:3.2em;flex:none;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.6;letter-spacing:.01em;color:var(--second);margin:0;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+   /* 管理态只展示批量任务；底栏不占列表顶部空间，触控热区与可见底色分离。 */
+-  .managing #addToggle,.managing #catToggle,.managing .head .copy,.managing .head .del,.managing .notetip,.managing .backup-panel{display:none}
++  .managing #addToggle,.managing #catToggle,.managing .head .copy,.managing .head .del,.managing .notetip{display:none}
+   .managing .selwrap,.managing .body{transition:none}
+   .selwrap{visibility:hidden}
+   .managing .selwrap,.item.selected .selwrap{visibility:visible}
+@@ -359,6 +359,7 @@
+     <button class="managetoggle" id="manageToggle" aria-pressed="false" aria-controls="batchbar">批量管理</button>
+     <button class="addbtn" id="addToggle" aria-expanded="false" aria-controls="addPanel"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 2.5a1 1 0 0 1 1 1V7h3.5a1 1 0 1 1 0 2H9v3.5a1 1 0 1 1-2 0V9H3.5a1 1 0 1 1 0-2H7V3.5a1 1 0 0 1 1-1z"/></svg>新增</button>
+   </div>
++  <div class="cloud-state" id="cloudState" hidden role="status"><span id="cloudStateText"></span><button id="cloudRetry" hidden>重试</button><button id="cloudResolve" hidden>保留本机修改</button><button id="cloudImport" hidden>导入旧数据</button></div>
+   <div class="boards" id="boards" role="tablist" aria-label="板块"></div>
+   <div class="toprow">
+     <div class="searchbox">
+@@ -387,11 +388,6 @@
+     <div class="batch-actions"><button class="batch-action" id="selAll" disabled>全选</button><div class="batch-move"><button class="batch-action primary" id="batchMove" aria-expanded="false" aria-controls="batchCat" disabled>移动至<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="batch-menu" id="batchCat" role="group" aria-label="移动至分类" hidden></div></div><button class="batch-action danger" id="batchDel" aria-label="删除已选" title="删除已选" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button></div>
+   </div></div>
+   <div id="list"></div>
+-  <details class="backup-panel"><summary>本机备份</summary>
+-    <p>新增、编辑、分类及删除记录仅保存在本机。换设备或清除浏览记录前，请导出备份。</p>
+-    <div class="rowbtns"><button class="btn ghost" id="backupExport">导出备份</button><button class="btn ghost" id="backupImport">恢复备份</button></div>
+-    <input type="file" id="backupFile" accept=".json,application/json" hidden>
+-  </details>
+ </main>
+ <div class="sheetwrap" id="sheetwrap" aria-hidden="true"></div>
+ <div class="touch-note" id="touchNote" role="dialog" aria-label="使用说明" hidden>
+@@ -400,12 +396,15 @@
+ </div>
+ <div class="draft-confirm" id="draftConfirm" hidden><div class="draft-confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="draftMessage"><p id="draftMessage">有未保存的修改，确定放弃吗？</p><div class="draft-confirm-actions"><button class="btn ghost" id="draftCancel">取消</button><button class="btn" id="draftDiscard">确定</button></div></div></div>
+ <div class="toast" id="toast" role="status" aria-live="polite"></div>
++<script src="sync-core.js"></script>
++<script src="sync-client.js"></script>
+ <script>
+ let prompts=[],board="mine",cat="全部",tag="",selected=new Set(),managing=false;
+ const $=id=>document.getElementById(id);
+ const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+-const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
++let cloudSync=null;
++const save=(k,v)=>cloudSync?cloudSync.save(k,v):localStorage.setItem(k,JSON.stringify(v));
+ const VIEW_KEY="pl_view_state";
+ function readViewState(){
+   const v=load(VIEW_KEY,{});
+@@ -467,19 +466,6 @@
+   const a=document.createElement("a");a.href=url;a.download="prompt-library-backup-"+new Date().toISOString().slice(0,10)+".json";
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }
+-$("backupExport").onclick=()=>{try{exportBackup()}catch(e){toast("导出失败，请重试")}};
+-$("backupImport").onclick=()=>$("backupFile").click();
+-$("backupFile").onchange=async e=>{
+-  const f=e.target.files?.[0];e.target.value="";if(!f)return;
+-  try{
+-    if(f.size>10000000)throw Error("size");
+-    const doc=JSON.parse(await f.text());
+-    if(!validBackup(doc)){toast("不是有效的 Prompt 库备份");return}
+-    if(!confirm("恢复备份会替换当前设备的本机修改，不改变每日收集的云端原文。已有修改请先导出备份。确定恢复？"))return;
+-    if(!restoreBackup(doc)){toast("恢复失败，请保留备份文件");return}
+-    location.reload();
+-  }catch(e){toast("无法读取备份，请检查文件")}
+-};
+ const REDUCE=window.matchMedia("(prefers-reduced-motion:reduce)");
+ let toastTimer=0;
+ const ICON_OK='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm3.56 5.16a.8.8 0 0 0-1.14-1.12L7.06 8.9l-1.5-1.5a.8.8 0 1 0-1.12 1.14l2.08 2.08a.8.8 0 0 0 1.13 0l4.91-4.46z"/></svg>';
+@@ -614,7 +600,7 @@
+         <h2 class="title" tabindex="0"${p.board==="daily"||p.note||p.when?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
+         ${p.board==="daily"||p.note||p.when?`<span class="notetip" id="note-${esc(p.id)}" role="tooltip">${noteTip(p)}</span>`:""}
+         ${copyButtonHTML(tt,p.id)}
+-        <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
++        <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(tt)}」，在所有设备上隐藏" title="删除（在所有设备上隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
+       </div>
+       <div class="body">
+         <div class="source" data-h="${esc(sh)}">${sh}</div>
+@@ -632,7 +618,7 @@
+   el.classList.toggle("selected",ck);
+   sel.setAttribute("aria-label",`选择「${tt}」`);
+   q(".copy").setAttribute("aria-label",`复制「${tt}」`);
+-  q(".del").setAttribute("aria-label",`删除「${tt}」，只在本机隐藏`);
++  q(".del").setAttribute("aria-label",`删除「${tt}」，在所有设备上隐藏`);
+ }
+ function syncSelUI(){
+   document.querySelectorAll("#list .item:not(.leaving)").forEach(el=>{
+@@ -875,7 +861,7 @@
+           <button type="button" class="sheet-back" data-s-back aria-label="返回提示词列表">返回</button>
+           <div class="sheet-tools">
+             ${copyButtonHTML(tt)}
+-            <button class="del" data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
++            <button class="del" data-s-del aria-label="删除「${esc(tt)}」，在所有设备上隐藏" title="删除（在所有设备上隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
+           </div>
+         </div>
+         <div class="source">${sh}</div>
+@@ -898,7 +884,7 @@
+   const back=w.querySelector("[data-s-back]");if(back)back.onclick=()=>closeSheet();
+   const copyButton=w.querySelector("[data-s-copy]");
+   copyButton.onclick=()=>copyText(bodyEl.value.trim()||"无",titleEl.value.trim()||"无",copyButton);
+-  w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});toast("已删除",2200,"success");closeSheet(false,true);render()}};
++  w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？在所有设备上隐藏，原始模板不删除。")){setOverride(p.id,{deleted:true});toast("已删除",2200,"success");closeSheet(false,true);render()}};
+   w.querySelectorAll("[data-s-cat]").forEach(b=>b.onclick=()=>{
+     if(!sheetDraft)return;
+     sheetDraft.category=b.dataset.cat;
+@@ -923,8 +909,9 @@
+   if(titleEl)sheetDraft.title=titleEl.value;
+   if(bodyEl)sheetDraft.content=bodyEl.value;
+   const title=sheetDraft.title.trim()||"无",content=sheetDraft.content===""?"无":sheetDraft.content;
+-  if(!commitOverride(sheetId,{title,content,category:sheetDraft.category})){toast("保存失败，请重试");return}
+-  toast("保存成功",2200,"success");
++  const patch={};if(title!==sheetOriginal.title)patch.title=title;if(content!==sheetOriginal.content)patch.content=content;if(sheetDraft.category!==sheetOriginal.category)patch.category=sheetDraft.category;
++  if(Object.keys(patch).length&&!commitOverride(sheetId,patch)){toast("保存失败，请重试");return}
++  toast("本机已保存，正在同步",2200,"status");
+   closeSheet(false,true);
+   render();
+ }
+@@ -999,7 +986,7 @@
+ $("addSave").onclick=()=>{
+   const title=$("fTitle").value.trim(),content=$("fContent").value.trim();
+   if(!title||!content){toast("标题、原文必填");return}
+-  const item={id:"local-"+Date.now(),title,board:segVal("fBoard")||"mine",category:segVal("fCat")||"未分类",
++  const item={id:"local-"+crypto.randomUUID(),title,board:segVal("fBoard")||"mine",category:segVal("fCat")||"未分类",
+     content,plain:"",source_author:$("fAuthor").value.trim(),source_url:$("fUrl").value.trim(),
+     tags:[],variables:[],note:""};
+   if(item.board==="daily"){
+@@ -1015,7 +1002,7 @@
+   custom.unshift(item);save("pl_custom",custom);
+   board=item.board;cat="全部";$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false");
+   ["fTitle","fContent","fAuthor","fUrl"].forEach(id=>$(id).value="");
+-  toast("已保存",2200,"success");render();
++  toast("本机已保存，正在同步",2200,"status");render();
+ };
+ $("q").addEventListener("input",()=>{viewTouched=true;render({motion:"instant"})});
+ $("boards").addEventListener("click",e=>{const b=e.target.closest(".board");if(!b||b.dataset.b===board)return;viewTouched=true;board=b.dataset.b;cat="全部";tag="";render()});
+@@ -1074,7 +1061,7 @@
+     if(selected.has(id))selected.delete(id);else selected.add(id);
+     syncSelUI();renderBatch(lastItems);return;
+   }
+-  const dl=e.target.closest("[data-del]");if(dl){e.stopPropagation();const p=byId(dl.dataset.del);if(p&&confirm("删除「"+p.title+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});selected.delete(p.id);toast("已删除",2200,"success");render()}return}
++  const dl=e.target.closest("[data-del]");if(dl){e.stopPropagation();const p=byId(dl.dataset.del);if(p&&confirm("删除「"+p.title+"」？在所有设备上隐藏，原始模板不删除。")){setOverride(p.id,{deleted:true});selected.delete(p.id);toast("已删除",2200,"success");render()}return}
+   const cp=e.target.closest("[data-copy]");if(cp){e.stopPropagation();const card=cp.closest(".item"),p=byId(cp.dataset.copy);if(p)copyText(p.content,p.title,card?.querySelector(".copy"));return}
+   const card=e.target.closest(".item");if(!card)return;
+   const id=card.dataset.id;
+@@ -1115,7 +1102,7 @@
+     closeBatchMenu();if(!commitBatch(sel.filter(p=>p.category!==c),{category:c})){toast("移动失败，请重试");return}
+     setManaging(false);render();toast("已移动",2200,"success");return;
+   }
+-  if(t.id==="batchDel"&&confirm("删除已选 "+sel.length+" 条？只在本机隐藏，云端原始数据不受影响。")){
++  if(t.id==="batchDel"&&confirm("删除已选 "+sel.length+" 条？在所有设备上隐藏，原始模板不删除。")){
+     if(!commitBatch(sel,{deleted:true})){toast("删除失败，请重试");return}
+     setManaging(false);render();toast("已删除",2200,"success");
+   }
+@@ -1151,6 +1138,39 @@
+ });
+ segWire("fBoard");segWire("fCat");
+ renderSkeleton();
++let lastCloudKind="",migrationOrigin=null,migrationNonce=null,migrationIds=[],migrationFallback=!!new URLSearchParams(location.search).get("migrate")&&!window.opener;
++cloudSync=createPromptCloudSync({
++ snapshot:backupSnapshot,
++ busy:()=>document.body.classList.contains("sheet-open")||managing||$("addPanel").classList.contains("open")||$("catPanel").classList.contains("open"),
++ apply:d=>{overrides=d.pl_overrides;custom=d.pl_custom;customCats=d.pl_cats;renameMap=d.pl_rename;deletedCats=new Set(d.pl_delcats);stars=new Set(d.stars);catListDirty=true;render({motion:"instant"})},
++ status:(kind,detail,count)=>{
++  const labels={saved:"云端已保存",pending:"正在连接云端",syncing:"正在同步",offline:"暂未同步，修改保存在本机",error:"暂未同步",conflict:"同步冲突，修改未覆盖"};
++  $("cloudStateText").textContent=labels[kind]+(count?" · "+count+" 项待同步":"")+(kind==="error"&&detail?" · "+detail:"");
++  $("cloudState").hidden=kind==="saved"&&!migrationFallback;
++  $("cloudImport").hidden=!migrationFallback;
++  if(migrationFallback&&kind==="saved")$("cloudStateText").textContent="旧数据尚未迁移";
++  $("cloudRetry").hidden=!["offline","error"].includes(kind);$("cloudResolve").hidden=kind!=="conflict";
++  if(kind==="saved"&&lastCloudKind==="syncing")toast("已同步至云端",1800,"success");
++  if(kind==="saved"&&migrationOrigin&&migrationNonce&&!migrationIds.some(id=>cloudSync.operations().some(o=>o.id===id))){try{window.opener?.postMessage({type:"prompt-cloud-saved",nonce:migrationNonce},migrationOrigin)}catch{};migrationOrigin=null;migrationNonce=null;}
++  lastCloudKind=kind;
++ }
++});
++$("cloudRetry").onclick=()=>cloudSync.flush();$("cloudResolve").onclick=()=>cloudSync.resolve();
++$("cloudImport").onclick=async()=>{try{const doc=JSON.parse(await navigator.clipboard.readText());if(!validBackup(doc))throw Error("invalid");cloudSync.importSnapshot(doc.data);migrationFallback=false;history.replaceState(history.state,"",location.pathname);$("cloudImport").hidden=true;toast("正在迁移旧数据")}catch{toast("未读取到有效旧数据，请在旧网页复制旧数据")}};
++cloudSync.start();
++// Explicit migration from the original public GitHub page, never an automatic cross-origin read.
++{
++ const oldOrigin="https://telunju-ship-it.github.io",nonce=new URLSearchParams(location.search).get("migrate");
++ if(window.opener&&nonce&&/^[a-f0-9-]{36}$/.test(nonce)){
++  const receiver=event=>{
++   if(event.origin!==oldOrigin||event.source!==window.opener||event.data?.type!=="prompt-cloud-transfer"||event.data.nonce!==nonce)return;
++   if(!validBackup(event.data.doc)){toast("备份内容无效");return}
++   try{migrationOrigin=oldOrigin;migrationNonce=nonce;migrationIds=cloudSync.importSnapshot(event.data.doc.data);window.removeEventListener("message",receiver);toast("正在迁移本机修改");history.replaceState(history.state,"",location.pathname)}catch{toast("迁移失败，原设备数据保留")}
++  };
++  window.addEventListener("message",receiver);
++  window.opener.postMessage({type:"prompt-cloud-ready",nonce},oldOrigin);
++ }
++}
+ fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render();requestAnimationFrame(()=>{restoreViewState();if(TOUCH_SCREEN.matches&&!load("pl_touch_hint",false)){toast("点标题看用法，点正文看详情",4000);try{save("pl_touch_hint",true)}catch(e){}}})}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
+ </script>
+ </body>
