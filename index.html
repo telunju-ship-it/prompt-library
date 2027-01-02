@@ -34,7 +34,7 @@
   /* 焦点环：外环 = 控件圆角 + 间隙 + 环宽（按钮 8+2+2=12 / 嵌套按钮 4+2+2=8；输入框 8+2+1=11 / 面板输入 4+1+1=6） */
   :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   input:focus-visible,textarea:focus-visible,select:focus-visible{outline:1px solid var(--accent-line);outline-offset:2px}
-  .wrap{position:relative;max-width:1160px;margin:0 auto;padding:32px var(--pad-x) 64px}
+  .wrap{--filter-gap:16px;--filter-hit:44px;--filter-fill:32px;--filter-space:calc(var(--filter-gap) - (var(--filter-hit) - var(--filter-fill))/2);position:relative;max-width:1160px;margin:0 auto;padding:32px var(--pad-x) 64px}
   .titlerow{display:flex;align-items:center;gap:8px}
   .titlerow h1{flex:1;min-width:0}
   h1{font-family:var(--font);font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--text)}
@@ -61,12 +61,12 @@
   .managetoggle{height:44px;min-height:0;padding:0 8px;background:none;border:0;border-radius:var(--r-pill);color:var(--muted);font-size:14px;font-weight:400;cursor:pointer;flex:none;transition:color .15s var(--ease),background-color .15s var(--ease)}
   .managetoggle:hover{color:var(--text);background:var(--surface)}
   .managetoggle[aria-pressed="true"]{color:var(--accent-strong);background:var(--accent-bg)}
-  /* 分类筛选栏：选项居中、编辑入口靠右；背景贴合字形，44px 目标保证好点选。 */
-  .cats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 0;padding:0 calc(64px + 12px);align-items:center;background:none;border:0;position:relative;min-height:44px}
-  .cat{position:relative;min-width:44px;max-width:100%;min-height:0;height:44px;background:none;border:0;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1.5;font-weight:500;color:var(--muted);cursor:pointer;border-radius:var(--r-pill);transition:color .15s var(--ease)}
+  /* 分类筛选栏：背景边缘上下 16px，44px 热区与 32px 可见底之间的 6px 自动扣除；文字仍光学上移 1px。 */
+  .cats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:var(--filter-space) 0 0;padding:0 calc(64px + 12px);align-items:center;background:none;border:0;position:relative;min-height:var(--filter-hit)}
+  .cat{position:relative;min-width:44px;max-width:100%;min-height:0;height:var(--filter-hit);background:none;border:0;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;line-height:1.5;font-weight:500;color:var(--muted);cursor:pointer;border-radius:var(--r-pill);transition:color .15s var(--ease)}
   .cat:hover{color:var(--text)}
   .cat.on{color:var(--accent-strong)}
-  .cat.on .ct::before{content:"";position:absolute;z-index:-1;left:-8px;right:-8px;top:50%;height:32px;transform:translateY(-50%);background:var(--accent-bg);border-radius:var(--r-pill);pointer-events:none}
+  .cat.on .ct::before{content:"";position:absolute;z-index:-1;left:-8px;right:-8px;top:calc(50% + 1px);height:var(--filter-fill);transform:translateY(-50%);background:var(--accent-bg);border-radius:var(--r-pill);pointer-events:none}
   .manage{position:absolute;right:0;top:0;min-height:0;height:44px;display:inline-flex;background:none;border:0;padding:0 8px;align-items:center;justify-content:center;font-size:14px;line-height:1.5;font-weight:400;color:var(--muted);cursor:pointer;margin-right:-8px;border-radius:var(--r-pill);transition:color .15s var(--ease),background-color .15s var(--ease)}
   .manage:hover{color:var(--text);background:var(--surface)}
   /* 中文字体墨迹重心偏下约 1px，标签上移 1px 让文字在按钮盒内视觉居中 */
@@ -110,7 +110,7 @@
   #catPanel .btn::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
   .hint{font-size:14px;line-height:1.5;color:var(--muted);margin-top:8px}
   /* 卡片网格：去描边、去阴影，靠 #14171C 表面与 #0D0F12 画布的明度差 + 12px 间距分组；同行自动等高 */
-  #list{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:24px}
+  #list{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:var(--filter-space)}
   @media(max-width:640px){#list{grid-template-columns:minmax(0,1fr);gap:8px}}
   .item{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--surface);border:0;border-radius:var(--r-card);padding:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .15s var(--ease),box-shadow .15s var(--ease);--card-bg:var(--surface)}
   .item:hover{background:var(--surface-hover);--card-bg:var(--surface-hover);box-shadow:inset 0 0 0 1px var(--edge-strong)}
