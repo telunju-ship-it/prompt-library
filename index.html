@@ -147,6 +147,9 @@
   /* 手机点标题查看可滚动说明，标题不触发系统选词菜单。 */
   @media(any-pointer:coarse){.title[aria-describedby]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
   .touch-note{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:19;max-width:480px;max-height:60vh;overflow:auto;margin:0 auto;background:var(--tooltip-bg);color:var(--tooltip-text);border-radius:var(--r-base);padding:16px;box-shadow:var(--panel-shadow);font-size:14px;line-height:1.6}
+  .backup-panel{margin:24px 0 0;color:var(--muted);font-size:14px}
+  .backup-panel summary{cursor:pointer;width:fit-content;padding:8px 0}
+  .backup-panel p{margin:4px 0 8px;max-width:540px}
   .touch-note[hidden]{display:none}
   .touch-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .touch-note-head strong{font-size:16px;line-height:1.5}
@@ -313,6 +316,11 @@
   </div>
   <div class="batchbar" id="batchbar"><div class="batch-in" id="batchInner"></div></div>
   <div id="list"></div>
+  <details class="backup-panel"><summary>本机备份</summary>
+    <p>新增、编辑、分类及删除记录仅保存在本机。换设备或清除浏览记录前，请导出备份。</p>
+    <div class="rowbtns"><button class="btn ghost" id="backupExport">导出备份</button><button class="btn ghost" id="backupImport">恢复备份</button></div>
+    <input type="file" id="backupFile" accept=".json,application/json" hidden>
+  </details>
 </main>
 <div class="sheetwrap" id="sheetwrap" aria-hidden="true"></div>
 <div class="touch-note" id="touchNote" role="dialog" aria-label="使用说明" hidden>
@@ -346,10 +354,64 @@ function restoreViewState(){
 }
 let stars;try{stars=new Set(JSON.parse(localStorage.getItem("stars")||"[]"))}catch(e){stars=new Set()}let overrides=load("pl_overrides",{}),custom=load("pl_custom",[]),
     customCats=load("pl_cats",[]),renameMap=load("pl_rename",{}),deletedCats=new Set(load("pl_delcats",[]));
+// Only the app's data keys, never unrelated browser storage.
+const BACKUP_KEYS=["pl_overrides","pl_custom","pl_cats","pl_rename","pl_delcats","stars"];
+const BACKUP_DEFAULTS=[{},[],[],{},[],[]];
+function backupSnapshot(){return Object.fromEntries(BACKUP_KEYS.map((k,i)=>[k,load(k,BACKUP_DEFAULTS[i])]))}
+function validBackup(doc){
+  const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
+  const safeKey=k=>!["__proto__","constructor","prototype"].includes(k);
+  const strings=v=>Array.isArray(v)&&v.every(x=>typeof x==="string"&&safeKey(x));
+  const patch=v=>obj(v)&&Object.entries(v).every(([k,x])=>safeKey(k)&&(
+    ["title","content","category","board","source_author","source_url","plain","note","when","not_when","failure","id","updated","version"].includes(k)?typeof x==="string":
+    ["tags","variables"].includes(k)?strings(x):k==="deleted"?typeof x==="boolean":false
+  ));
+  if(!obj(doc)||doc.format!=="prompt-library-backup"||doc.version!==1||!obj(doc.data))return false;
+  const d=doc.data;
+  return Object.keys(d).length===BACKUP_KEYS.length&&BACKUP_KEYS.every(k=>Object.hasOwn(d,k))&&
+    obj(d.pl_overrides)&&Object.entries(d.pl_overrides).every(([k,v])=>safeKey(k)&&patch(v)&&!Object.hasOwn(v,"id"))&&
+    Array.isArray(d.pl_custom)&&d.pl_custom.every(v=>patch(v)&&typeof v.id==="string"&&v.id.startsWith("local-")&&typeof v.title==="string"&&typeof v.content==="string"&&typeof v.category==="string"&&["mine","daily"].includes(v.board))&&
+    new Set(d.pl_custom.map(v=>v.id)).size===d.pl_custom.length&&
+    strings(d.pl_cats)&&strings(d.pl_delcats)&&strings(d.stars)&&
+    obj(d.pl_rename)&&Object.entries(d.pl_rename).every(([k,v])=>safeKey(k)&&typeof v==="string"&&safeKey(v));
+}
+function restoreBackup(doc){
+  if(!validBackup(doc))return false;
+  const old=BACKUP_KEYS.map(k=>localStorage.getItem(k));
+  try{
+    // Free space before writing, so an equally sized replacement works even near quota.
+    BACKUP_KEYS.forEach(k=>localStorage.removeItem(k));
+    BACKUP_KEYS.forEach(k=>save(k,doc.data[k]));
+    if(BACKUP_KEYS.some(k=>localStorage.getItem(k)!==JSON.stringify(doc.data[k])))throw Error("verify");
+    return true;
+  }catch(e){
+    try{BACKUP_KEYS.forEach(k=>localStorage.removeItem(k));BACKUP_KEYS.forEach((k,i)=>{if(old[i]!==null)localStorage.setItem(k,old[i])})}catch(_){}
+    return false;
+  }
+}
+function exportBackup(){
+  const doc={format:"prompt-library-backup",version:1,createdAt:new Date().toISOString(),data:backupSnapshot()};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:"application/json"}));
+  const a=document.createElement("a");a.href=url;a.download="prompt-library-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$("backupExport").onclick=()=>{try{exportBackup()}catch(e){toast("导出失败，请重试")}};
+$("backupImport").onclick=()=>$("backupFile").click();
+$("backupFile").onchange=async e=>{
+  const f=e.target.files?.[0];e.target.value="";if(!f)return;
+  try{
+    if(f.size>10000000)throw Error("size");
+    const doc=JSON.parse(await f.text());
+    if(!validBackup(doc)){toast("不是有效的 Prompt 库备份");return}
+    if(!confirm("恢复备份会替换当前设备的本机修改，不改变每日收集的云端原文。已有修改请先导出备份。确定恢复？"))return;
+    if(!restoreBackup(doc)){toast("恢复失败，请保留备份文件");return}
+    location.reload();
+  }catch(e){toast("无法读取备份，请检查文件")}
+};
 const REDUCE=window.matchMedia("(prefers-reduced-motion:reduce)");
 let toastTimer=0;
 const ICON_OK='<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm3.56 5.16a.8.8 0 0 0-1.14-1.12L7.06 8.9l-1.5-1.5a.8.8 0 1 0-1.12 1.14l2.08 2.08a.8.8 0 0 0 1.13 0l4.91-4.46z"/></svg>';
-function toast(t){const el=$("toast");el.innerHTML=ICON_OK+"<span>"+esc(t)+"</span>";el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2200)}
+function toast(t,duration=2200){const el=$("toast");el.innerHTML=ICON_OK+"<span>"+esc(t)+"</span>";el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),duration)}
 async function copyText(text,title,btn){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}toast(ok?"已复制":"复制失败，请手动复制");if(ok&&btn&&btn.classList.contains("copy")){btn.classList.add("copied");clearTimeout(btn._ct);btn._ct=setTimeout(()=>btn.classList.remove("copied"),1200)}}
 function eff(p){const o=overrides[p.id]||{},old=["动手前","做的时候","做完后"],oc=o.category&&!old.includes(o.category)?o.category:null;return{...p,...o,category:oc||renameMap[p.category]||p.category,board:o.board||p.board||"mine"}}
 function all(){return[...prompts,...custom].map(eff).filter(p=>!p.deleted)}
@@ -380,7 +442,7 @@ function noteTip(p){
       const original=DAILY_USAGE[p.id],changed=original&&original.signature!==contentSignature(p.content),usage=changed?{}:(original||{}),
         when=changed?"正文已修改，请结合当前内容判断适用场景。":note||(p.when||"").trim();
       if(when)segs.push(["什么时候用",when.replace(/最\s*predictable\s*的/gi,"千篇一律的").replace(/\bpredictable\b/gi,"千篇一律")]);
-      segs.push(["怎么用",usage.how||"先阅读正文，补充自己的实际情况，再按正文提示使用。"]);
+      segs.push(["怎么用",usage.how||"尚未整理具体用法，请先核对原文中的要求、所需材料和适用条件。"]);
       segs.push(["在哪用",usage.where||"以正文提到的工具与使用条件为准。"]);
     }else{
       if(note)segs.push(["使用说明",note]);
@@ -459,15 +521,15 @@ function renderBatch(items){
     if(batchKey){batchKey="";clearTimeout(batchTimer);batchTimer=setTimeout(()=>{if(!bar.classList.contains("open"))inner.innerHTML=""},240)}
   }
 }
-function srcHTML(p){const au=String(p.source_author||"").trim();if(!au||au==="无")return'<span class="src-empty">未标注</span>';return p.source_url?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(au)}</a>`:esc(au)}
+function srcHTML(p){const au=String(p.source_author||"").trim();if(!au||au==="无")return'<span class="src-empty">未标注</span>';return /^https?:\/\//i.test(String(p.source_url||""))?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(au)}</a>`:esc(au)}
 function cardHTML(p){
   const tt=p.title||"无",ct=p.content||"无",sh=srcHTML(p),on=selected.has(p.id);
   return `
     <article class="item${on?" selected":""}" data-id="${esc(p.id)}">
       <div class="head">
         <label class="selwrap"><input type="checkbox" class="sel" data-sel="${esc(p.id)}"${on?" checked":""} aria-label="选择「${esc(tt)}」"></label>
-        <h2 class="title" tabindex="0"${p.note||p.when?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
-        ${p.note||p.when?`<span class="notetip" id="note-${esc(p.id)}" role="tooltip">${noteTip(p)}</span>`:""}
+        <h2 class="title" tabindex="0"${p.board==="daily"||p.note||p.when?` aria-describedby="note-${esc(p.id)}"`:""}>${esc(tt)}</h2>
+        ${p.board==="daily"||p.note||p.when?`<span class="notetip" id="note-${esc(p.id)}" role="tooltip">${noteTip(p)}</span>`:""}
         <button class="copy" data-copy="${esc(p.id)}" aria-label="复制「${esc(tt)}」"><span class="tx">复制</span><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M13.7 4.3a1 1 0 0 0-1.4 0L6.6 10 4.1 7.5a1 1 0 0 0-1.4 1.4l3.2 3.2a1 1 0 0 0 1.4 0l6.4-6.4a1 1 0 0 0 0-1.4z"/></svg></button>
         <button class="del" data-del="${esc(p.id)}" aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
       </div>
@@ -597,8 +659,15 @@ function toggleCatPanel(){
 }
 // 详情页占用一条同地址浏览记录，让手机系统返回先关闭详情。
 const SHEET_HISTORY_KEY="__pl_sheet";
-let sheetHistoryToken="",sheetHistorySeq=0,sheetHistoryReturning=false,pendingSheetOpen=null;
-function enterSheetHistory(){
+let sheetHistoryToken="",sheetHistorySeq=0,sheetHistoryReturning=false,pendingSheetOpen=null,pendingNoteOpen=null,overlayKind="",sheetOriginal=null;
+let historyReturnTimer=0;
+function finishOverlayReturn(){
+  clearTimeout(historyReturnTimer);sheetHistoryReturning=false;
+  const next=pendingSheetOpen,note=pendingNoteOpen;pendingSheetOpen=null;pendingNoteOpen=null;
+  if(next)openSheet(next);else if(note)showTouchNote(note);
+}
+function enterSheetHistory(kind="sheet"){
+  overlayKind=kind;
   if(sheetHistoryToken)return;
   try{
     const current=window.history.state;
@@ -609,32 +678,39 @@ function enterSheetHistory(){
   }catch(e){}
 }
 function leaveSheetHistory(fromHistory){
-  const token=sheetHistoryToken;sheetHistoryToken="";
+  const token=sheetHistoryToken;sheetHistoryToken="";overlayKind="";
   if(fromHistory||!token)return;
   try{
     if(window.history.state?.[SHEET_HISTORY_KEY]===token){
       sheetHistoryReturning=true;window.history.back();
+      historyReturnTimer=setTimeout(()=>{if(sheetHistoryReturning)finishOverlayReturn()},500);
     }
   }catch(e){sheetHistoryReturning=false}
 }
 window.addEventListener("popstate",e=>{
   if(sheetHistoryReturning){
-    sheetHistoryReturning=false;
-    const next=pendingSheetOpen;pendingSheetOpen=null;
-    if(next)openSheet(next);
-    return;
+    finishOverlayReturn();return;
   }
-  if(sheetHistoryToken&&e.state?.[SHEET_HISTORY_KEY]!==sheetHistoryToken)closeSheet(true);
+  if(sheetHistoryToken&&e.state?.[SHEET_HISTORY_KEY]!==sheetHistoryToken){
+    if(overlayKind==="note")closeTouchNote(true);
+    else closeSheet(true);
+  }
 });
 function autoGrow(){
   if(!sheetBodyEl)return;
   sheetBodyEl.style.height="auto";
   sheetBodyEl.style.height=Math.max(240,sheetBodyEl.scrollHeight)+"px";
 }
-function closeSheet(fromHistory=false){
+function closeSheet(fromHistory=false,force=false){
   const w=$("sheetwrap");
-  sheetDraft=null;sheetId="";sheetBodyEl=null;
   if(!w.classList.contains("open"))return;
+  const titleEl=w.querySelector("[data-s-title]"),bodyEl=w.querySelector("[data-s-body]");
+  const changed=sheetOriginal&&sheetDraft&&(titleEl.value!==sheetOriginal.title||bodyEl.value!==sheetOriginal.content||sheetDraft.category!==sheetOriginal.category);
+  if(changed&&!force&&!confirm("有尚未保存的修改。确定放弃并返回？")){
+    if(fromHistory){sheetHistoryToken="";enterSheetHistory()}
+    return;
+  }
+  sheetDraft=null;sheetOriginal=null;sheetId="";sheetBodyEl=null;
   w.classList.remove("open");w.setAttribute("aria-hidden","true");
   document.body.classList.remove("sheet-open");
   leaveSheetHistory(fromHistory);
@@ -644,7 +720,7 @@ function closeSheet(fromHistory=false){
   lastFocus=null;
 }
 function openSheet(p){
-  if(sheetHistoryReturning){pendingSheetOpen=p;return}
+  if(sheetHistoryReturning){pendingSheetOpen=p;pendingNoteOpen=null;return}
   const w=$("sheetwrap");
   clearTimeout(sheetTimer);
   const wasOpen=w.classList.contains("open");
@@ -671,7 +747,7 @@ function openSheet(p){
       <div class="sheet-savebar"><button class="btn sheet-save" data-s-save>保存</button></div>
     </aside>`;
   w.dataset.id=p.id;
-  sheetId=p.id;sheetDraft={title:tt,content:raw,category:p.category};
+  sheetId=p.id;sheetDraft={title:tt,content:raw,category:p.category};sheetOriginal={...sheetDraft};
   const titleEl=w.querySelector("[data-s-title]"),bodyEl=w.querySelector("[data-s-body]");
   // 标题/正文用 value 属性写入（不经 innerHTML），保留开头换行与全部原始内容；编辑只改草稿，不落盘
   titleEl.value=tt;bodyEl.value=raw;sheetBodyEl=bodyEl;
@@ -679,7 +755,7 @@ function openSheet(p){
   bodyEl.oninput=()=>{if(sheetDraft)sheetDraft.content=bodyEl.value;autoGrow()};
   w.querySelector("[data-s-save]").onclick=saveSheet;
   w.querySelector("[data-s-copy]").onclick=()=>copyText(bodyEl.value.trim()||"无",titleEl.value.trim()||"无");
-  w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});toast("已删除");closeSheet();render()}};
+  w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});toast("已删除");closeSheet(false,true);render()}};
   w.querySelectorAll("[data-s-cat]").forEach(b=>b.onclick=()=>{
     if(!sheetDraft)return;
     sheetDraft.category=b.dataset.cat;
@@ -705,10 +781,10 @@ function saveSheet(){
   const title=sheetDraft.title.trim()||"无",content=sheetDraft.content===""?"无":sheetDraft.content;
   if(!commitOverride(sheetId,{title,content,category:sheetDraft.category})){toast("保存失败，请重试");return}
   toast("保存成功");
-  closeSheet();
+  closeSheet(false,true);
   render();
 }
-// 只有点到面板外侧（遮罩）才关闭并丢弃草稿；点面板内部标题/正文/按钮/空白处都不关闭
+// 遮罩关闭时仅在草稿有变化时确认；面板内不会误关
 $("sheetwrap").onclick=e=>{if(!e.target.closest(".sheet"))closeSheet()};
 // 原子保存标题、正文和分类：写入后逐项回读；异常回滚内存并保留草稿。
 function commitOverride(id,patch){
@@ -793,11 +869,17 @@ $("manageToggle").onclick=()=>setManaging(!managing);
 // 手机轻点标题看用法；正文和空白仍用于打开卡片，电脑点击不变。
 const TOUCH_SCREEN=window.matchMedia("(hover:none) and (pointer:coarse)");
 let recentTitlePointer=null,suppressOutsideClick=false;
-function closeTouchNote(){$("touchNote").hidden=true}
+function closeTouchNote(fromHistory=false){
+  if($("touchNote").hidden)return;
+  $("touchNote").hidden=true;leaveSheetHistory(fromHistory===true);
+}
 function showTouchNote(title){
+  if(sheetHistoryReturning){pendingNoteOpen=title;pendingSheetOpen=null;return}
+  const wasHidden=$("touchNote").hidden;
   const tip=title.parentElement.querySelector(".notetip");
   $("touchNoteTitle").textContent=title.textContent||"使用说明";
   $("touchNoteBody").innerHTML=tip?tip.innerHTML:"<p>暂无使用说明</p>";$("touchNote").hidden=false;
+  if(wasHidden)enterSheetHistory("note");
   $("touchNoteClose").focus({preventScroll:true});
 }
 $("touchNoteClose").addEventListener("click",closeTouchNote);
@@ -892,7 +974,7 @@ document.addEventListener("keydown",e=>{
 });
 segWire("fBoard");segWire("fCat");
 renderSkeleton();
-fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render();requestAnimationFrame(restoreViewState)}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
+fetch("prompts.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{prompts=d;render();requestAnimationFrame(()=>{restoreViewState();if(TOUCH_SCREEN.matches&&!load("pl_touch_hint",false)){toast("轻点标题看用法，点正文打开详情",5500);try{save("pl_touch_hint",true)}catch(e){}}})}).catch(e=>{$("list").innerHTML='<div class="empty">加载失败，刷新</div>'});
 </script>
 </body>
 </html>

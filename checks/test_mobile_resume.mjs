@@ -48,7 +48,7 @@ function interactionFixture(mobile=true,hasNote=true){
   const target=(kind)=>({closest:s=>s==='.item'?card:s==='.title'&&kind==='title'?title:s==='[data-copy]'&&kind==='copy'?copy:s==='a'&&kind==='link'?link:null});
   const noteTitle={textContent:''},nodes={list,touchNoteClose:close,touchNote:panel,touchNoteBody:body,touchNoteTitle:noteTitle};
   const opened=[],copied=[],selected=new Set(),context=vm.createContext({$:id=>nodes[id],document:doc,
-    window:{matchMedia:()=>({matches:mobile}),getSelection:()=>''},managing:false,selected,
+    sheetHistoryReturning:false,enterSheetHistory:()=>{},leaveSheetHistory:()=>{},window:{matchMedia:()=>({matches:mobile}),getSelection:()=>''},managing:false,selected,
     byId:id=>({id,content:'原文'}),openSheet:p=>opened.push(p.id),syncSelUI:()=>{},renderBatch:()=>{},lastItems:[],copyText:content=>copied.push(content),confirm:()=>false});
   vm.runInContext(section('// 手机轻点标题看用法','$("batchbar").addEventListener("click"'),context);
   function event(kind,pointerType){return {target:target(kind),pointerType,prevented:false,stopped:false,preventDefault(){this.prevented=true},stopImmediatePropagation(){this.stopped=true},stopPropagation(){}}}

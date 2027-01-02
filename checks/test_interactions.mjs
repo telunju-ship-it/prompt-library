@@ -39,7 +39,8 @@ for(const id of Object.keys(SEARCH_KEYWORDS))assert.ok(byId(id),`关键词对应
   assert.match(noteTip(byId('daily-rewind-retry')),/Claude Code：先在终端操作/);
   assert.match(noteTip(byId('daily-fake-door')),/假门测试：/);
   assert.match(noteTip({id:'new',board:'daily',note:'<script>坏内容</script>'}),/&lt;script&gt;/);
-  assert.match(noteTip({id:'new',board:'daily',note:'新条目'}),/以正文提到的工具与使用条件为准/);
+  assert.match(noteTip({id:'new',board:'daily',note:'新条目'}),/尚未整理具体用法/);
+  assert.match(noteTip({id:'new',board:'daily'}),/尚未整理具体用法/);
   assert.match(noteTip(byId('daily-ban-obvious')),/千篇一律/);
   assert.match(byId('daily-ban-obvious').note,/predictable/,'展示层不能改变原始备注');
   const edited=noteTip({...byId('daily-fake-door'),content:'已替换为另一段正文'});
@@ -104,7 +105,7 @@ function fixture(){
     document:{activeElement:null,body:{classList:classes()},contains:()=>false},
     sheetDraft:null,sheetId:'',sheetBodyEl:null,sheetTimer:0,lastFocus:null,custom:[],overrides:{},
     localStorage:{getItem:key=>disk[key]??null},save(key,val){if(context.failSave)throw Error('storage full');disk[key]=JSON.stringify(val)},
-    toast:t=>messages.push(t),render:()=>{},setTimeout:()=>0,clearTimeout:()=>{},copyText:()=>{},confirm:()=>false
+    toast:t=>messages.push(t),render:()=>{},setTimeout:()=>0,clearTimeout:()=>{},copyText:()=>{},confirm:()=>true
   });
   vm.runInContext(section('const SHEET_HISTORY_KEY=','function setOverride('),context);
   return {context,disk,messages,buttons,title,body,saveButton,w,history};
@@ -119,6 +120,23 @@ function fixture(){
   assert.ok(!f.w.classList.contains('open'));assert.equal(f.history.index,0);
   assert.equal(f.history.backs,1,'系统返回只应回退一次');assert.equal(f.disk.pl_overrides,undefined);
   f.context.openSheet(p);assert.equal(f.body.value,'原文','返回后未保存的正文应丢弃');
+}
+// Cancelling Back after editing restores the history entry and preserves all fields.
+{
+  const f=fixture(),p={id:'one',title:'原题',content:'原文',category:'规则'};
+  f.context.openSheet(p);f.body.value='保留草稿';f.title.value='新标题';f.buttons[1].onclick();
+  f.context.confirm=()=>false;f.history.back();f.history.flush();
+  assert.ok(f.w.classList.contains('open'));assert.equal(f.history.index,1);
+  assert.equal(f.body.value,'保留草稿');assert.equal(f.title.value,'新标题');
+  f.context.closeSheet();assert.ok(f.w.classList.contains('open'));
+  f.saveButton.onclick();f.history.flush();
+  assert.equal(JSON.parse(f.disk.pl_overrides).one.content,'保留草稿');assert.equal(f.history.index,0);
+}
+// Unchanged drafts never prompt.
+{
+  const f=fixture();f.context.openSheet({id:'one',title:'原题',content:'原文',category:'规则'});
+  f.context.confirm=()=>{throw Error('unexpected confirmation')};f.context.closeSheet();f.history.flush();
+  assert.ok(!f.w.classList.contains('open'));
 }
 // Closing manually or saving consumes the detail entry and doesn't trap later Back navigation.
 {
