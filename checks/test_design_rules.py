@@ -82,6 +82,11 @@ chk("新建行：同高 32 / 按钮自适应宽 + 500 字重 / 输入框无描�
 chk("详情面板：悬浮保存栏不随滚动 + 底部留白 64 + 按钮 44", "position:absolute" in rule(".sheet-savebar") and "pointer-events:none" in rule(".sheet-savebar") and "padding:24px 24px 64px" in rule(".sheet-scroll") and "height:44px" in rule(".sheet-save") and "pointer-events:auto" in rule(".sheet-save"))
 chk("提示词数据未改动（只改展示层）", root.joinpath("prompts.json").is_file())
 
+# 2027-01-02：防止光学间距在后续改版回归；尺寸证据仍以 Chromium 实测为准。
+chk("窄屏标题首行与操作底中心对齐", bool(re.search(r"@media\(max-width:900px\).*?\.title\{margin-top:4px;",css,re.S)) and ".managing .selwrap{align-self:flex-start;height:32px}" in css)
+chk("复制与删除44px热区不互相侵入", "inset:-6px 0" in rule(".head .copy::after") and "left:-4px;right:-8px" in rule(".head .del::after") and "margin-left:4px" in rule(".head .copy,.head .del"))
+chk("编辑分类可见底与详情光学分组", "inset:6px 0" in rule(".manage:hover::before") and "margin-top:12px" in rule(".sheet-scroll > .sheet-cats") and "margin-top:4px" in rule(".sheet-scroll > .sheet-title-input") and "margin-top:8px" in rule(".sheet-scroll > .sheet-body-input"))
+
 colors = sorted(set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}", css)))
 print("颜色清单", " ".join(colors))
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")

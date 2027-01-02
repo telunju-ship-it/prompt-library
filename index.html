@@ -68,7 +68,9 @@
   .cat.on{color:var(--accent-strong)}
   .cat.on .ct::before{content:"";position:absolute;z-index:-1;left:-8px;right:-8px;top:calc(50% + 1px);height:var(--filter-fill);transform:translateY(-50%);background:var(--accent-bg);border-radius:var(--r-pill);pointer-events:none}
   .manage{position:absolute;right:0;top:0;min-height:0;height:44px;display:inline-flex;background:none;border:0;padding:0 8px;align-items:center;justify-content:center;font-size:14px;line-height:1.5;font-weight:400;color:var(--muted);cursor:pointer;margin-right:-8px;border-radius:var(--r-pill);transition:color .15s var(--ease),background-color .15s var(--ease)}
-  .manage:hover{color:var(--text);background:var(--surface)}
+  .manage{isolation:isolate}
+  .manage:hover{color:var(--text)}
+  .manage:hover::before{content:"";position:absolute;inset:6px 0;background:var(--surface);border-radius:var(--r-pill);z-index:-1;pointer-events:none}
   /* 中文字体墨迹重心偏下约 1px，标签上移 1px 让文字在按钮盒内视觉居中 */
   .cat .ct,.manage .ct{position:relative;top:-1px}
   .cat .ct{z-index:0;min-width:0;max-width:100%}
@@ -117,7 +119,11 @@
   .item.selected{background:var(--surface-selected);--card-bg:var(--surface-selected);box-shadow:inset 2px 0 0 var(--accent)}
   .item.leaving{pointer-events:none;z-index:1}
   .head{position:relative;display:flex;align-items:center;gap:0;height:32px;min-height:32px;flex:none}
+  /* Visual controls remain 32px high; touch hit areas must not overlap a neighbour. */
   .head .copy,.head .del{margin-left:4px}
+  .head .copy{position:relative}
+  .head .copy::after{content:"";position:absolute;inset:-6px 0}
+  .head .del::after{left:-4px;right:-8px}
   /* 复选框默认零宽隐藏，选中或进入批量管理后显示。 */
   .selwrap{width:0;height:24px;margin-right:0;display:grid;place-items:center;flex:none;cursor:pointer;opacity:0;overflow:hidden;transition:opacity .15s var(--ease),width .18s var(--ease-out),margin-right .18s var(--ease-out)}
   .item.selected .selwrap,.managing .selwrap{opacity:1;width:20px;margin-right:4px}
@@ -234,7 +240,7 @@
   .sheetwrap.open .sheet-scrim{opacity:1;transition:opacity .2s var(--ease-out)}
   .sheet{border-radius:var(--r-drawer) 0 0 var(--r-drawer);position:absolute;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--surface);border-left:0;box-shadow:var(--sheet-shadow);padding:0;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateX(24px);transition:opacity .14s var(--ease),transform .16s var(--ease)}
   .sheetwrap.open .sheet{opacity:1;transform:none;transition:opacity .2s var(--ease-out),transform .22s var(--ease-out)}
-  .sheet-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;scroll-padding-bottom:64px;padding:24px 24px 64px;display:flex;flex-direction:column;gap:16px}
+  .sheet-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;scroll-padding-bottom:64px;padding:24px 24px 64px;display:flex;flex-direction:column;gap:0}
   .sheet-savebar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:flex-end;padding:12px 24px;background:linear-gradient(to top,var(--surface) 40%,transparent);pointer-events:none}
   .sheet-save{pointer-events:auto;height:44px;padding:0 24px;box-shadow:var(--panel-shadow)}
   .sheet-bar{display:flex;align-items:center;gap:8px;flex:none}
@@ -259,7 +265,17 @@
   .draft-confirm-actions .btn{height:44px;min-width:44px}
   .sheet-cats .movecat:active{opacity:.7}
   .draft-confirm-box p{margin:0 0 16px}.draft-confirm-actions{display:flex;justify-content:flex-end;gap:8px}
+  /* Optical rhythm: discount invisible space in the 44px title/category targets.
+     Controls keep their full hit areas; only inter-group gaps change. */
   .sheet .source{height:auto;flex:none}
+  .sheet-scroll > .source{margin-top:16px}
+  .sheet-scroll > .sheet-cats{margin-top:12px}
+  .sheet-scroll > .sheet-title-input{margin-top:4px}
+  .sheet-scroll > .sheet-body-input{margin-top:8px}
+  @media(pointer:coarse){
+    .sheet-scroll > .sheet-cats{margin-top:8px}
+    .sheet-scroll > .sheet-title-input{margin-top:0}
+  }
   .sheet-title-input{flex:none;font-family:inherit;font-size:20px;line-height:1.25;font-weight:600;color:var(--text);background:transparent;border:0;border-radius:var(--r-input);padding:0 8px;margin-inline:-8px;min-height:44px;height:2.2em;width:calc(100% + 16px);cursor:text;transition:background-color .15s var(--ease)}
   .sheet-title-input:focus{outline:none;background:var(--surface-2)}
   .sheet-title-input:focus-visible{outline:none;background:var(--surface-3)}
@@ -307,8 +323,8 @@
   /* 窄卡片（≤900px 双列变窄）允许标题两行，按钮与首行对齐，避免长标题被截断 */
   @media(max-width:900px){
     .head{align-items:flex-start;height:auto;min-height:32px}
-    .managing .selwrap{align-self:flex-start}
-    .title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    .managing .selwrap{align-self:flex-start;height:32px}
+    .title{margin-top:4px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   }
   @media(max-width:640px){
     .cats{justify-content:flex-start;padding-left:0;padding-right:calc(64px + 12px)}
@@ -322,7 +338,7 @@
     .sheetwrap .sheet,.sheetwrap.open .sheet{opacity:1;transform:none;transition:none;width:100%;box-shadow:none}
     .sheet-scrim{display:none}
     .sheet-bar{position:sticky;top:0;z-index:3;background:var(--surface);justify-content:space-between}
-    .sheet-back{display:inline-flex;align-items:center;justify-content:center}
+    .sheet-back{display:inline-flex;align-items:center;justify-content:center;margin-left:-8px}
     .draft-confirm{top:var(--sheet-vv-top,0px);bottom:auto;height:var(--sheet-vv-height,100dvh)}
     .sheet-savebar{bottom:0}
     :root{--pad-x:16px}
