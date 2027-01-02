@@ -91,7 +91,7 @@ chk("列表与详情复用复制按钮 HTML 和样式，操作反馈一致", "fu
 chk("导航选中蓝条距文字行盒4px，厚2px，触屏保留原热区", "bottom:calc(var(--board-pad-y) - 6px);height:2px" in rule(".board::after") and "--board-pad-y:8px" in rule(".board") and ".board{--board-pad-y:12px}" in css)
 chk("不再渲染底部本机备份板块", 'class="backup-panel"' not in html and 'id="backupExport"' not in html and 'id="backupImport"' not in html)
 manifest=json.loads(root.joinpath("manifest.json").read_text(encoding="utf-8"))
-chk("PWA不使用旧紫色，系统栏跟随页面深浅色", manifest.get("theme_color")=="#0D0F12" and manifest.get("background_color")=="#0D0F12" and 'pageColorScheme.matches?"#0D0F12":"#F2F3F6"' in html and 'manifest.json?v=' in html)
+chk("PWA不使用旧紫色，系统栏跟随页面深浅色", manifest.get("theme_color")=="#0D0F12" and manifest.get("background_color")=="#0D0F12" and 'pageColorScheme.matches?"#0D0F12":"#F2F3F6"' in html and '<link rel="manifest" href="manifest.json">' in html and 'manifest.json?' not in html and manifest.get("start_url")==".")
 colors = sorted(set(c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}", css)))
 print("颜色清单", " ".join(colors))
 print(f"\n{len(fails)} FAIL" if fails else "\nALL PASS")
