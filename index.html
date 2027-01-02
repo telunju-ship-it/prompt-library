@@ -217,10 +217,12 @@
   .sheet-cats-lbl{font-size:12px;line-height:1.5;color:var(--muted);margin-right:12px;white-space:nowrap;font-weight:500}
   .sheet-cats .movecat{position:relative;background:transparent;isolation:isolate;padding:0 8px}
   .sheet-cats .movecat.on{background:transparent}
-  .sheet-cats .movecat.on::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:28px;background:var(--accent-bg);border-radius:4px;z-index:-1}
+  .sheet-cats .movecat.on::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:2em;background:var(--accent-bg);border-radius:var(--r-nest);z-index:-1}
   .draft-confirm{position:fixed;inset:0;z-index:30;background:var(--scrim);display:grid;place-items:center;padding:24px}
   .draft-confirm[hidden]{display:none}
-  .draft-confirm-box{background:var(--panel);color:var(--text);border-radius:8px;padding:20px;width:min(320px,100%);box-shadow:var(--panel-shadow)}
+  .draft-confirm-box{background:var(--panel);color:var(--text);border-radius:var(--r-base);padding:24px;width:min(320px,100%);box-shadow:var(--panel-shadow)}
+  .draft-confirm-actions .btn{height:44px;min-width:44px}
+  .sheet-cats .movecat:active{opacity:.7}
   .draft-confirm-box p{margin:0 0 16px}.draft-confirm-actions{display:flex;justify-content:flex-end;gap:8px}
   .sheet .source{height:auto;flex:none}
   .sheet-title-input{flex:none;font-family:inherit;font-size:20px;line-height:1.5;font-weight:600;color:var(--text);background:var(--surface-2);border:0;border-radius:var(--r-nest);padding:0 12px;height:44px;width:100%;transition:background-color .15s var(--ease)}
@@ -719,7 +721,7 @@ function closeSheet(fromHistory=false,force=false){
   if(changed&&!force){
     if(fromHistory){sheetHistoryToken="";enterSheetHistory()}
     const dialog=$("draftConfirm");dialog.hidden=false;
-    $("draftCancel").onclick=()=>{dialog.hidden=true};
+    $("draftCancel").onclick=()=>{dialog.hidden=true;try{bodyEl.focus({preventScroll:true})}catch(e){}};
     $("draftDiscard").onclick=()=>{dialog.hidden=true;closeSheet(false,true)};
     $("draftCancel").focus();return;
   }
@@ -971,6 +973,7 @@ window.addEventListener("pagehide",persistViewState);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistViewState()});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
+    if(!$("draftConfirm").hidden){$("draftCancel").click();return}
     if(!$("touchNote").hidden){closeTouchNote();return}
     if($("addPanel").classList.contains("open")){$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false")}
     closeCatPanel();closeSheet();
