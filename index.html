@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>Prompt 库</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -28,6 +28,7 @@
   html{scrollbar-gutter:stable}
   body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
   body.sheet-open{overflow:hidden}
+  html:has(body.sheet-open){overflow:hidden;overscroll-behavior:none}
   button,input,textarea{font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   button{min-height:44px}
   /* 焦点环：外环 = 控件圆角 + 间隙 + 环宽（按钮 8+2+2=12 / 嵌套按钮 4+2+2=8；输入框 8+2+1=11 / 面板输入 4+1+1=6） */
@@ -207,10 +208,12 @@
   .sheetwrap.open .sheet-scrim{opacity:1;transition:opacity .2s var(--ease-out)}
   .sheet{border-radius:var(--r-drawer) 0 0 var(--r-drawer);position:absolute;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--surface);border-left:0;box-shadow:var(--sheet-shadow);padding:0;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateX(24px);transition:opacity .14s var(--ease),transform .16s var(--ease)}
   .sheetwrap.open .sheet{opacity:1;transform:none;transition:opacity .2s var(--ease-out),transform .22s var(--ease-out)}
-  .sheet-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:24px 24px 64px;display:flex;flex-direction:column;gap:16px}
+  .sheet-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;scroll-padding-bottom:64px;padding:24px 24px 64px;display:flex;flex-direction:column;gap:16px}
   .sheet-savebar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:flex-end;padding:12px 24px;background:linear-gradient(to top,var(--surface) 40%,transparent);pointer-events:none}
   .sheet-save{pointer-events:auto;height:44px;padding:0 24px;box-shadow:var(--panel-shadow)}
   .sheet-bar{display:flex;align-items:center;gap:8px;flex:none}
+  .sheet-back{display:none;background:none;color:var(--accent-strong);border:0;border-radius:var(--r-pill);min-height:44px;padding:0 8px;font-size:14px;font-weight:500;cursor:pointer}
+  .sheet-back:active{background:var(--accent-bg)}
   .sheet-tools{display:flex;align-items:center;gap:8px;flex:none}
   .sheet-tools .copy{width:auto;height:32px;min-height:0;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-pill);font-size:14px;line-height:1.5;font-weight:500}
   .sheet-tools .del{width:32px;height:32px;min-height:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-pill);font-size:14px}
@@ -236,6 +239,8 @@
   .sheet-title-input:focus-visible{outline:none;background:var(--surface-3)}
   .sheet-body-input{flex:none;width:100%;min-height:240px;resize:none;overflow:hidden;overflow-wrap:anywhere;background:transparent;border:0;color:var(--second);font-family:inherit;font-size:14px;line-height:1.6;letter-spacing:.01em;padding:0}
   .sheet-body-input:focus-visible{outline:none}
+  @supports(field-sizing:content){.sheet-body-input{field-sizing:content}}
+  .sheet-body-measure{position:absolute;visibility:hidden;pointer-events:none;inset:0 auto auto 0;margin:0!important;min-height:0!important;height:0!important;field-sizing:fixed!important}
   /* 首屏骨架：与真实卡片同高 138px，延迟 120ms 淡入；骨架内嵌表面 16−16=0，小标签/按钮占位使用相应控件形状 */
   .sk{display:flex;flex-direction:column;height:138px;background:var(--surface);border:0;border-radius:var(--r-panel);padding:16px;pointer-events:none;animation:skIn .2s .12s var(--ease-out) both}
   .sk-r{display:flex;align-items:center;gap:4px;height:32px}
@@ -282,9 +287,17 @@
     .cats{justify-content:flex-start;padding-left:0;padding-right:calc(64px + 12px)}
     .addbtn{position:relative;isolation:isolate;background:transparent;padding:0 8px}
     .addbtn::before{content:"";position:absolute;inset:6px 0;background:var(--accent-fill);border-radius:var(--r-pill);z-index:-1;pointer-events:none}
-    /* 全屏详情保持实底，移动过渡时不让列表文字透到正文上。 */
-    .sheet{opacity:1;transition:transform .16s var(--ease)}
-    .sheetwrap.open .sheet{opacity:1;transition:transform .22s var(--ease-out)}
+    /* 手机全屏编辑：键盘改变 viewport 时同一张实底页面保持覆盖，不让列表参与任何帧。 */
+    body.sheet-open{background:var(--surface)}
+    body.sheet-open #wrap{visibility:hidden}
+    .sheetwrap{top:var(--sheet-vv-top,0px);bottom:auto;height:var(--sheet-vv-height,100dvh);background:var(--surface);transition:none}
+    .sheetwrap.open{transition:none}
+    .sheetwrap .sheet,.sheetwrap.open .sheet{opacity:1;transform:none;transition:none;width:100%;box-shadow:none}
+    .sheet-scrim{display:none}
+    .sheet-bar{position:sticky;top:0;z-index:3;background:var(--surface);justify-content:space-between}
+    .sheet-back{display:inline-flex;align-items:center;justify-content:center}
+    .draft-confirm{top:var(--sheet-vv-top,0px);bottom:auto;height:var(--sheet-vv-height,100dvh)}
+    .sheet-savebar{bottom:0}
     :root{--pad-x:16px}
     .wrap{padding:24px var(--pad-x) 48px}
     .item{padding:12px}
@@ -365,10 +378,10 @@ function readViewState(){
 }
 const savedView=readViewState();
 board=savedView.board;cat=savedView.cat;$("q").value=savedView.query;
-let viewReady=false,viewTouched=false,viewScrollTimer=0;
+let viewReady=false,viewTouched=false,viewScrollTimer=0,sheetListScrollY=null;
 function persistViewState(){
   if(!viewReady)return;
-  try{save(VIEW_KEY,{board,cat,query:$("q").value,scrollY:Math.max(0,window.scrollY||0)})}catch(e){}
+  try{save(VIEW_KEY,{board,cat,query:$("q").value,scrollY:Math.max(0,sheetListScrollY??(window.scrollY||0))})}catch(e){}
 }
 function restoreViewState(){
   if(!viewTouched&&savedView.scrollY)window.scrollTo(0,savedView.scrollY);
@@ -718,12 +731,46 @@ window.addEventListener("popstate",e=>{
     else closeSheet(true);
   }
 });
+// Resize the viewport shell, never re-create or resize the actual focused text field for keyboard height changes.
+let sheetWidth=0,sheetMeasure=null,sheetViewportFrame=0;
+function syncSheetViewport(){
+  const w=$("sheetwrap"),vv=window.visualViewport;
+  if(!w?.classList.contains("open"))return;
+  if(vv&&window.matchMedia?.("(max-width:640px)").matches&&Math.abs(vv.scale-1)<.01){
+    document.documentElement.style.setProperty("--sheet-vv-top",vv.offsetTop+"px");
+    document.documentElement.style.setProperty("--sheet-vv-height",vv.height+"px");
+  }else{
+    document.documentElement?.style.removeProperty("--sheet-vv-top");
+    document.documentElement?.style.removeProperty("--sheet-vv-height");
+  }
+  if(sheetBodyEl&&sheetBodyEl.clientWidth!==sheetWidth)autoGrow();
+}
+function queueSheetViewport(){
+  if(sheetViewportFrame)return;
+  sheetViewportFrame=window.requestAnimationFrame(()=>{sheetViewportFrame=0;syncSheetViewport()});
+}
 function autoGrow(){
   if(!sheetBodyEl)return;
-  const scroll=sheetBodyEl.closest?.(".sheet-scroll"),top=scroll?.scrollTop;
-  sheetBodyEl.style.height="auto";
-  sheetBodyEl.style.height=Math.max(240,sheetBodyEl.scrollHeight)+"px";
-  if(scroll&&top!==undefined)scroll.scrollTop=top;
+  sheetWidth=sheetBodyEl.clientWidth;
+  // Native sizing preserves the selection and the caret. Older browsers measure a hidden non-focusable twin.
+  if(window.CSS?.supports("field-sizing","content"))return;
+  if(!sheetBodyEl.cloneNode)return;
+  if(!sheetMeasure){
+    sheetMeasure=sheetBodyEl.cloneNode(false);sheetMeasure.removeAttribute("data-s-body");
+    sheetMeasure.removeAttribute("aria-label");sheetMeasure.setAttribute("aria-hidden","true");
+    sheetMeasure.tabIndex=-1;sheetMeasure.readOnly=true;sheetMeasure.classList.add("sheet-body-measure");
+    sheetBodyEl.parentElement.appendChild(sheetMeasure);
+  }
+  sheetMeasure.style.width=sheetWidth+"px";
+  sheetMeasure.value=sheetBodyEl.value;
+  const height=Math.max(240,sheetMeasure.scrollHeight)+"px";
+  if(sheetBodyEl.style.height!==height)sheetBodyEl.style.height=height;
+}
+function isMobileSheet(){return !!window.matchMedia?.("(max-width:640px)").matches}
+function blurSheetInput(w){
+  const active=document.activeElement;
+  if(active&&w.contains?.(active)&&active.matches?.("input,textarea"))active.blur();
+  return active;
 }
 function closeSheet(fromHistory=false,force=false){
   const w=$("sheetwrap");
@@ -732,18 +779,29 @@ function closeSheet(fromHistory=false,force=false){
   const changed=sheetOriginal&&sheetDraft&&(titleEl.value!==sheetOriginal.title||bodyEl.value!==sheetOriginal.content||sheetDraft.category!==sheetOriginal.category);
   if(changed&&!force){
     if(fromHistory){sheetHistoryToken="";enterSheetHistory()}
-    const dialog=$("draftConfirm");dialog.hidden=false;
-    $("draftCancel").onclick=()=>{dialog.hidden=true;try{bodyEl.focus({preventScroll:true})}catch(e){}};
+    const dialog=$("draftConfirm"),active=blurSheetInput(w);dialog.hidden=false;
+    $("draftCancel").onclick=()=>{dialog.hidden=true;
+      // Cancelling must not unexpectedly reopen the phone keyboard or move the caret.
+      const target=isMobileSheet()?w.querySelector("[data-s-back]"):active;
+      try{target?.focus({preventScroll:true})}catch(e){}
+    };
     $("draftDiscard").onclick=()=>{dialog.hidden=true;closeSheet(false,true)};
-    $("draftCancel").focus();return;
+    $("draftCancel").focus({preventScroll:true});return;
   }
-  sheetDraft=null;sheetOriginal=null;sheetId="";sheetBodyEl=null;
+  blurSheetInput(w);
+  $("draftConfirm").hidden=true;
+  sheetDraft=null;sheetOriginal=null;sheetId="";sheetBodyEl=null;sheetMeasure=null;sheetWidth=0;
   w.classList.remove("open");w.setAttribute("aria-hidden","true");
   document.body.classList.remove("sheet-open");
+  const list=$("wrap");if(list)list.inert=false;
+  document.documentElement?.style.removeProperty("--sheet-vv-top");
+  document.documentElement?.style.removeProperty("--sheet-vv-height");
+  const y=sheetListScrollY;sheetListScrollY=null;
+  if(y!==null&&Number.isFinite(y))window.scrollTo?.(0,y);
   leaveSheetHistory(fromHistory);
   clearTimeout(sheetTimer);
   sheetTimer=setTimeout(()=>{if(!w.classList.contains("open")){w.innerHTML="";delete w.dataset.id}},220);
-  if(lastFocus&&document.contains(lastFocus)){try{lastFocus.focus({preventScroll:true})}catch(e){}}
+  if(lastFocus&&document.contains(lastFocus)&&!(isMobileSheet()&&lastFocus.matches?.("input,textarea"))){try{lastFocus.focus({preventScroll:true})}catch(e){}}
   lastFocus=null;
 }
 function openSheet(p){
@@ -751,13 +809,15 @@ function openSheet(p){
   const w=$("sheetwrap");
   clearTimeout(sheetTimer);
   const wasOpen=w.classList.contains("open");
-  if(!wasOpen)lastFocus=document.activeElement;
+  if(!wasOpen){lastFocus=document.activeElement;sheetListScrollY=window.scrollY||0;}
+  sheetMeasure=null;sheetWidth=0;
   const tt=p.title||"无",raw=p.content||"无",sh=srcHTML(p);
   w.innerHTML=`
     <div class="sheet-scrim"></div>
     <aside class="sheet" role="dialog" aria-modal="true" aria-label="${esc(tt)}">
       <div class="sheet-scroll">
         <div class="sheet-bar">
+          <button type="button" class="sheet-back" data-s-back aria-label="返回提示词列表">返回</button>
           <div class="sheet-tools">
             <button class="copy" data-s-copy aria-label="复制「${esc(tt)}」">复制</button>
             <button class="del" data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏" title="删除（仅本机隐藏）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button>
@@ -780,6 +840,7 @@ function openSheet(p){
   titleEl.oninput=()=>{if(sheetDraft)sheetDraft.title=titleEl.value};
   bodyEl.oninput=()=>{if(sheetDraft)sheetDraft.content=bodyEl.value;autoGrow()};
   w.querySelector("[data-s-save]").onclick=saveSheet;
+  const back=w.querySelector("[data-s-back]");if(back)back.onclick=()=>closeSheet();
   w.querySelector("[data-s-copy]").onclick=()=>copyText(bodyEl.value.trim()||"无",titleEl.value.trim()||"无");
   w.querySelector("[data-s-del]").onclick=()=>{if(confirm("删除「"+(titleEl.value.trim()||"无")+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});toast("已删除",2200,"success");closeSheet(false,true);render()}};
   w.querySelectorAll("[data-s-cat]").forEach(b=>b.onclick=()=>{
@@ -791,11 +852,12 @@ function openSheet(p){
     });
   });
   w.setAttribute("aria-hidden","false");
-  void w.offsetWidth;
+  if(!isMobileSheet())void w.offsetWidth;
   w.classList.add("open");
   document.body.classList.add("sheet-open");
+  const list=$("wrap");if(list)list.inert=true;
   if(!wasOpen)enterSheetHistory();
-  autoGrow();
+  syncSheetViewport();
 }
 function saveSheet(){
   const w=$("sheetwrap");
@@ -978,7 +1040,9 @@ $("batchbar").addEventListener("click",e=>{
 $("catPanel").addEventListener("click",e=>e.stopPropagation());
 document.addEventListener("click",e=>{const p=$("catPanel");if(!p.classList.contains("open"))return;
   if(e.target.closest?.("#catToggle"))return;closeCatPanel()});
-window.addEventListener("resize",()=>{if($("catPanel").classList.contains("open"))positionCatPanel();if($("sheetwrap").classList.contains("open"))autoGrow()});
+window.addEventListener("resize",()=>{if($("catPanel").classList.contains("open"))positionCatPanel();queueSheetViewport()});
+window.visualViewport?.addEventListener("resize",queueSheetViewport);
+window.visualViewport?.addEventListener("scroll",queueSheetViewport);
 window.addEventListener("scroll",()=>{if(!viewReady)return;clearTimeout(viewScrollTimer);viewScrollTimer=setTimeout(persistViewState,120)},{passive:true});
 window.addEventListener("pagehide",persistViewState);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistViewState()});

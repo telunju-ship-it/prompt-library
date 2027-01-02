@@ -38,7 +38,9 @@ chk("抽屉分类用 chip 直选，无折叠下拉", 'class="sheet-cats"' in htm
 chk("抽屉分类无可见标签、文字左缘对齐，保留无障碍名称", 'class="sheet-cats" role="group" aria-label="分类"' in html and "sheet-cats-lbl" not in html and "justify-content:flex-start" in rule(".sheet-cats") and "margin-left:-8px" in rule(".sheet-cats") and "padding:0 8px" in rule(".sheet-cats .movecat"))
 
 chk("卡片去描边去阴影：只靠表面明度差与间距分组", "border:0" in rule(".item") and "box-shadow:inset" not in rule(".item") and "background:var(--surface)" in rule(".item"))
-chk("手机点卡片无系统蓝色高亮，详情动画不透出底层", "-webkit-tap-highlight-color:transparent" in rule(".item") and bool(re.search(r"@media\(max-width:640px\)\s*\{[\s\S]*?\.sheet\{opacity:1;transition:transform[^}]*\}[\s\S]*?\.sheetwrap\.open \.sheet\{opacity:1;transition:transform", css)))
+chk("手机点卡片无系统蓝色高亮，详情键盘期间不透出底层", "-webkit-tap-highlight-color:transparent" in rule(".item") and "body.sheet-open #wrap{visibility:hidden}" in css and ".sheetwrap .sheet,.sheetwrap.open .sheet{opacity:1;transform:none;transition:none" in css and "interactive-widget=resizes-content" in html)
+chk("手机键盘视口变化不改变正文尺寸测量，保存栏在可用视口内", "window.visualViewport?.addEventListener" in html and "--sheet-vv-height" in css and "overflow-anchor:none" in rule(".sheet-scroll") and "sheetBodyEl.clientWidth!==sheetWidth" in html and "sheetBodyEl.style.height=\"auto\"" not in html)
+chk("手机可直接返回且不触发系统退出，桌面无额外按钮", 'data-s-back aria-label="返回提示词列表"' in html and 'back.onclick=()=>closeSheet()' in html and "display:none" in rule(".sheet-back") and "border-radius:var(--r-pill)" in rule(".sheet-back") and ".sheet-bar{position:sticky;top:0;" in css)
 chk("深炭灰画布 #0D0F12 + 微弱抬升表面 #14171C", "--bg:#0D0F12" in css and "--surface:#14171C" in css and "--bg:#F2F3F6" in css and "--surface:#FFFFFF" in css)
 chk("Apple 蓝强调令牌（浅 #007AFF / 暗 #0A84FF）", "--accent:#007AFF" in css and "--accent:#0A84FF" in css and "--accent-strong:#0062CE" in css)
 chk("来源链接默认弱色、悬停或聚焦时转蓝", "text-decoration:none" in rule(".source a") and "color:inherit" in rule(".source a") and "color:var(--accent-strong)" in rule(".source a:hover,.source a:focus-visible"))
@@ -50,7 +52,7 @@ chk("删除平时中性灰细线，悬停才变红", "background:none;color:var(
 chk("删除为细线垃圾桶图标", 'fill="none" stroke="currentColor" stroke-width="1.3"' in html and html.count('stroke-linecap="round"') >= 2)
 chk("卡片整体可点开抽屉，无「展开」按钮", 'class="expand"' not in html and "data-open" not in html and "cursor:pointer" in rule(".item") and "inset 0 0 0 1px var(--edge-strong)" in rule(".item:hover") and "--edge-strong:rgba(255,255,255,.14)" in css)
 chk("来源固定三段式：空作者显示弱灰「未标注」", 'src-empty' in html and "未标注" in html and 'src.hidden' not in html and 'hidden"} data-h' not in html)
-chk("抽屉顶栏只留复制+删除图标，分类下沉到内容区", html.find('<div class="sheet-bar">') < html.find('data-s-del') and html.find('<div class="source">') < html.find('<div class="sheet-cats"') < html.find('<input class="sheet-title-input"') and 'data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏" title=' in html)
+chk("抽屉顶栏复制+删除，手机增加返回，分类下沉到内容区", html.find('<div class="sheet-bar">') < html.find('data-s-del') and html.find('<div class="source">') < html.find('<div class="sheet-cats"') < html.find('<input class="sheet-title-input"') and 'data-s-del aria-label="删除「${esc(tt)}」，只在本机隐藏" title=' in html)
 chk("批量管理入口与批量栏", 'id="manageToggle"' in html and "批量管理" in html and ".batchbar.open" in css)
 
 chk("Tab 计数无徽章底色，仅小号弱色数字", "background" not in rule(".board .n") and "font-size:12px" in rule(".board .n"))
