@@ -212,10 +212,9 @@
   .sheet-tools .copy:hover{background:var(--accent-bg-hover)}
   .sheet-tools .del{background:none;color:var(--muted)}
   .sheet-tools .del:hover{background:var(--danger-bg);color:var(--danger)}
-  /* 抽屉内分类改为直接点选的 chip（去掉折叠下拉）：4 个以上自动换行，选中态蓝底蓝字 */
-  .sheet-cats{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
-  .sheet-cats-lbl{font-size:12px;line-height:1.5;color:var(--muted);margin-right:12px;white-space:nowrap;font-weight:500}
-  .sheet-cats .movecat{position:relative;background:transparent;isolation:isolate;padding:0 8px}
+  /* 抽屉分类仅显示选项；文字与来源、正文共用左缘，选中底色保留两侧内距。 */
+  .sheet-cats{display:flex;align-items:center;justify-content:flex-start;gap:4px;flex-wrap:wrap;min-width:0;margin-left:-8px}
+  .sheet-cats .movecat{position:relative;background:transparent;isolation:isolate;padding:0 8px;text-align:left}
   .sheet-cats .movecat.on{background:transparent}
   .sheet-cats .movecat.on::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%);height:2em;background:var(--accent-bg);border-radius:var(--r-nest);z-index:-1}
   .draft-confirm{position:fixed;inset:0;z-index:30;background:var(--scrim);display:grid;place-items:center;padding:24px}
@@ -753,7 +752,6 @@ function openSheet(p){
         </div>
         <div class="source">${sh}</div>
         <div class="sheet-cats" role="group" aria-label="分类">
-          <span class="sheet-cats-lbl">分类</span>
           ${catsOf().map(c=>`<button class="movecat${c===p.category?" on":""}" data-s-cat data-cat="${esc(c)}" aria-pressed="${c===p.category}">${esc(c)}</button>`).join("")}
         </div>
         <input class="sheet-title-input" data-s-title aria-label="标题" autocomplete="off">

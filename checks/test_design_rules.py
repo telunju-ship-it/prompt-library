@@ -15,7 +15,7 @@ spacing = collections.Counter()
 for prop, val in re.findall(r"(margin|padding|gap|row-gap|column-gap)(?:-[a-z]+)?:([^;}]+)", css):
     for n in re.findall(r"(-?\d+)px", val):
         spacing[int(n)] += 1
-chk("间距只用 4/8/12/16/24/32/48/64（-8 仅作右缘对齐补偿）", set(abs(k) for k in spacing) <= SCALE and all(k >= 0 or k == -8 for k in spacing), str(sorted(spacing)))
+chk("间距只用 4/8/12/16/24/32/48/64（-8 仅作边缘对齐补偿）", set(abs(k) for k in spacing) <= SCALE and all(k >= 0 or k == -8 for k in spacing), str(sorted(spacing)))
 
 fonts = collections.Counter(re.findall(r"font-size:(\d+)px", css))
 chk("字号阶梯 12/14/16/20/28", set(map(int, fonts)) <= {12, 14, 16, 20, 28} and {12, 14, 16, 20, 28} <= set(map(int, fonts)), str(sorted(fonts)))
@@ -31,6 +31,7 @@ chk("圆角：画布级控件/浮层用基准 8px", all("border-radius:var(--r-b
 chk("圆角：嵌套控件用 4px（外 8 − 内边距/间距 → 负 → 0 → 微调 4）", all("border-radius:var(--r-nest)" in rule(s) for s in [".sel", ".copy,.del", ".catrow", "#newCat", ".btn", ".panel input[type=text],.panel input[type=url]", ".panel textarea", ".movecat", ".linkbtn", ".sheet-title-input", ".sheet-tools .copy", ".sheet-tools .del", ".sk-i"]))
 chk("圆角：行内按钮 = 4−4 = 0（方形角落落在行弧心）", "border-radius:0" in rule(".catrow button"))
 chk("抽屉分类用 chip 直选，无折叠下拉", 'class="sheet-cats"' in html and "data-s-cat-toggle" not in html)
+chk("抽屉分类无可见标签、文字左缘对齐，保留无障碍名称", 'class="sheet-cats" role="group" aria-label="分类"' in html and "sheet-cats-lbl" not in html and "justify-content:flex-start" in rule(".sheet-cats") and "margin-left:-8px" in rule(".sheet-cats") and "padding:0 8px" in rule(".sheet-cats .movecat"))
 
 chk("卡片去描边去阴影：只靠表面明度差与间距分组", "border:0" in rule(".item") and "box-shadow:inset" not in rule(".item") and "background:var(--surface)" in rule(".item"))
 chk("手机点卡片无系统蓝色高亮，详情动画不透出底层", "-webkit-tap-highlight-color:transparent" in rule(".item") and bool(re.search(r"@media\(max-width:640px\)\s*\{[\s\S]*?\.sheet\{opacity:1;transition:transform[^}]*\}[\s\S]*?\.sheetwrap\.open \.sheet\{opacity:1;transition:transform", css)))
