@@ -6,7 +6,7 @@ html = pathlib.Path(__file__).resolve().parent.parent.joinpath("index.html").rea
 css = re.search(r"<style>(.*?)</style>", html, re.S).group(1)
 
 def variables(block):
-    return dict(re.findall(r"(--[a-z-]+):([^;}]+)", block))
+    return dict(re.findall(r"(--[a-z0-9-]+):([^;}]+)", block))
 
 roots = re.findall(r"(?<![\w-]):root\{([^{}]+)\}", css)
 base = variables(roots[0])
@@ -43,6 +43,12 @@ for name, tokens in (("light", base), ("dark", dark)):
         "copy-hover": (rgb(tokens["--accent-strong"]), blend(tokens["--accent-bg-hover"], hovered_surface)),
         "primary-button": (rgb(tokens["--on-accent"]), rgb(tokens["--accent-fill"])),
     }
+    # 透明浮层对最极端的黑/白背后内容也必须保持清晰。
+    pairs["toast-solid"] = (rgb(tokens["--toast-text"]), rgb(tokens["--toast-bg"]))
+    pairs["toast-glass-over-black"] = (rgb(tokens["--toast-text"]), blend(tokens["--toast-glass"], (0, 0, 0)))
+    pairs["toast-glass-over-white"] = (rgb(tokens["--toast-text"]), blend(tokens["--toast-glass"], (1, 1, 1)))
+    pairs["title-focus"] = (rgb(tokens["--text"]), rgb(tokens["--surface-2"]))
+    pairs["title-keyboard-focus"] = (rgb(tokens["--text"]), rgb(tokens["--surface-3"]))
     for label, pair in pairs.items():
         ratio = contrast(*pair)
         print(f"{name} {label}: {ratio:.2f}:1")

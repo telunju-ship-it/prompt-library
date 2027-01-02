@@ -31,6 +31,9 @@ chk("按钮与chip胶囊", all("border-radius:var(--r-pill)" in rule(v) for v in
 chk("同心嵌套减描边和内距", "--r-catrow:max(0px,calc(var(--r-panel) - 1px - 8px))" in css and "border-radius:var(--r-catrow)" in rule(".catrow") and "--r-sk-inner:max(0px,calc(var(--r-panel) - 16px))" in css and "border-radius:var(--r-sk-inner)" in rule(".sk-i"))
 chk("抽屉外露侧20px，独立小控件6px", "border-radius:var(--r-drawer) 0 0 var(--r-drawer)" in rule(".sheet") and all("border-radius:var(--r-small)" in rule(v) for v in [".sel",".sk-b",".sk-l"]))
 chk("连续圆角仅在支持时启用且不改变胶囊", "@supports (corner-shape: superellipse(2.5))" in css and bool(re.search(r"@supports \(corner-shape: superellipse\(2.5\)\)\{[^}]*\.sheet[^}]*corner-shape: superellipse\(2.5\)",css)))
+chk("首次手机引导单行、纯文字，Toast 宽度随内容", "width:max-content" in rule(".toast") and "max-width:calc(100vw - 32px)" in rule(".toast") and 'toast("点标题看用法，点正文看详情",4000)' in html and 'kind==="success"?ICON_OK:""' in html and 'pl_touch_hint' in html)
+chk("Toast 材质有实底后备及透明度/对比度适配", "background:var(--toast-bg)" in rule(".toast") and "backdrop-filter:blur(12px) saturate(140%)" in css and "prefers-reduced-transparency:reduce" in css and "prefers-contrast:more" in css and "pointer-events:none" in rule(".toast"))
+chk("抽屉标题文字不缩进，聚焦只改变背景", all(k in rule(".sheet-title-input") for k in ("background:transparent", "margin-inline:-8px","padding:0 8px","width:calc(100% + 16px)","font-size:20px","font-weight:600","line-height:1.25")) and "background:var(--surface-2)" in rule(".sheet-title-input:focus") and "background:var(--surface-3)" in rule(".sheet-title-input:focus-visible"))
 chk("抽屉分类用 chip 直选，无折叠下拉", 'class="sheet-cats"' in html and "data-s-cat-toggle" not in html)
 chk("抽屉分类无可见标签、文字左缘对齐，保留无障碍名称", 'class="sheet-cats" role="group" aria-label="分类"' in html and "sheet-cats-lbl" not in html and "justify-content:flex-start" in rule(".sheet-cats") and "margin-left:-8px" in rule(".sheet-cats") and "padding:0 8px" in rule(".sheet-cats .movecat"))
 
