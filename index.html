@@ -191,6 +191,7 @@
   .batch-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-left:auto}
   .batch-action{position:relative;isolation:isolate;height:44px;min-width:44px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;background:transparent;border:0;border-radius:var(--r-pill);font-size:inherit;line-height:1.5;font-weight:500;color:var(--accent-strong);white-space:nowrap;cursor:pointer}
   .batch-action::before{content:"";position:absolute;inset:6px 0;border-radius:var(--r-pill);z-index:-1;pointer-events:none}
+  #selAll{padding-inline:4px}
   .batch-action.primary::before{background:var(--accent-bg)}
   .batch-action.danger{color:var(--danger);padding:0}
   .batch-action svg{width:16px;height:16px;flex:none}
@@ -1110,7 +1111,7 @@ $("batchbar").addEventListener("click",e=>{
     setManaging(false);render();toast("已删除",2200,"success");
   }
 });
-document.addEventListener("pointerdown",e=>{if(!e.target.closest?.(".batch-move"))closeBatchMenu()},true);
+document.addEventListener("click",e=>{if($("batchCat").hidden||e.target.closest?.(".batch-move"))return;closeBatchMenu();if(e.target.closest?.("#list .item")){e.preventDefault();e.stopImmediatePropagation()}},true);
 // 点击分类小浮窗以外的任意处关闭；面板内点击（含改名/删除后重绘）在面板层截断冒泡，不会误关
 $("catPanel").addEventListener("click",e=>e.stopPropagation());
 document.addEventListener("click",e=>{const p=$("catPanel");if(!p.classList.contains("open"))return;

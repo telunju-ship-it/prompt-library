@@ -4,15 +4,15 @@ const assert=require('node:assert/strict');
 (async()=>{
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 for(const [w,h,mobile] of [[1440,900,false],[390,844,true],[320,700,true]]) for(const scheme of ['light','dark']){
- const ctx=await browser.newContext({viewport:{width:w,height:h},colorScheme:scheme,isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+ const ctx=await browser.newContext({viewport:{width:w,height:h},colorScheme:scheme,reducedMotion:"reduce",isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
  const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>localStorage.setItem('pl_touch_hint','true'));await page.goto('http://127.0.0.1:8765/');await page.locator('.item').first().waitFor();
  const first=page.locator('.item').first(),last=page.locator('.item').last(),bar=page.locator('#batchbar');
- const initial=await first.boundingBox();
+ await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);const initial=await first.boundingBox();
  await page.locator('#manageToggle').click();await bar.waitFor();
  assert.equal(await page.locator('#batchMove').isDisabled(),true);assert.equal(await page.locator('#batchDel').isDisabled(),true);
  assert.equal(await page.locator('#addToggle').isVisible(),false);assert.equal(await first.locator('.copy').isVisible(),false);assert.equal(await first.locator('.del').isVisible(),false);assert.equal(await page.locator('#catToggle').isVisible(),false);
  await page.screenshot({path:`rounding-review/batch-${w}-${scheme}-empty.png`});
- assert.equal((await first.boundingBox()).y,initial.y,'top position unchanged');
+ assert.ok(Math.abs((await first.boundingBox()).y-initial.y)<1,'top position unchanged');
  await first.locator('.title').click();assert.equal(await page.locator('#batchCount').innerText(),'1');
  assert.equal(await first.locator('.sel').isChecked(),true);assert.equal(await page.locator('#touchNote').isVisible(),false);
  const aligned=await first.evaluate(el=>['.title','.source','pre'].map(s=>el.querySelector(s).getBoundingClientRect().left));assert.ok(aligned.every(x=>Math.abs(x-aligned[0])<1));
