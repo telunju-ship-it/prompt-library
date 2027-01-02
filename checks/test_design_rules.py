@@ -25,7 +25,7 @@ def rule(sel):
     m = re.search(r"\n  " + re.escape(sel) + r"\{([^}]*)\}", css)
     return m.group(1) if m else ""
 chk("新圆角令牌及废除 8/4 统一规则", all(k in css for k in ["--r-card:24px","--r-panel:16px","--r-input:12px","--r-drawer:20px","--r-small:6px","--r-pill:999px"]) and "--r-base" not in css and "--r-nest" not in css)
-chk("列表卡片与加载骨架24px，其他独立表面16px", all("border-radius:var(--r-card)" in rule(v) for v in [".item",".sk"]) and all("border-radius:var(--r-panel)" in rule(v) for v in ["#addPanel","#catPanel",".notetip",".touch-note",".batch-in",".toast",".draft-confirm-box"]))
+chk("列表卡片与加载骨架24px，其他独立表面16px", all("border-radius:var(--r-card)" in rule(v) for v in [".item",".sk",".batch-in"]) and all("border-radius:var(--r-panel)" in rule(v) for v in ["#addPanel","#catPanel",".notetip",".touch-note",".batch-menu",".toast",".draft-confirm-box"]))
 chk("输入框12px", all("border-radius:var(--r-input)" in rule(v) for v in ["input[type=search]",".panel input[type=text],.panel input[type=url]",".panel textarea","#newCat",".sheet-title-input"]))
 chk("按钮与chip胶囊", all("border-radius:var(--r-pill)" in rule(v) for v in [".addbtn",".managetoggle",".cat",".cat.on .ct::before",".manage",".movecat",".catrow button",".copy,.del",".btn",".linkbtn",".touch-note-close",".sheet-tools .copy",".sheet-tools .del",".sheet-cats .movecat.on::before",".sk-p"]))
 chk("同心嵌套减描边和内距", "--r-catrow:max(0px,calc(var(--r-panel) - 1px - 8px))" in css and "border-radius:var(--r-catrow)" in rule(".catrow") and "--r-sk-inner:max(0px,calc(var(--r-card) - 16px))" in css and "border-radius:var(--r-sk-inner)" in rule(".sk-i"))
@@ -63,7 +63,8 @@ chk("手机分类左对齐并为编辑入口留空间，桌面保持居中", boo
 chk("手机轻点标题可读说明，空白处仍可编辑", "flex:0 1 auto" in rule(".title") and "margin:0 auto 0 0" in rule(".title") and 'isTouchTitleClick(e,title)' in html and 'id="touchNote"' in html and 'id="touchNoteClose"' in html)
 chk("手机新增按钮视觉缩小但保留 44px 点击高度", "height:44px" in rule(".addbtn") and bool(re.search(r"@media\(max-width:640px\)\s*\{[^}]*\}[^}]*\.addbtn\{[^}]*background:transparent[^}]*\}\s*\.addbtn::before\{[^}]*inset:6px 0", css)))
 chk("分类蓝底贴合文字、保留 44px 点击区域，编辑分类始终位于右侧", "min-width:44px" in rule(".cat") and "height:44px" in rule(".cat") and "padding:0 8px" in rule(".cat") and "height:32px" in rule(".cat.on .ct::before") and "background:var(--accent-bg)" in rule(".cat.on .ct::before") and "display:inline-flex" in rule(".manage") and "position:absolute" in rule(".manage"))
-chk("批量栏收起后不保留空白", "padding:0 12px" in rule(".batch-in") and "padding:8px 12px" in rule(".batchbar.open .batch-in"))
+chk("批量栏固定底部、普通态不占空间，管理态预留安全区", "position:fixed" in rule(".batchbar") and "display:none" in rule(".batchbar") and "display:block" in rule(".batchbar.open") and "--batch-reserve" in rule(".wrap.managing"))
+chk("批量动作统一44px热区、32px可见胶囊，菜单独立16px", "height:44px" in rule(".batch-action") and "border-radius:var(--r-pill)" in rule(".batch-action") and "inset:6px 0" in rule(".batch-action::before") and "border-radius:var(--r-panel)" in rule(".batch-menu"))
 chk("工具栏：搜索独占一行 44px 高，新增/批量在标题行", "flex:1" in rule(".searchbox") and "height:44px" in rule("input[type=search]") and "height:44px" in rule(".addbtn") and '<div class="titlerow">' in html)
 chk("入口文案为编辑分类", '<button class="manage" id="catToggle"><span class="ct">编辑分类</span></button>' in html)
 chk("分类面板每行带背景框 + 浮层投影", "background:var(--row-bg)" in rule(".catrow") and "box-shadow:var(--panel-shadow)" in rule("#catPanel") and "--panel-shadow:0 16px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35)" in css and "--row-hover:rgba(255,255,255,.09)" in css)

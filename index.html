@@ -166,16 +166,43 @@
   .source a{color:inherit;text-decoration:none;transition:color .15s var(--ease)}
   .source a:hover,.source a:focus-visible{color:var(--accent-strong)}
   pre{height:3.2em;flex:none;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.6;letter-spacing:.01em;color:var(--second);margin:0;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  /* 批量操作栏由顶部入口唤出；收起时不占高度。 */
-  .batchbar{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;margin:0;padding:0;border-radius:0;background:none;border:0;transition:grid-template-rows .2s var(--ease-out),opacity .14s var(--ease),margin .2s var(--ease-out),visibility 0s linear .2s}
-  .batchbar.open{grid-template-rows:1fr;opacity:1;visibility:visible;margin:12px 0 0;transition:grid-template-rows .22s var(--ease-out),opacity .16s var(--ease-out),margin .22s var(--ease-out),visibility 0s}
-  .batch-in{min-height:0;overflow:hidden;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:var(--surface);border-radius:var(--r-panel);padding:0 12px;font-size:14px;line-height:1.5;transition:padding .2s var(--ease-out)}
-  .batchbar.open .batch-in{padding:8px 12px}
-  .batch-count{color:var(--muted);white-space:nowrap}
+  /* 管理态只展示批量任务；底栏不占列表顶部空间，触控热区与可见底色分离。 */
+  .managing #addToggle,.managing #catToggle,.managing .head .copy,.managing .head .del,.managing .notetip,.managing .backup-panel{display:none}
+  .managing .selwrap,.managing .body{transition:none}
+  .selwrap{visibility:hidden}
+  .managing .selwrap,.item.selected .selwrap{visibility:visible}
+  .managing .item{user-select:none;-webkit-user-select:none}
+  .managing .item:active{background:var(--surface-selected);--card-bg:var(--surface-selected)}
+  .managing .source a{pointer-events:none;color:inherit}
+  .managing .head{min-height:32px}
+  .managing .selwrap{align-self:center;height:24px}
+  .managing .title{line-height:1.5}
+  .managetoggle[aria-pressed="true"]{position:relative;isolation:isolate;background:transparent;padding:0 12px;font-weight:500}
+  .managetoggle[aria-pressed="true"]::before{content:"";position:absolute;inset:6px 0;background:var(--accent-bg);border-radius:var(--r-pill);z-index:-1;pointer-events:none}
+  .managetoggle:active{transform:scale(.97)}
+  .wrap.managing{padding-bottom:calc(var(--batch-reserve,calc(64px + 32px)) + env(safe-area-inset-bottom,0px))}
+  .batchbar{position:fixed;z-index:12;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:480px;transform:translateX(-50%);display:none}
+  .batchbar.open{display:block}
+  .batch-in{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;background:var(--surface);border-radius:var(--r-card);padding:8px 8px;font-size:.875rem;line-height:1.5;box-shadow:var(--toast-shadow);min-width:0}
+  @supports (backdrop-filter:blur(16px)) or (-webkit-backdrop-filter:blur(16px)){.batch-in{background:var(--toast-glass);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}}
+  @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.batch-in{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 0 0 1px var(--muted),var(--toast-shadow)}}
+  .batch-count{color:var(--text);font-weight:500;white-space:nowrap;padding-left:4px}
   .batch-count b{color:var(--accent-strong);font-weight:600;font-variant-numeric:tabular-nums}
-  .batch-move{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-  .batch-lbl{color:var(--muted);margin-right:4px}
-  .batch-actions{margin-left:auto;display:flex;align-items:center;gap:4px}
+  .batch-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-left:auto}
+  .batch-action{position:relative;isolation:isolate;height:44px;min-width:44px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;background:transparent;border:0;border-radius:var(--r-pill);font-size:inherit;line-height:1.5;font-weight:500;color:var(--accent-strong);white-space:nowrap;cursor:pointer}
+  .batch-action::before{content:"";position:absolute;inset:6px 0;border-radius:var(--r-pill);z-index:-1;pointer-events:none}
+  #selAll{padding-inline:4px}
+  .batch-action.primary::before{background:var(--accent-bg)}
+  .batch-action.danger{color:var(--danger);padding:0}
+  .batch-action svg{width:16px;height:16px;flex:none}
+  .batch-action:active:not(:disabled){transform:scale(.97)}
+  .batch-action:disabled{opacity:.38;cursor:default}
+  .batch-move{position:relative}
+  .batch-menu{position:absolute;bottom:100%;right:0;min-width:144px;width:max-content;max-width:min(240px,calc(100vw - 48px));max-height:min(50dvh,320px);overflow:auto;background:var(--surface);border-radius:var(--r-panel);padding:8px;box-shadow:var(--panel-shadow);border:1px solid var(--edge)}
+  .batch-menu[hidden]{display:none}
+  .batch-menu button{display:block;width:100%;min-height:44px;padding:8px 12px;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;border-radius:var(--r-pill);background:transparent;color:var(--text);font-size:inherit;cursor:pointer}
+  .batch-menu button:hover,.batch-menu button:focus-visible,.batch-menu button:active{background:var(--accent-bg);color:var(--accent-strong)}
+  .managing ~ .toast,.wrap.managing ~ .toast{bottom:calc(var(--batch-reserve,calc(64px + 32px)) + env(safe-area-inset-bottom,0px))}
   .btn{height:36px;min-height:0;background:var(--accent-fill);color:var(--on-accent);border:0;border-radius:var(--r-pill);padding:0 16px;font-size:14px;font-weight:600;line-height:1.5;cursor:pointer;transition:background-color .15s var(--ease),opacity .15s var(--ease),transform .12s var(--ease-out)}
   .btn:hover{opacity:.9}
   .btn:active{transform:scale(.97)}
@@ -183,7 +210,6 @@
   .btn.danger{background:var(--danger-bg);color:var(--danger);font-weight:500}
   .btn.danger:hover{background:var(--danger-bg-hover);opacity:1}
   .btn:disabled,.linkbtn:disabled{opacity:.38;cursor:default;pointer-events:none}
-  .batchbar .btn{height:32px;padding:0 12px;font-weight:500}
   .linkbtn{min-height:0;height:32px;background:none;border:0;padding:0 8px;border-radius:var(--r-pill);font-size:14px;line-height:1.5;color:var(--muted);cursor:pointer;transition:color .15s var(--ease),background-color .15s var(--ease)}
   .linkbtn:hover{color:var(--text);background:var(--surface-2)}
   .linkbtn.danger{color:var(--danger)}
@@ -263,7 +289,7 @@
     .cats{row-gap:12px}
     .board{padding:12px 0}
     .catrow{min-height:44px}.catrow button{height:36px}#newCat,#catPanel .btn{height:44px}
-    .btn{height:44px}.batchbar .btn{height:44px}
+    .btn{height:44px}
     .empty-actions .linkbtn{height:44px}
     .panel input[type=text],.panel input[type=url]{height:44px}
     .sheet-tools .copy{height:44px}
@@ -281,6 +307,7 @@
   /* 窄卡片（≤900px 双列变窄）允许标题两行，按钮与首行对齐，避免长标题被截断 */
   @media(max-width:900px){
     .head{align-items:flex-start;height:auto;min-height:32px}
+    .managing .selwrap{align-self:flex-start}
     .title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   }
   @media(max-width:640px){
@@ -310,7 +337,7 @@
   /* Continuous curves are progressive enhancement; genuine pills keep circular ends. */
   @supports (corner-shape: superellipse(2.5)){
     input[type=search],.panel input[type=text],.panel input[type=url],.panel textarea,#newCat,.sheet-title-input,
-    .item,#addPanel,#catPanel,.catrow,.notetip,.touch-note,.batch-in,.toast,.draft-confirm-box,.sheet,.sk,.sel,.sk-b,.sk-l{corner-shape: superellipse(2.5)}
+    .item,#addPanel,#catPanel,.catrow,.notetip,.touch-note,.batch-in,.batch-menu,.toast,.draft-confirm-box,.sheet,.sk,.sel,.sk-b,.sk-l{corner-shape: superellipse(2.5)}
   }
   @media(prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -348,7 +375,10 @@
     <div id="catList"></div>
     <div class="toprow"><input type="text" id="newCat" name="newCat" placeholder="新分类名" aria-label="新分类名" autocomplete="off"><button class="btn" id="catAdd">新建</button></div>
   </div>
-  <div class="batchbar" id="batchbar"><div class="batch-in" id="batchInner"></div></div>
+  <div class="batchbar" id="batchbar" role="region" aria-label="批量操作" hidden><div class="batch-in" id="batchInner">
+    <span class="batch-count" role="status" aria-live="polite">已选 <b id="batchCount">0</b> 项</span>
+    <div class="batch-actions"><button class="batch-action" id="selAll" disabled>全选</button><div class="batch-move"><button class="batch-action primary" id="batchMove" aria-expanded="false" aria-controls="batchCat" disabled>移动至<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="batch-menu" id="batchCat" role="group" aria-label="移动至分类" hidden></div></div><button class="batch-action danger" id="batchDel" aria-label="删除已选" title="删除已选" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.8c0-.44.36-.8.8-.8h1.4c.44 0 .8.36.8.8V4M4.2 4l.55 9.1c.05.78.7 1.4 1.48 1.4h3.54c.78 0 1.43-.62 1.48-1.4L11.8 4M6.6 6.8v4.6M9.4 6.8v4.6"/></svg></button></div>
+  </div></div>
   <div id="list"></div>
   <details class="backup-panel"><summary>本机备份</summary>
     <p>新增、编辑、分类及删除记录仅保存在本机。换设备或清除浏览记录前，请导出备份。</p>
@@ -502,7 +532,7 @@ function formatPrompt(t){
 }
 function segWire(id){const box=$(id);if(!box)return;box.onclick=e=>{const b=e.target.closest(".movecat");if(!b)return;box.querySelectorAll(".movecat").forEach(x=>x.classList.remove("on"));b.classList.add("on");if(id==="fCat")fCatVal=b.dataset.v}}
 function segVal(id){const b=$(id)?.querySelector(".movecat.on");return b?b.dataset.v:""}
-let catsKey="",fCatKey="",fCatVal="",boardsBuilt=false,batchKey="",batchTimer=0,batchCatVal="",lastItems=[],catListDirty=true,lastFocus=null,sheetTimer=0,sheetDraft=null,sheetId="",sheetBodyEl=null;
+let catsKey="",fCatKey="",fCatVal="",boardsBuilt=false,lastItems=[],catListDirty=true,lastFocus=null,sheetTimer=0,sheetDraft=null,sheetId="",sheetBodyEl=null;
 function renderBoards(items0){
   const counts={mine:0,daily:0};items0.forEach(p=>{counts[p.board]=(counts[p.board]||0)+1});
   if(!boardsBuilt){
@@ -535,26 +565,36 @@ function renderFCats(){
   if(!cs.includes(fCatVal))fCatVal=cs[0]||"";
   $("fCat").innerHTML=cs.map(c=>`<button class="movecat${c===fCatVal?" on":""}" data-v="${esc(c)}">${esc(c)}</button>`).join("");
 }
+function batchTargets(items){return catsOf().filter(c=>items.some(p=>p.category!==c))}
+function closeBatchMenu(restoreFocus=false){
+  const menu=$("batchCat");if(menu.hidden)return;
+  menu.hidden=true;$("batchMove").setAttribute("aria-expanded","false");
+  if(restoreFocus&&!$("batchMove").disabled)$("batchMove").focus({preventScroll:true});
+}
 function renderBatch(items){
-  const sel=items.filter(p=>selected.has(p.id)),bar=$("batchbar"),inner=$("batchInner");
-  if(managing||sel.length){
-    clearTimeout(batchTimer);
-    const cs=catsOf();
-    if(!cs.includes(batchCatVal))batchCatVal=cs[0]||"";
-    const key=(managing?"M":"")+sel.map(p=>p.id).join("\u0001")+"|"+cs.join("\u0001");
-    if(key!==batchKey){
-      batchKey=key;
-      const n=sel.length,dis=n?"":" disabled";
-      inner.innerHTML=`<span class="batch-count">已选 <b>${n}</b> 项</span>
-    <span class="batch-move"><span class="batch-lbl">移到</span><span class="movecats" id="batchCat">${cs.map(c=>`<button class="movecat${c===batchCatVal?" on":""}" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</span>
-    <button class="btn" id="batchMove"${dis}>移动</button></span>
-    <span class="batch-actions"><button class="linkbtn" id="selAll">全选</button><button class="linkbtn" id="selClear"${n?"":" disabled"}>取消选择</button><button class="linkbtn danger" id="batchDel"${dis}>删除</button></span>`;
-    }
-    bar.classList.add("open");
-  }else{
-    bar.classList.remove("open");
-    if(batchKey){batchKey="";clearTimeout(batchTimer);batchTimer=setTimeout(()=>{if(!bar.classList.contains("open"))inner.innerHTML=""},240)}
-  }
+  const sel=items.filter(p=>selected.has(p.id)),n=sel.length,bar=$("batchbar");
+  closeBatchMenu();
+  bar.hidden=!managing;bar.classList.toggle("open",managing);
+  if($("batchCount").textContent!==String(n))$("batchCount").textContent=String(n);
+  $("selAll").textContent=n===items.length&&n?"取消全选":"全选";
+  $("selAll").disabled=!items.length;
+  $("batchMove").disabled=!n||!batchTargets(sel).length;
+  $("batchDel").disabled=!n;
+  if(managing)measureBatchBar();
+}
+function measureBatchBar(){
+  if(!managing)return;
+  const h=$("batchbar").getBoundingClientRect().height;
+  document.documentElement.style.setProperty("--batch-reserve",Math.ceil(h+24)+"px");
+}
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(measureBatchBar).observe($("batchInner"));
+function toggleBatchMenu(){
+  const menu=$("batchCat");if(!menu.hidden){closeBatchMenu(true);return}
+  const targets=batchTargets(lastItems.filter(p=>selected.has(p.id)));
+  if(!targets.length)return;
+  menu.innerHTML=targets.map(c=>`<button data-batch-cat="${esc(c)}">${esc(c)}</button>`).join("");
+  menu.hidden=false;$("batchMove").setAttribute("aria-expanded","true");
+  menu.querySelector("button")?.focus({preventScroll:true});
 }
 function srcHTML(p){const au=String(p.source_author||"").trim();if(!au||au==="无")return'<span class="src-empty">未标注</span>';return /^https?:\/\//i.test(String(p.source_url||""))?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(au)}</a>`:esc(au)}
 function cardHTML(p){
@@ -590,7 +630,8 @@ function syncSelUI(){
   document.querySelectorAll("#list .item:not(.leaving)").forEach(el=>{
     const on=selected.has(el.dataset.id);
     el.classList.toggle("selected",on);
-    const cb=el.querySelector(".sel");if(cb)cb.checked=on;
+    const cb=el.querySelector(".sel");if(cb){cb.checked=on;cb.tabIndex=managing?0:-1}
+    el.querySelectorAll(".source a").forEach(a=>a.tabIndex=managing?-1:0);
   });
   const w=$("wrap");if(w)w.classList.toggle("managing",managing);
   const mt=$("manageToggle");if(mt){const label=managing?"完成":"批量管理";if(mt.textContent!==label)mt.textContent=label;mt.setAttribute("aria-pressed",String(managing))}
@@ -599,6 +640,10 @@ function setManaging(on){
   if(managing===on)return;
   managing=on;
   if(!on)selected.clear();
+  else{
+    closeCatPanel();$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false");
+    if(! $("touchNote").hidden)closeTouchNote();
+  }
   syncSelUI();
   renderBatch(lastItems);
 }
@@ -678,6 +723,8 @@ function render(opts={}){
   renderCats();
   renderFCats();
   const items=currentItems(items0);
+  // Scope: never allow an off-screen selection to silently reappear after a search/filter.
+  const visible=new Set(items.map(p=>p.id));for(const id of selected)if(!visible.has(id))selected.delete(id);
   lastItems=items;
   renderList(items,opts);
   syncSelUI();
@@ -892,6 +939,19 @@ function commitOverride(id,patch){
     return false;
   }
 }
+// One write per affected storage key; verify both before reporting success, roll back on failure.
+function commitBatch(items,patch){
+  const previousCustom=custom,previousOverrides=overrides,nextCustom=custom.slice(),nextOverrides={...overrides},changed=new Set(),written=[];
+  for(const p of items){const ci=nextCustom.findIndex(x=>x.id===p.id);
+    if(ci>=0){nextCustom[ci]={...nextCustom[ci],...patch};changed.add("pl_custom")}
+    else{nextOverrides[p.id]={...(nextOverrides[p.id]||{}),...patch};changed.add("pl_overrides")}
+  }
+  const next={pl_custom:nextCustom,pl_overrides:nextOverrides},prior={pl_custom:previousCustom,pl_overrides:previousOverrides};
+  try{
+    for(const k of changed){save(k,next[k]);written.push(k);if(localStorage.getItem(k)!==JSON.stringify(next[k]))throw new Error("verify")}
+    custom=nextCustom;overrides=nextOverrides;return true;
+  }catch(e){for(const k of written){try{save(k,prior[k])}catch(_){}}return false}
+}
 function setOverride(id,patch){
   const ci=custom.findIndex(p=>p.id===id);
   if(ci>=0){custom[ci]={...custom[ci],...patch};save("pl_custom",custom)}
@@ -999,12 +1059,17 @@ document.addEventListener("click",e=>{
 },true);
 $("list").addEventListener("click",e=>{
   if(e.target.closest(".selwrap"))return;
+  if(managing){
+    const card=e.target.closest(".item");if(!card)return;
+    e.preventDefault();const id=card.dataset.id;
+    if(selected.has(id))selected.delete(id);else selected.add(id);
+    syncSelUI();renderBatch(lastItems);return;
+  }
   const dl=e.target.closest("[data-del]");if(dl){e.stopPropagation();const p=byId(dl.dataset.del);if(p&&confirm("删除「"+p.title+"」？只在本机隐藏，云端原始数据不受影响。")){setOverride(p.id,{deleted:true});selected.delete(p.id);toast("已删除",2200,"success");render()}return}
   const cp=e.target.closest("[data-copy]");if(cp){e.stopPropagation();const card=cp.closest(".item"),p=byId(cp.dataset.copy);if(p)copyText(p.content,p.title,card?.querySelector(".copy"));return}
   const card=e.target.closest(".item");if(!card)return;
   const id=card.dataset.id;
   if(e.target.closest("a"))return;
-  if(managing){const on=!selected.has(id);if(on)selected.add(id);else selected.delete(id);syncSelUI();renderBatch(lastItems);return}
   const title=e.target.closest(".title");
   if(title&&isTouchTitleClick(e,title)){e.preventDefault();showTouchNote(title);return}
   // 拖选正文时不当作点击，避免误开抽屉
@@ -1014,7 +1079,7 @@ $("list").addEventListener("click",e=>{
 $("list").addEventListener("change",e=>{
   const cb=e.target.closest("[data-sel]");if(!cb)return;
   cb.checked?selected.add(cb.dataset.sel):selected.delete(cb.dataset.sel);
-  if(!managing)managing=true;
+  if(!managing)setManaging(true);
   syncSelUI();renderBatch(lastItems);
 });
 $("list").addEventListener("keydown",e=>{
@@ -1028,14 +1093,25 @@ $("list").addEventListener("keydown",e=>{
   }
 });
 $("batchbar").addEventListener("click",e=>{
-  const t=e.target.closest("button");if(!t)return;
-  if(t.classList.contains("movecat")){batchCatVal=t.dataset.v;t.parentElement.querySelectorAll(".movecat").forEach(x=>x.classList.remove("on"));t.classList.add("on");return}
+  const t=e.target.closest("button");if(!t||t.disabled||!managing)return;
   const sel=lastItems.filter(p=>selected.has(p.id));
-  if(t.id==="batchMove"){const c=batchCatVal||segVal("batchCat");sel.forEach(p=>setOverride(p.id,{category:c}));selected.clear();managing=false;syncSelUI();toast("已移动",2200,"success");render();return}
-  if(t.id==="batchDel"){if(confirm("删除已选 "+sel.length+" 条？只在本机隐藏，云端原始数据不受影响。")){sel.forEach(p=>setOverride(p.id,{deleted:true}));selected.clear();managing=false;syncSelUI();toast("已删除",2200,"success");render()}return}
-  if(t.id==="selAll"){lastItems.forEach(p=>selected.add(p.id));syncSelUI();renderBatch(lastItems);return}
-  if(t.id==="selClear"){selected.clear();syncSelUI();renderBatch(lastItems);return}
+  if(t.id==="selAll"){
+    if(sel.length===lastItems.length)selected.clear();else lastItems.forEach(p=>selected.add(p.id));
+    syncSelUI();renderBatch(lastItems);return;
+  }
+  if(t.id==="batchMove"){toggleBatchMenu();return}
+  if(!sel.length)return;
+  const c=t.dataset.batchCat;
+  if(c!==undefined&&batchTargets(sel).includes(c)){
+    closeBatchMenu();if(!commitBatch(sel.filter(p=>p.category!==c),{category:c})){toast("移动失败，请重试");return}
+    setManaging(false);render();toast("已移动",2200,"success");return;
+  }
+  if(t.id==="batchDel"&&confirm("删除已选 "+sel.length+" 条？只在本机隐藏，云端原始数据不受影响。")){
+    if(!commitBatch(sel,{deleted:true})){toast("删除失败，请重试");return}
+    setManaging(false);render();toast("已删除",2200,"success");
+  }
 });
+document.addEventListener("click",e=>{if($("batchCat").hidden||e.target.closest?.(".batch-move"))return;closeBatchMenu();if(e.target.closest?.("#list .item")){e.preventDefault();e.stopImmediatePropagation()}},true);
 // 点击分类小浮窗以外的任意处关闭；面板内点击（含改名/删除后重绘）在面板层截断冒泡，不会误关
 $("catPanel").addEventListener("click",e=>e.stopPropagation());
 document.addEventListener("click",e=>{const p=$("catPanel");if(!p.classList.contains("open"))return;
@@ -1048,6 +1124,7 @@ window.addEventListener("pagehide",persistViewState);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistViewState()});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
+    if(!$("batchCat").hidden){closeBatchMenu(true);return}
     if(!$("draftConfirm").hidden){$("draftCancel").click();return}
     if(!$("touchNote").hidden){closeTouchNote();return}
     if($("addPanel").classList.contains("open")){$("addPanel").classList.remove("open");$("addToggle").setAttribute("aria-expanded","false")}
